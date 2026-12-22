@@ -224,11 +224,11 @@ Short procedures. Same idea: write down what you see.
 48. **Pela E4: does the Skill's own hit get the -12% Ice RES?** The sim: yes. **Result:**
 49. **Pela's Technique: does its DEF debuff give Acheron a Slashed Dream?** The sim: no. **Result:**
 50. **Jiaoqiu: how long does one Ashen Roast last?** Apply it once and count the Burn ticks and when the icon leaves. The sim: 2 ticks,
-    gone at the start of the enemy's second turn. **Result:**
+    gone at the start of the enemy's second turn. **Result:** settled by the ability script, 2026-12-22: as the sim.
 51. **Jiaoqiu: do a Skill's or Ultimate's own stacks raise that same hit?** Compare it on a fresh and an already roasted enemy. The
     sim: no, stacks land after the damage. **Result:**
-52. **Jiaoqiu's Zone: does its stack land before the enemy's attack, and does it give Acheron a Slashed Dream?** The sim: before, and
-    yes. **Result:**
+52. **Jiaoqiu's Zone: does its stack give Acheron a Slashed Dream?** The sim: yes. (It lands before the enemy's attack: settled by the
+    ability script, 2026-12-22.) **Result:**
 53. **Ashen Roast: one debuff or two?** With Good Night and Sleep Well or Pioneer Diver on an ally, does Ashen Roast plus its Burn
     count as 1 or 2? The sim: 1. **Result:**
 54. **Those Many Springs.** After one attack on a fresh enemy with Jiaoqiu, is it Unarmored or already Cornered? Do more attacks

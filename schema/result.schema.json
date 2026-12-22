@@ -343,7 +343,7 @@
         "actor": { "type": "string", "description": "Member key, or a memosprite's unit id." },
         "owner": { "type": "string", "description": "Set when the actor is a memosprite: the member it belongs to." },
         "action": { "type": "string" },
-        "kind": { "enum": ["basic", "skill", "ultimate", "follow_up"] },
+        "kind": { "enum": ["basic", "skill", "ultimate", "follow_up", "trigger"], "description": "trigger: an effect that sets itself off and is not an attack, e.g. a Zone adding a debuff. Not in the member action counts." },
         "damage": { "$ref": "#/$defs/damage" },
         "sp_before": { "type": "integer", "minimum": 0 },
         "sp_after": { "type": "integer", "minimum": 0 },

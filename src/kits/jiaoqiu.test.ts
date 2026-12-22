@@ -363,7 +363,7 @@ describe('Jiaoqiu with Acheron in one battle', () => {
     expect(dream(t)).toBe(3)
     t.turn('enemy1')
     expect(dream(t)).toBe(4)
-    expect(t.actions.at(-1)).toMatchObject({ actor: 'jq', action: 'zone_ashen_roast', kind: 'followUp', debuffed: ['enemy1'], enemiesHit: [] })
+    expect(t.actions.at(-1)).toMatchObject({ actor: 'jq', action: 'zone_ashen_roast', kind: 'trigger', debuffed: ['enemy1'], enemiesHit: [] })
   })
 
   it('a refresh at the cap still counts', () => {

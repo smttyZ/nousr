@@ -519,9 +519,11 @@ Branch `castorice-team` (not pushed). `main` has everything through PR #3 (Jing 
   are registered. Ashen Roast's Burn is the first damage over time from a kit, priced by the kernel's DOT hit (K7b still leaves
   weakness-break DoT out). Both standard builds are drafts, mostly GUESS, for Smitty to review.
   - Not modelled: Pela's buff removal (so Wipe Out and E2), her E1; Jiaoqiu's E4, E6 stack transfer; both Techniques' damage.
+  - Decided by Smitty, 2026-12-22: the game's ability scripts are the second source for kits, after the in-game text
+    (`tools/gamedata/ability-script.mjs`), and an effect that sets itself off without being an attack is an action of kind `trigger`,
+    left out of the action counts.
   - Open for Smitty: **[Design · small]** how an effect knows a debuff is a DoT (a list in `src/equipment/dotStates.ts` today, or a
-    flag on `applyDebuff`); **[Design · small]** the Zone's trigger is logged as a `followUp` action, so it shows in Jiaoqiu's
-    follow-up count (or a new action kind, a schema change). In-game checks 46 to 54.
+    flag on `applyDebuff`). In-game checks 46 to 54.
 - **Results report and command line built (2026-11-16, branch `cli-results`, K33/K34):** `nousr run | validate | version` (`npm run build`, then `node dist/cli.js`), writing `nousr-result` JSON that follows `schema/result.schema.json` (version 1) and printing the totals, ratios and per-member tables; the action log now carries action value, cycle, damage and Skill Points. The example scenario runs.
 - **Kits registered and reviewed:** Acheron, Tribbie, Jing Yuan, Silver Wolf, Welt, Dan Heng • PT, Sunday, Fu Xuan,
   Robin • Summeretto.

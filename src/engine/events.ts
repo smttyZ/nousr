@@ -111,7 +111,11 @@ export interface EngineEvents {
      */
     owner?: UnitId
     action: string
-    kind: 'basic' | 'skill' | 'ultimate' | 'followUp'
+    /**
+     * 'trigger' is something an ally's effect does on its own that is not an attack (Jiaoqiu's Zone adding a stack when an
+     * enemy acts). It is an action so that listeners see its debuffs, but it is not a Follow-Up ATK and no action count has it.
+     */
+    kind: 'basic' | 'skill' | 'ultimate' | 'followUp' | 'trigger'
     serial: number
     /** Action value when the action started (`timeline.now`). */
     at: number

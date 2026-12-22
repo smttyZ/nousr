@@ -50,7 +50,10 @@ export interface ResultLevels {
   minor_traces: boolean[]
 }
 
-export type ActionKind = 'basic' | 'skill' | 'ultimate' | 'follow_up'
+export type ActionKind = 'basic' | 'skill' | 'ultimate' | 'follow_up' | 'trigger'
+
+/** The kinds a member's action counts have: a trigger is in the action log only. */
+export type CountedActionKind = Exclude<ActionKind, 'trigger'>
 
 export interface ResultAction {
   serial: number
@@ -71,7 +74,7 @@ export interface ResultMemberRun {
   member: string
   damage: number
   share: number
-  actions: Record<ActionKind, number>
+  actions: Record<CountedActionKind, number>
   by_ability: Record<string, number>
 }
 

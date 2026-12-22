@@ -13,7 +13,7 @@ a light cone or relic set, an in-game check) and the PR checklist. The rules tha
   ask (format below). Don't pick silently. Busywork is yours: the scheduler, transcribing kits from in-game text,
   tests, plumbing.
 - **Transcribe from the game's own text** (`node tools/gamedata/kit-text.mjs <id>`, `lc-text.mjs`). Where wording
-  is ambiguous, leave an `IN-GAME CHECK` note and an entry in `docs/in-game-checks.md` rather than guessing.
+  is ambiguous, check the ability scripts, the second source (`ability-script.mjs <id>`), and if they do not settle it leave an `IN-GAME CHECK` note and an entry in `docs/in-game-checks.md` rather than guessing.
 - **Test your tests.** Break the code on purpose (mutation checks) and report how many mutations were caught.
 - **Before a PR:** `npm run typecheck`, `npm test`, `npm run build`. One topic per PR. Do not touch code when asked
   for docs, or docs unrelated to the code you change.

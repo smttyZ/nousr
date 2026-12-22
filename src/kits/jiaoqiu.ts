@@ -27,7 +27,7 @@ import type { Kit, KitInstance } from './kit'
  * Ashen Roast is one debuff per enemy (`jiaoqiu.ashen_roast:<key>`), its count in `stacks`; it is also his DoT
  * (`equipment/dotStates.ts`). Every application goes through `Battle.applyDebuff` inside an action, which is what
  * Acheron's talent listens to. The Zone's trigger happens on an enemy's turn, so it is logged as an action of his own,
- * `zone_ashen_roast` (kind `followUp`, no hits, no damage): Acheron gains from it. The technique is applied outside any
+ * `zone_ashen_roast` (kind `trigger`, no hits, no damage): Acheron gains from it. The technique is applied outside any
  * action, as Welt's is.
  *
  * The DoT is the kernel's own 'DOT' ability, priced with his live stats and the enemy's state as it is at the start of the
@@ -37,14 +37,15 @@ import type { Kit, KitInstance } from './kit'
  *
  * Toughness (K7), internal units: Basic 30, Skill 60 / 30 adjacent, Ultimate 60 to every enemy. The DoT removes none.
  *
- * IN-GAME CHECK: the DoT's 2-turn count. Read as dealt and then counted down at the start of the enemy's turn, so one
+ * The DoT's 2-turn count (settled by the ability script, `ability-script.mjs 1218`: same countdown moment as the Zone, ModifierPhase1End):
+ * dealt and then counted down at the start of the enemy's turn, so one
  * application ticks twice and is gone before the enemy's second action.
  * IN-GAME CHECK: whether the DoT on a broken enemy ticks before its toughness refills. Read as after (not broken).
  * IN-GAME CHECK: whether a Skill or Ultimate's own stacks raise that attack's damage. Read as no (applied after the hit).
  * IN-GAME CHECK: E1's +1. Read as only the Talent's application, not the Skill's own stack, the Zone's or the technique's.
  * IN-GAME CHECK: whether Ashen Roast counts as one debuff or two (the Burn) for debuff counts. Read as one.
  * IN-GAME CHECK: whether the Zone's trigger gives Acheron a Slashed Dream. Read as yes.
- * IN-GAME CHECK: whether the Zone's trigger lands before the enemy's attack. Read as before.
+ * The Zone's trigger lands before the enemy's attack (settled by the ability script: OnBeforeSkillUse).
  *
  * NOT MODELLED:
  * - The technique's 100% ATK hit (technique damage stays out, 2026-11-12).
@@ -171,7 +172,7 @@ export const Jiaoqiu: Kit = {
       if (!timeline.modifiers.has(me, zone) || zoneTriggers >= ZONE_MAX_TRIGGERS || triggered.has(enemy)) return
       zoneTriggers += 1
       triggered.add(enemy)
-      battle.performAction(me, 'zone_ashen_roast', 'followUp', () => addRoast(enemy, 1, ZONE_TRIGGER_CHANCE))
+      battle.performAction(me, 'zone_ashen_roast', 'trigger', () => addRoast(enemy, 1, ZONE_TRIGGER_CHANCE))
     })
 
     /** What Fribbels and the level corrections need about `enemy`, for his damage and his teammates' alike. */

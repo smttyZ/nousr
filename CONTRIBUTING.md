@@ -59,6 +59,9 @@ Use a reviewed kit as the model: `src/kits/castorice.ts` and `src/kits/castorice
 1. **Read the in-game text.** `node tools/gamedata/kit-text.mjs <characterId>` prints abilities, memosprite, traces,
    eidolons and the Affinitive Eidolon. For a buffed ("Nova Flare") kit add `--version N`. For the character's light
    cone use `node tools/gamedata/lc-text.mjs <lightConeId>`, and `--set <setId>` for a relic set.
+   Where the text is ambiguous, check the second source, the game's ability scripts: `node tools/gamedata/ability-script.mjs
+   <characterId>` prints how the developers label each hit (Insert = Follow-Up ATK, Pursued = Additional DMG), the event each effect
+   listens for and when its duration counts down. The text wins where the two disagree; say so in the kit header.
 2. **Read Fribbels' conditional file** for the character under
    `vendor/hsr-optimizer/src/lib/conditionals/character/` (and `lightcone/` for light cones). It tells you which
    switches (conditionals) the kernel reads and how it prices each hit (hit indexes such as BASIC 0, SKILL 0/1).

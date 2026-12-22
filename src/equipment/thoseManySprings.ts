@@ -52,7 +52,7 @@ export const ThoseManySprings: LightConeModule = {
 
     // Priority 1: the upgrade is in place before other listeners of the same event price anything.
     timeline.bus.on('actionUsed', (action) => {
-      if (action.actor !== me || action.kind === 'followUp') return
+      if (action.actor !== me || action.kind === 'followUp' || action.kind === 'trigger') return
       for (const enemy of action.enemiesHit) {
         const state = timeline.modifiers.get(enemy, unarmored)
         if (!state || !timeline.modifiers.on(enemy).some((m) => m.source === me && isDotState(m))) continue

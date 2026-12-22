@@ -34,6 +34,7 @@ import { BASE_AGGRO, Party, removeDownedFromTimeline } from './party'
  * Enemy HP (K10): every hit lowers the hit enemy's current HP, which may go below 0.
  */
 
+/** The team's Skill Point limit before any character raises it (`Battle.raiseMaxSkillPoints`). */
 export const MAX_SKILL_POINTS = 5
 
 /** The shared Imprisoned state (K24): a break's Imprisonment, Welt's Ultimate and technique all apply this one modifier. */
@@ -345,6 +346,7 @@ interface TieRecord {
 }
 
 interface ActionInProgress {
+  actor: UnitId
   serial: number
   at: number
   cycle: number
@@ -368,6 +370,7 @@ export class Battle {
   readonly primary: UnitId
 
   private skillPointCount: number
+  private readonly skillPointRaises = new Map<string, number>()
   private actionSerial = 0
   private current: ActionInProgress | undefined
   /**
@@ -446,6 +449,8 @@ export class Battle {
     // when they are asked for state, never while they are created.
     for (const member of this.members) member.equipmentInstances = createEquipment(this, member)
     for (const member of this.members) member.instance = member.kit.create(this, member)
+    // A kit may have raised the Skill Point limit just now, so a start above the usual 5 fits after all.
+    this.skillPointCount = Math.min(setup.start.skillPoints, this.maxSkillPoints)
     // The period last: it may look at every kit and equipment module.
     setup.period?.create(this)
     this.checkPolicy()
@@ -457,13 +462,44 @@ export class Battle {
     return this.skillPointCount
   }
 
-  gainSkillPoints(n: number): void {
-    this.skillPointCount = Math.min(MAX_SKILL_POINTS, this.skillPointCount + n)
+  /** The current limit: 5, plus every raise in place. */
+  get maxSkillPoints(): number {
+    let max = MAX_SKILL_POINTS
+    for (const extra of this.skillPointRaises.values()) max += extra
+    return max
   }
 
-  spendSkillPoints(n: number): void {
-    if (n > this.skillPointCount + 1e-9) throw new Error(`Tried to spend ${n} skill points with ${this.skillPointCount}`)
-    this.skillPointCount = Math.max(0, this.skillPointCount - n)
+  /**
+   * Raises the team's Skill Point limit by `extra` ("While Sparkle is on the battlefield, additionally increases the max number of
+   * Skill Points by 2"). Raises under different keys add up; the same key replaces its own, and 0 takes it back. Points above a
+   * lowered limit are lost, without an event: nobody consumed them.
+   */
+  raiseMaxSkillPoints(key: string, extra: number): void {
+    if (!(extra >= 0)) throw new Error(`Skill Point limit ${key}: the raise must not be negative, got ${extra}`)
+    if (extra === 0) this.skillPointRaises.delete(key)
+    else this.skillPointRaises.set(key, extra)
+    this.skillPointCount = Math.min(this.skillPointCount, this.maxSkillPoints)
+  }
+
+  /** The team recovers `n` Skill Points. `by` is who did it: the actor of the action in progress unless given. Emits `skillPointsChanged`. */
+  gainSkillPoints(n: number, by: UnitId | undefined = this.current?.actor): void {
+    const before = this.skillPointCount
+    this.skillPointCount = Math.min(this.maxSkillPoints, before + n)
+    const amount = this.skillPointCount - before
+    this.emitSkillPoints(amount, before, n - amount, by)
+  }
+
+  /** The team consumes `n` Skill Points. `by` as for `gainSkillPoints`. */
+  spendSkillPoints(n: number, by: UnitId | undefined = this.current?.actor): void {
+    const before = this.skillPointCount
+    if (n > before + 1e-9) throw new Error(`Tried to spend ${n} skill points with ${before}`)
+    this.skillPointCount = Math.max(0, before - n)
+    this.emitSkillPoints(this.skillPointCount - before, before, 0, by)
+  }
+
+  private emitSkillPoints(amount: number, before: number, overflow: number, by: UnitId | undefined): void {
+    if (amount === 0 && !(overflow > 0)) return
+    this.timeline.bus.emit('skillPointsChanged', { ...(by !== undefined && { by }), amount, before, after: this.skillPointCount, overflow })
   }
 
   /** Puts an untargetable summon on the timeline (see `SummonSpec`). */
@@ -705,6 +741,7 @@ export class Battle {
   performAction(actor: string, action: string, kind: EngineEvents['actionUsed']['kind'], body: () => void): void {
     const outer = this.current
     const mine: ActionInProgress = {
+      actor,
       serial: ++this.actionSerial,
       at: this.timeline.now,
       cycle: this.timeline.cycle,

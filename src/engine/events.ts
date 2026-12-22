@@ -174,6 +174,14 @@ export interface EngineEvents {
     cycle: number
   }
 
+  // ---- Skill Points (src/battle/battle.ts)
+  /**
+   * The team recovered (`amount` above 0) or consumed (below 0) Skill Points. `amount` is what the count really moved by; what a
+   * recovery lost to the limit is `overflow`, so a recovery at the limit has `amount` 0 and still emits. `by` is the ally whose
+   * action it was; absent outside an action. Emitted at once, inside that action, so before its `actionUsed`.
+   */
+  skillPointsChanged: { by?: UnitId, amount: number, before: number, after: number, overflow: number }
+
   // ---- enemy turns (src/battle/enemies.ts)
   enemyAttack: { enemy: UnitId, attack: string }
   /** The enemy's turn came and it did not act: Freeze, or a kit's `Enemies.skipNextTurn` (Anaxa's Sublimation). */

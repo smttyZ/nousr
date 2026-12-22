@@ -5,7 +5,8 @@ Model: Sonnet, one agent per kit, each in its own copy of the repo. Replaces `so
 ## Setup
 - Work only inside the copy you are given. Everything is installed.
 - Put temporary files and mutation scripts in `.scratch/` inside your copy (git-ignored), never in a shared temp folder: in the first
-  batch one agent ran another's mutation script. Give every mutation run a timeout (90 s); a mutation can loop for ever.
+  batch one agent ran another's mutation script. Give every mutation run a timeout (90 s); a mutation can loop for ever. On Windows end
+  the whole process tree at the timeout (`taskkill /T /F /PID`), only ever your own.
 - `.gamedata/` holds the pinned 4.7 tables and your character's ability script. Do not run `fetch.mjs` or `level-tables.mjs`:
   `data/levels/<id>.json` already exists.
 - The machine is shared. While you work, run only your own test files and `npm run typecheck`. Run the full suite (`npm test`) once, at
@@ -77,7 +78,8 @@ then restore the file, and put the exact import and entry lines in your report. 
   `src/kits/weaknessImplants.ts`: add yours.
 - The battle caches kernel answers: a fake-kernel test must read `attackerState` / `teammateState`, not "the last request".
 - Lines may end in CRLF in an existing file on Windows. Match both, and keep the file's own.
-- When the text, the script and Fribbels disagree, text first, then script. When Fribbels has no switch for something, inject the buff or
+- When the text, the script and Fribbels disagree, text first, then script. The exception is the moment something happens: "after using
+  the Ultimate" in a text is often `OnBeforeSkillUse` in the script, and the script decides (then the Ultimate itself has the buff). When Fribbels has no switch for something, inject the buff or
   cancel its own; do not leave a known wrong number in.
 - The kernel throws when a conditional is outside its slider's range. That is a stack cap your kit missed, not something to clamp.
 - Pin every duration's countdown phase (turn start or turn end) with a test. The pilot missed one.

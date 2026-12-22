@@ -85,11 +85,27 @@ import { WhereaboutsShouldDreamsRest } from './whereaboutsShouldDreamsRest'
 import { IronCavalryAgainstTheScourge } from './ironCavalryAgainstTheScourge'
 import { ForgeOfTheKalpagniLantern } from './forgeOfTheKalpagniLantern'
 import { LongRoadLeadsHome } from './longRoadLeadsHome'
+import { IAmAsYouBehold } from './iAmAsYouBehold'
+import { CosmicLifeSciencesInstitute } from './cosmicLifeSciencesInstitute'
+import { FlickeringStars } from './flickeringStars'
+import { TheHellWhereIdealsBurn } from './theHellWhereIdealsBurn'
+import { AThanklessCoronation } from './aThanklessCoronation'
+import { YetHopeIsPriceless } from './yetHopeIsPriceless'
+import { BandOfSizzlingThunder } from './bandOfSizzlingThunder'
+import { HunterOfGlacialForest } from './hunterOfGlacialForest'
+import { IndeliblePromise } from './indeliblePromise'
+import { FlowingNightglow } from './flowingNightglow'
+import { TheWindSoaringValorous } from './windSoaringValorous'
+import { PenaconyLandOfTheDreams } from './penaconyLandOfTheDreams'
+import { MemoriesOfThePast } from './memoriesOfThePast'
+import { SprightlyVonwacq } from './sprightlyVonwacq'
+import { SigoniaTheUnclaimedDesolation } from './sigoniaTheUnclaimedDesolation'
 
 export * from './equipment'
 export { TheFinaleOfALie, ReforgedInHellfire, AStarThatLightsTheNight, ToEvernightsStars, CityOfConvergingStars, DuranDynastyOfRunningWolves, ArcadiaOfWovenDreams, AsNavigatorIseeSeesIt, FallenStarAnchorage, DivineQueryingMasterSmith }
 export { WhenSheDecidedToSee, EverGloriousMagicalGirl, DivinerOfDistantReach, DazzledByAFloweryWorld, TengokuLivestream, UntilTheFlowersBloomAgain, PunklordeStageZero, WelcomeToTheCosmicCity, ThusBurnsTheDawn, WavestriderCaptain, EpochEtchedInGoldenBlood, WhyDoesTheOceanSing, RevelryByTheSea, LiesAflutterInTheWind, FirmamentFrontlineGlamoth }
 export { SummerRidesTheSurf, UponTheFirstEchoOfAha, GodsMomentOfJoy, ColorsForTomorrow, PasserbyOfWanderingCloud, DreamlitActor, ElationBrimmingWithBlessings, FlameOfBloodBlazeMyPath, TimeWovenIntoGold, HeroOfTriumphantSong, NeverForgetHerFlame, ThiefOfShootingMeteor, NinjutsuInscriptionDazzlingEvilbreaker, TaliaKingdomOfBanditry, WhereaboutsShouldDreamsRest, IronCavalryAgainstTheScourge, ForgeOfTheKalpagniLantern, LongRoadLeadsHome }
+export { IAmAsYouBehold, CosmicLifeSciencesInstitute, FlickeringStars, TheHellWhereIdealsBurn, AThanklessCoronation, YetHopeIsPriceless, BandOfSizzlingThunder, HunterOfGlacialForest, IndeliblePromise, FlowingNightglow, TheWindSoaringValorous, PenaconyLandOfTheDreams, MemoriesOfThePast, SprightlyVonwacq, SigoniaTheUnclaimedDesolation }
 export { ThoseManySprings, PrisonerInDeepConfinement }
 export { AlongThePassingShore, DanceDanceDance, EternalCalculus, PioneerDiverOfDeadWaters, TodayIsAnotherPeacefulDay }
 export { GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories, ResolutionShinesAsPearlsOfSweat }
@@ -151,4 +167,5 @@ export const EQUIPMENT = createRegistry([AlongThePassingShore, DanceDanceDance, 
   ThusBurnsTheDawn, WavestriderCaptain, EpochEtchedInGoldenBlood, WhyDoesTheOceanSing, RevelryByTheSea, LiesAflutterInTheWind, FirmamentFrontlineGlamoth,
   SummerRidesTheSurf, UponTheFirstEchoOfAha, GodsMomentOfJoy, ColorsForTomorrow, PasserbyOfWanderingCloud, DreamlitActor, ElationBrimmingWithBlessings, FlameOfBloodBlazeMyPath, TimeWovenIntoGold,
   HeroOfTriumphantSong, NeverForgetHerFlame, ThiefOfShootingMeteor, NinjutsuInscriptionDazzlingEvilbreaker, TaliaKingdomOfBanditry, WhereaboutsShouldDreamsRest, IronCavalryAgainstTheScourge, ForgeOfTheKalpagniLantern, LongRoadLeadsHome,
+  IAmAsYouBehold, CosmicLifeSciencesInstitute, FlickeringStars, TheHellWhereIdealsBurn, AThanklessCoronation, YetHopeIsPriceless, BandOfSizzlingThunder, HunterOfGlacialForest, IndeliblePromise, FlowingNightglow, TheWindSoaringValorous, PenaconyLandOfTheDreams, MemoriesOfThePast, SprightlyVonwacq, SigoniaTheUnclaimedDesolation,
 ])

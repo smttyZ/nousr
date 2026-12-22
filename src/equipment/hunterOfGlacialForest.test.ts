@@ -26,11 +26,11 @@ describe('Hunter of Glacial Forest', () => {
     expect(on(battle)).toBe(true)
   })
 
-  it('does not hold for the action that gives it', () => {
+  it('already holds for the Ultimate that gives it', () => {
     const battle = setup()
     let during: unknown
     battle.performAction('a', 'x', 'ultimate', () => (during = on(battle)))
-    expect(during).toBe(false)
+    expect(during).toBe(true)
   })
 
   it('lasts 2 of the wearer\'s turns', () => {

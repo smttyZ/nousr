@@ -29,6 +29,15 @@ import { Rappa } from './rappa'
 import { Firefly } from './firefly'
 import { Fugue } from './fugue'
 import { TrailblazerElation, TrailblazerElationStelle } from './trailblazerElation'
+import { Gilgamesh } from './gilgamesh'
+import { RinTohsaka } from './rinTohsaka'
+import { Archer } from './archer'
+import { Saber } from './saber'
+import { Jade } from './jade'
+import { Misha } from './misha'
+import { Robin } from './robin'
+import { TrailblazerHarmony, TrailblazerHarmonyStelle } from './trailblazerHarmony'
+import { Serval } from './serval'
 import { Pela } from './pela'
 import { RobinSummeretto } from './robinSummeretto'
 import { SilverWolf } from './silverWolf'
@@ -119,6 +128,16 @@ export const KITS: ReadonlyMap<string, RegisteredKit> = new Map(
     { name: 'Rappa', kit: Rappa },
     { name: 'Firefly', kit: Firefly },
     { name: 'Fugue', kit: Fugue },
+    { name: 'Gilgamesh', kit: Gilgamesh },
+    { name: 'Rin Tohsaka', kit: RinTohsaka },
+    { name: 'Archer', kit: Archer },
+    { name: 'Saber', kit: Saber },
+    { name: 'Jade', kit: Jade },
+    { name: 'Misha', kit: Misha },
+    { name: 'Robin', kit: Robin },
+    { name: 'Trailblazer • Harmony', kit: TrailblazerHarmony },
+    { name: 'Trailblazer • Harmony', kit: TrailblazerHarmonyStelle },
+    { name: 'Serval', kit: Serval },
   ].map((entry): [string, RegisteredKit] => [entry.kit.characterId, entry]),
 )
 

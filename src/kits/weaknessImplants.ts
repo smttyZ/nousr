@@ -6,7 +6,7 @@ import type { Battle } from '../battle/battle'
  * Weakness implants: the engine has no "a Weakness was added" event, so the debuffs through which a kit implants one are listed
  * here by modifier id (an id is the entry, or the entry followed by `:<applier>`). Add a kit's id when it implants a Weakness.
  */
-const IMPLANTS = ['theDahlia.wilt', 'anaxa.weakness_implant', 'silver_wolf.skill_res']
+const IMPLANTS = ['theDahlia.wilt', 'anaxa.weakness_implant', 'silver_wolf.skill_res', 'firefly.fire_weakness', 'archer.e2_quantum']
 
 export const isWeaknessImplant = (modifierId: string): boolean =>
   IMPLANTS.some((id) => modifierId === id || modifierId.startsWith(`${id}:`))

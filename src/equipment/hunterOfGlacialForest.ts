@@ -2,12 +2,11 @@ import type { SetModule } from './equipment'
 
 /**
  * Hunter of Glacial Forest (set 104), from the 4.7.0 in-game text (`node tools/gamedata/lc-text.mjs --set 104`). 2 pieces: Ice DMG
- * +10% (Fribbels). 4 pieces: after the wearer uses their Ultimate, CRIT DMG +25% for 2 turns. Counted at the end of the wearer's
+ * +10% (Fribbels). 4 pieces: when the wearer uses their Ultimate, CRIT DMG +25% for 2 turns. Counted at the end of the wearer's
  * turns, not the turn it was given in.
  *
- * The text says "after", so the Ultimate that gives it does not have it. The script (`MRelic_104_Main`) adds it on
- * `OnBeforeSkillUse` of the Ultimate, which would give it to that Ultimate too: the text is followed.
- * IN-GAME CHECK: does the Ultimate that grants the buff already deal damage with the +25% CRIT DMG?
+ * The Ultimate that gives it already has it: the script (`MRelic_104_Main`) adds it on `OnBeforeSkillUse` of the Ultimate, and the
+ * script decides the moment (docs/agent-briefs).
  */
 
 export const HUNTER_CRIT_DMG = 'set.104.crit_dmg'
@@ -24,7 +23,7 @@ export const HunterOfGlacialForest: SetModule = {
     const { timeline } = battle
     const id = `${HUNTER_CRIT_DMG}:${me}`
 
-    timeline.bus.on('actionUsed', (action) => {
+    timeline.bus.on('actionStarted', (action) => {
       if (action.actor === me && action.kind === 'ultimate') {
         timeline.modifiers.apply({ id, target: me, source: me, duration: { turns: 2, tick: 'turnEnd' } })
       }

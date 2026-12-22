@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1404",
+  "ability_version": 0,
+  "name": "Mydei",
+  "notes": "DRAFT for Smitty to review. Source: Fribbels Mydei simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1400/Mydei.ts). Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "122", "name": "Scholar Lost in Erudition" },
+    "notes": "First-listed relic set in Fribbels: Scholar Lost in Erudition 4-piece (CRIT Rate +8%; Ultimate and Skill DMG +20%; after the Ultimate the next Skill DMG +25%)."
+  },
+  "ornament_set": {
+    "set_id": "319",
+    "name": "Bone Collection's Serene Demesne",
+    "notes": "First-listed ornament in Fribbels: Bone Collection's Serene Demesne (+12% Max HP; CRIT DMG +28% at 5000 Max HP)."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "HP%",
+    "Planar Sphere": "Imaginary DMG Boost",
+    "Link Rope": "HP%",
+    "notes": "Fribbels options: Body CRIT DMG/HP%, Feet HP%/SPD, Sphere HP%/Imaginary DMG, Rope HP%. GUESS: CRIT DMG body and Imaginary sphere (see distributed.notes for the ranking). GUESS: Feet HP% (first-listed) and not SPD; the ranking is per action and cannot measure SPD."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS: none. Fribbels lists no SPD breakpoint and no SPD substat."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 8, "CRIT Rate": 12, "HP%": 4 },
+    "priority": ["CRIT Rate", "CRIT DMG", "HP%", "HP"],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, HP%, HP. GUESS: the split, ranked with the Fribbels kernel on one state: Vendetta, Flame of Blood S1 boost on, B3 CRIT Rate from the build's own Max HP, no teammates, 1 enemy, score = 3 Kingslayer + 1 Godslayer. Body CRIT DMG + Imaginary sphere 1.000, HP% sphere 0.962, HP% body 0.951. Teammate CRIT buffs would move the CRIT Rate / CRIT DMG balance."
+  }
+}

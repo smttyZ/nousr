@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1511",
+  "ability_version": 0,
+  "name": "Aeon ★ Aha",
+  "notes": "DRAFT. Source: the simulation metadata in vendor/hsr-optimizer/src/lib/conditionals/character/1500/AeonAha.ts (substats, relicSets, ornamentSets, hard breakpoint SPD 150). Every GUESS is a choice Fribbels does not make. Written 2026-12-22 for Smitty to review.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "129",
+      "name": "Ever-Glorious Magical Girl"
+    },
+    "notes": "First-listed relic set in Fribbels. GUESS: over its other listed sets (Dreamlit Actor, Diviner of Distant Reach, Sacerdos' Relived Ordeal)."
+  },
+  "ornament_set": {
+    "set_id": "329",
+    "name": "God's Moment of Joy",
+    "notes": "GUESS: over Punklorde Stage Zero, which Fribbels lists first. Her trace B3 already asks for high Elation, so the 40% advance condition is met."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "HP%",
+    "notes": "GUESS: Body CRIT Rate (her only own CRIT Rate is the 12% of Faces of Elation, 20% at E2, while it is up). Feet SPD for the 150 target. GUESS: Sphere and Rope HP% (Fribbels offers HP%/DEF% for both; neither changes her Elation DMG, and she has no ERR use: her Ultimate costs Wishpower)."
+  },
+  "spd_target": {
+    "value": 150,
+    "reason": "Fribbels hard breakpoint and her trace B3: 150 SPD gives +150% Elation (+120% at 125)."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 12,
+      "CRIT Rate": 10,
+      "SPD": 2
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "HP%",
+      "DEF%",
+      "HP",
+      "DEF"
+    ],
+    "notes": "GUESS, not computed with the kernel: CRIT DMG and CRIT Rate to their caps; SPD is solved by the loader for the light cone worn (2 distributed rolls reach 150 with Upon the First Echo of \"Aha\" at S1; more without it). ATK does nothing for her Elation DMG."
+  }
+}

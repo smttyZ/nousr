@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1503",
+  "ability_version": 0,
+  "name": "Pearl",
+  "notes": "DRAFT. Source: the simulation metadata in vendor/hsr-optimizer/src/lib/conditionals/character/1500/Pearl.ts (parts, substats, relicSets, ornamentSets). Every GUESS is a choice Fribbels does not make, or a departure from it. Written 2026-12-22 for Smitty to review.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "133",
+      "name": "Dreamlit Actor"
+    },
+    "notes": "GUESS, departing from Fribbels' first-listed set (Passerby of Wandering Cloud 4pc, listed for its heal score): Dreamlit Actor (listed second) is chosen for the Elation and CRIT DMG it gives on her Ultimate."
+  },
+  "ornament_set": {
+    "set_id": "317",
+    "name": "Lushaka, the Sunken Seas",
+    "notes": "First-listed ornament in Fribbels."
+  },
+  "main_stats": {
+    "Body": "DEF%",
+    "Feet": "SPD",
+    "Planar Sphere": "DEF%",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "Fribbels options: Body DEF%/Outgoing Healing, Feet SPD/DEF%, Sphere DEF%, Rope ERR/DEF%. GUESS: Body DEF% (her damage and her Elation come from DEF; trace B1 already gives healing). GUESS: Feet SPD, for turns. GUESS: Rope ERR, for more Ultimates."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS. Fribbels has no breakpoint for her and no trace or set of hers asks for SPD, so no minimum is set and the SPD rolls below are used as written."
+  },
+  "distributed": {
+    "rolls": {
+      "DEF%": 8,
+      "DEF": 8,
+      "SPD": 8
+    },
+    "priority": [
+      "DEF%",
+      "DEF",
+      "HP%",
+      "Effect RES"
+    ],
+    "notes": "GUESS, not computed with the kernel: DEF% to its cap (her damage, heals and trace B1's Elation all scale on DEF), then DEF and SPD equally."
+  }
+}

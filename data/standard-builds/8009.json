@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "8009",
+  "ability_version": 0,
+  "name": "Trailblazer (Elation)",
+  "notes": "DRAFT. Source: the scoring and simulation metadata in vendor/hsr-optimizer/src/lib/conditionals/character/8000/TrailblazerElation.ts (parts, substats, relicSets, ornamentSets; default light cone 24006 Elation Brimming With Blessings). Every GUESS is a choice Fribbels does not make. Written 2026-12-22 for Smitty to review. 8010 is the same kit and has no build file of its own.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "129",
+      "name": "Ever-Glorious Magical Girl"
+    },
+    "notes": "First-listed relic set in Fribbels. GUESS: over Diviner of Distant Reach (listed second), which gives the team 10% Elation."
+  },
+  "ornament_set": {
+    "set_id": "325",
+    "name": "Punklorde Stage Zero",
+    "notes": "First-listed ornament in Fribbels."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "ATK%",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet SPD/ATK%, Sphere Lightning DMG/ATK%, Rope ATK% (its scoring parts add ERR). GUESS: Body CRIT Rate. GUESS: Feet SPD. GUESS: Sphere ATK% (trace B1 turns ATK above 1000 into Elation; Lightning DMG does not raise Elation DMG). GUESS: Rope ERR, for more Ultimates; ATK% is the only Link Rope its simulation lists."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS. Fribbels states no breakpoint for this character; SPD boots and the fixed rolls are used as written."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 12,
+      "CRIT Rate": 8,
+      "ATK%": 4
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "GUESS, not computed with the kernel: Fribbels' four substats in its order. CRIT DMG to its cap, CRIT Rate 8, the last 4 in ATK% toward trace B1's 2200 ATK."
+  }
+}

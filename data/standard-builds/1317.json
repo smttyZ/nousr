@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1317",
+  "ability_version": 0,
+  "name": "Rappa",
+  "notes": "DRAFT. Source: Fribbels Rappa scoring simulation (vendor/hsr-optimizer/src/lib/conditionals/character/1300/Rappa.ts). Biggest guess: the split between Break Effect, ATK% and SPD; it was not compared with any damage calculation, because the Talent's Break DMG cannot be priced yet. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "119",
+      "name": "Iron Cavalry Against the Scourge"
+    },
+    "notes": "First-listed relic set in Rappa.ts: Iron Cavalry Against the Scourge. Its NouSR module is written separately."
+  },
+  "ornament_set": {
+    "set_id": "307",
+    "name": "Talia: Kingdom of Banditry",
+    "notes": "The ornament Rappa.ts lists: Talia (+16% Break Effect, +20% more at 145 SPD or higher)."
+  },
+  "main_stats": {
+    "Body": "ATK%",
+    "Feet": "SPD",
+    "Planar Sphere": "Imaginary DMG Boost",
+    "Link Rope": "Break Effect",
+    "notes": "Fribbels options: Body ATK%, Feet SPD, Sphere Imaginary DMG or ATK%, Rope Break Effect. GUESS: Sphere Imaginary DMG Boost (first listed). Break DMG and Super Break DMG ignore it, and ATK% would raise the ATK hits and Trace 3 (ATK above 2400) instead."
+  },
+  "spd_target": {
+    "value": 145,
+    "reason": "GUESS: Talia: Kingdom of Banditry's threshold (145 SPD gives its second +20% Break Effect). It also passes the 133.34 turn breakpoint. Fribbels states no SPD target."
+  },
+  "distributed": {
+    "rolls": {
+      "SPD": 5,
+      "Break Effect": 10,
+      "ATK%": 9
+    },
+    "priority": [
+      "Break Effect",
+      "ATK%",
+      "ATK",
+      "CRIT DMG",
+      "CRIT Rate"
+    ],
+    "notes": "Priority is Fribbels' substat list in its order. GUESS: the counts. Break Effect fills its cap of 10 (Rope is Break Effect), ATK% takes the rest, SPD has what 145 needs."
+  }
+}

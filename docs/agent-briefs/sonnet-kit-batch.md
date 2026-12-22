@@ -1,0 +1,53 @@
+# Brief: write one character kit (batch, from 2026-12-22)
+
+Model: Sonnet, one agent per kit, each in its own copy of the repo. Replaces `sonnet-kit-pilot.md`; the changes come from that pilot.
+
+## Setup
+- Work only inside the copy you are given. Node 24: `export PATH=/opt/node24/bin:$PATH NODE_USE_ENV_PROXY=1`. Everything is installed.
+- `.gamedata/` holds the pinned 4.7 tables and your character's ability script. Do not run `fetch.mjs` or `level-tables.mjs`:
+  `data/levels/<id>.json` already exists.
+- The machine is small and shared. Run only your own test files and `npm run typecheck`. The lead runs the full suite and the build.
+
+## Read first
+CLAUDE.md, CONTRIBUTING.md ("How to add a kit", "How to add a light cone"), DESIGN.md's known approximations and decisions, then
+`src/kits/kit.ts`, the public methods of `src/battle/battle.ts`, and the one or two existing kits closest to yours.
+
+## Sources, in order
+1. In-game text: `node tools/gamedata/kit-text.mjs <id>`, `lc-text.mjs <id>`, `lc-text.mjs --set <id>`.
+2. Ability script, where the text is ambiguous: `node tools/gamedata/ability-script.mjs <id>` (`--json` prints the file's path). Settle
+   what it can before writing an IN-GAME CHECK, and quote the event or label that settles it.
+3. Fribbels' conditional file, for which switches the kernel reads and how it prices each hit.
+
+## Deliver
+The kit, its fake-kernel tests, a real-kernel integration test, the light cone and set modules named in your task with tests, and a
+draft `data/standard-builds/<id>.json` with every choice Fribbels does not make marked GUESS. Model all eidolons and ability levels
+(K15, K15a).
+
+## Shared files: do not leave changes in them
+`src/kits/index.ts`, `src/equipment/index.ts`, `src/run/run.test.ts`, `src/standard/load.test.ts`,
+`src/kernel/fribbels/standardBuild.integration.test.ts`, README.md, DESIGN.md, `docs/`. Register locally if a scenario run needs it,
+then restore the file, and put the exact import and entry lines in your report. Import your kit directly in your tests.
+
+## Do not
+- Edit `schema/`, `src/engine/`, `src/battle/` or `src/kernel/` (new test files there are fine).
+- Commit, push, or touch the vendor submodule.
+- Decide a design question. If the kit needs a new approximation, engine hook, public interface or schema field, finish the rest, make
+  the unfinished part refuse or list it under NOT MODELLED, and report it as `[Design · big]` or `[Design · small]` with Today / Effect
+  (a worked number) / Options / Recommendation.
+
+## Settled rules
+- Debuffs always land, base chances below 100% included. Enemies never die and carry no buffs.
+- An effect that sets itself off and is not an attack is an action of kind `trigger`. Only what the text or script calls a Follow-Up
+  ATK (`Insert`) is `followUp`. Additional DMG (`Pursued`) is an `additional` part, not an action.
+- A new damage-over-time debuff goes in the list in `src/equipment/dotStates.ts`; report that you changed it.
+- Pin every duration's countdown phase (turn start or turn end) with a test. The pilot missed one.
+
+## Report
+1. Files added or changed, and the registration lines.
+2. Test counts from real output, and mutations run / caught (at least 10), listing survivors.
+3. Where the text, the script and Fribbels differ, and which one the kit follows.
+4. IN-GAME CHECKs neither source settles, written for docs/in-game-checks.md.
+5. NOT MODELLED list.
+6. Design questions.
+7. Where this brief was unclear, wrong or missing something.
+Label factual claims Recalled, Searched or Computed. Your final message is read by the lead and must be the complete report.

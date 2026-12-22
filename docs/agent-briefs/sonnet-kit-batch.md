@@ -9,7 +9,9 @@ Model: Sonnet, one agent per kit, each in its own copy of the repo. Replaces `so
 - `.gamedata/` holds the pinned 4.7 tables and your character's ability script. Do not run `fetch.mjs` or `level-tables.mjs`:
   `data/levels/<id>.json` already exists.
 - The machine is shared. While you work, run only your own test files and `npm run typecheck`. Run the full suite (`npm test`) once, at
-  the end; the only failures allowed are the standard-build counts (each new build adds 1) and the list of registered kits.
+  the end; the only failures allowed are the standard-build counts (each new build adds 1). Those count checks stop the test early, so
+  also load your build yourself in your integration test: a mistake in it would otherwise stay hidden.
+- Vitest only picks up tests under `src/`. On Windows use `npx.cmd` / `npm.cmd`, and set `$env:NODE_ENV='development'` first.
 
 ## Read first
 CLAUDE.md, CONTRIBUTING.md ("How to add a kit", "How to add a light cone"), DESIGN.md's known approximations and decisions, then
@@ -53,9 +55,22 @@ then restore the file, and put the exact import and entry lines in your report. 
     `use.punchline` and everything else's from `certifiedBanger(unit)`.
   - Super Break DMG: `battle.superBreak.grant` with the percentage. Keep Fribbels' own switch for it off. Give multi-hit attacks
     `toughnessHits` (the split is in the ability script): hits after the one that breaks count.
+  - Aha Instants: a natural one reads the live Punchline, a fixed one keeps its number; the module does both. `elationSkill.order`
+    is the character's Participant ID, `PARTICIPANT_IDS` in `src/battle/elation.ts`, which also decides "a lower Participant ID".
+    `setBangerTurns` changes how long a character's Certified Banger lasts, `shareCertifiedBanger` lets another character take part
+    of a gain, `ahaInstantStart` / `ahaInstantEnd` carry `by`.
+- An extra hit that rides on an attack, priced with the attacker's stats and not an action: `extraHits` in `teammateState` (on a
+  teammate's attack) or `attackerState` (on the kit's own), dealt as an 'EXTRA' part with `battle.extraHitIndex`. It can be Additional
+  DMG or Elation DMG. See `danHengPT.ts` for the pattern.
+- "Repeats the ability just used" is `battle.repeatAction(unit)` from `actionStarted`, free of Skill Points.
+- A summon the game calls a "battle event" (Lightning-Lord, the Souldragon) is not an "ally" for "after an ally attacks"; its actions
+  carry `summon` on `actionStarted` / `actionUsed`. Look for `RemoveBattleEvent` or `ByIsBattleEventEntity` in the script. A memosprite
+  is not a battle event.
 - "When X uses its Skill / launches a Follow-Up ATK": `actionStarted`, so that same action already has the buff (`OnBeforeSkillUse`,
   `OnBeforeAttack`). "After X uses": `actionUsed`. Energy above the cap is announced as `energyOverflowed`.
 - A debuff that reduces DEF goes in the list in `src/equipment/defDownStates.ts`; report that you added it.
+- When the text, the script and Fribbels disagree, text first, then script. When Fribbels has no switch for something, inject the buff or
+  cancel its own; do not leave a known wrong number in.
 - The kernel throws when a conditional is outside its slider's range. That is a stack cap your kit missed, not something to clamp.
 - Pin every duration's countdown phase (turn start or turn end) with a test. The pilot missed one.
 

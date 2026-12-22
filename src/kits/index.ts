@@ -10,6 +10,14 @@ import { Jiaoqiu } from './jiaoqiu'
 import { MortenaxBlade } from './mortenaxBlade'
 import { Ashveil } from './ashveil'
 import { Evernight } from './evernight'
+import { YaoGuang } from './yaoGuang'
+import { Sparxie } from './sparxie'
+import { Evanescia } from './evanescia'
+import { SilverWolfLv999 } from './silverWolfLv999'
+import { Phainon } from './phainon'
+import { Cerydra } from './cerydra'
+import { Hysilens } from './hysilens'
+import { Cipher } from './cipher'
 import { Pela } from './pela'
 import { RobinSummeretto } from './robinSummeretto'
 import { SilverWolf } from './silverWolf'
@@ -80,6 +88,14 @@ export const KITS: ReadonlyMap<string, RegisteredKit> = new Map(
     { name: 'Mortenax Blade', kit: MortenaxBlade },
     { name: 'Ashveil', kit: Ashveil },
     { name: 'Evernight', kit: Evernight },
+    { name: 'Yao Guang', kit: YaoGuang },
+    { name: 'Sparxie', kit: Sparxie },
+    { name: 'Evanescia', kit: Evanescia },
+    { name: 'Silver Wolf LV.999', kit: SilverWolfLv999 },
+    { name: 'Phainon', kit: Phainon },
+    { name: 'Cerydra', kit: Cerydra },
+    { name: 'Hysilens', kit: Hysilens },
+    { name: 'Cipher', kit: Cipher },
   ].map((entry): [string, RegisteredKit] => [entry.kit.characterId, entry]),
 )
 

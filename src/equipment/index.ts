@@ -52,9 +52,25 @@ import { ArcadiaOfWovenDreams } from './arcadiaOfWovenDreams'
 import { AsNavigatorIseeSeesIt } from './asNavigatorIseeSeesIt'
 import { FallenStarAnchorage } from './fallenStarAnchorage'
 import { DivineQueryingMasterSmith } from './divineQueryingMasterSmith'
+import { WhenSheDecidedToSee } from './whenSheDecidedToSee'
+import { EverGloriousMagicalGirl } from './everGloriousMagicalGirl'
+import { DivinerOfDistantReach } from './divinerOfDistantReach'
+import { DazzledByAFloweryWorld } from './dazzledByAFloweryWorld'
+import { TengokuLivestream } from './tengokuLivestream'
+import { UntilTheFlowersBloomAgain } from './untilTheFlowersBloomAgain'
+import { PunklordeStageZero } from './punklordeStageZero'
+import { WelcomeToTheCosmicCity } from './welcomeToTheCosmicCity'
+import { ThusBurnsTheDawn } from './thusBurnsTheDawn'
+import { WavestriderCaptain } from './wavestriderCaptain'
+import { EpochEtchedInGoldenBlood } from './epochEtchedInGoldenBlood'
+import { WhyDoesTheOceanSing } from './whyDoesTheOceanSing'
+import { RevelryByTheSea } from './revelryByTheSea'
+import { LiesAflutterInTheWind } from './liesAflutterInTheWind'
+import { FirmamentFrontlineGlamoth } from './firmamentFrontlineGlamoth'
 
 export * from './equipment'
 export { TheFinaleOfALie, ReforgedInHellfire, AStarThatLightsTheNight, ToEvernightsStars, CityOfConvergingStars, DuranDynastyOfRunningWolves, ArcadiaOfWovenDreams, AsNavigatorIseeSeesIt, FallenStarAnchorage, DivineQueryingMasterSmith }
+export { WhenSheDecidedToSee, EverGloriousMagicalGirl, DivinerOfDistantReach, DazzledByAFloweryWorld, TengokuLivestream, UntilTheFlowersBloomAgain, PunklordeStageZero, WelcomeToTheCosmicCity, ThusBurnsTheDawn, WavestriderCaptain, EpochEtchedInGoldenBlood, WhyDoesTheOceanSing, RevelryByTheSea, LiesAflutterInTheWind, FirmamentFrontlineGlamoth }
 export { ThoseManySprings, PrisonerInDeepConfinement }
 export { AlongThePassingShore, DanceDanceDance, EternalCalculus, PioneerDiverOfDeadWaters, TodayIsAnotherPeacefulDay }
 export { GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories, ResolutionShinesAsPearlsOfSweat }
@@ -112,4 +128,6 @@ export const EQUIPMENT = createRegistry([AlongThePassingShore, DanceDanceDance, 
   ThoseManySprings, PrisonerInDeepConfinement,
   TheFinaleOfALie, ReforgedInHellfire, AStarThatLightsTheNight, ToEvernightsStars, CityOfConvergingStars,
   DuranDynastyOfRunningWolves, ArcadiaOfWovenDreams, AsNavigatorIseeSeesIt, FallenStarAnchorage, DivineQueryingMasterSmith,
+  WhenSheDecidedToSee, EverGloriousMagicalGirl, DivinerOfDistantReach, DazzledByAFloweryWorld, TengokuLivestream, UntilTheFlowersBloomAgain, PunklordeStageZero, WelcomeToTheCosmicCity,
+  ThusBurnsTheDawn, WavestriderCaptain, EpochEtchedInGoldenBlood, WhyDoesTheOceanSing, RevelryByTheSea, LiesAflutterInTheWind, FirmamentFrontlineGlamoth,
 ])

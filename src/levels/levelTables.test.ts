@@ -18,6 +18,7 @@ const ROSTER: [string, number][] = [
   ['1403', 0], ['1512', 0], ['1407', 0], ['1415', 0], ['1409', 0], ['1401', 0], ['1405', 0], ['1106', 0], ['1218', 0],
   ['1510', 0], ['1507', 0], ['1504', 0], ['1413', 0], ['1412', 0], ['1410', 0], ['1408', 0], ['1406', 0],
   ['1501', 0], ['1502', 0], ['1503', 0], ['1505', 0], ['1506', 0], ['1511', 0], ['1513', 0], ['8009', 0],
+  ['1404', 0], ['1402', 0], ['1321', 0], ['1317', 0], ['1310', 1], ['1225', 0],
 ]
 const fileFor = (id: string, version: number) => `${id}${version ? `_v${version}` : ''}.json`
 
@@ -90,7 +91,7 @@ describe('level tables: internal consistency', () => {
 
   it('memosprite abilities exist exactly for the Remembrance characters of the roster', () => {
     const memo = files.filter((f) => read(f).abilities.memo_skill).map((f) => read(f).character)
-    expect(memo).toEqual(['1407', '1409', '1413', '1415', '1512'])
+    expect(memo).toEqual(['1402', '1407', '1409', '1413', '1415', '1512'])
   })
 })
 

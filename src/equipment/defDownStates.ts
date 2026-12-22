@@ -12,10 +12,13 @@ const DEF_DOWN = [
   'silver_wolf.bug_def',
   'pela.exposed',
   'pela.technique_def',
+  'hysilens.zone_def',
   'welt.weightless',
   'anaxa.e1_def_down',
   'ashveil.bait_def_down',
   'lightcone.21015.ensnared',
+  'lightcone.23043.bamboozle',
+  'lightcone.23043.theft',
 ]
 
 export const isDefDownState = (modifier: Modifier): boolean =>

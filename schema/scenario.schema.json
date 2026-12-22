@@ -382,7 +382,7 @@
         },
         "use": {
           "type": "string",
-          "description": "The action. \"basic\", \"skill\" and \"ultimate\" exist for everyone; a kit may add its own (for example an enhanced basic). The simulator rejects a name the unit's kit does not have."
+          "description": "The action. \"basic\", \"skill\" and \"ultimate\" exist for everyone; a kit may add its own (for example an enhanced basic), or lend one to its teammates, named with the lender's key: \"himeko.assist\" is the Assist Skill of the member \"himeko\", used by this rule's unit on its turn. The simulator rejects a name the unit's kit does not have."
         },
         "target": {
           "type": "string",

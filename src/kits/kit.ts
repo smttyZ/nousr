@@ -87,6 +87,12 @@ export interface TeammateState {
   extraHits?: ExtraHit[]
 }
 
+/** An action a kit lends to its teammates (`KitInstance.lends`). `ally` is the member key of the teammate using it. */
+export interface LentAction {
+  canUse(ally: string): boolean
+  use(ally: string, target?: string): void
+}
+
 export interface KitInstance {
   /** By the name a policy rule uses: 'basic', 'skill', 'ultimate', or a kit's own. */
   actions: Record<string, KitAction>
@@ -102,6 +108,11 @@ export interface KitInstance {
    * `attackerState`: never ask the kernel from here (`Battle.combatStats` included).
    */
   teammateState(attacker: Member, enemy: UnitId): TeammateState
+  /**
+   * Actions this kit lends to its teammates (Himeko • Nova: allies "can use Assist Skill" on their turn). A policy rule for the teammate
+   * names one with this member's key: `{ unit: 'danheng', use: 'himeko.assist' }`. It takes the place of the teammate's own action.
+   */
+  lends?: Record<string, LentAction>
   /** An Elation character's Elation Skill: used in every Aha Instant, never by the policy (src/battle/elation.ts). */
   elationSkill?: ElationSkill
   /** Effects at the start of battle. `techniques` is this member's own setting (K31): the member's `technique`, else the scenario's default. */

@@ -418,6 +418,21 @@ describe('how conditionals reach the kernel', () => {
     expect(seen[0]).toBe('a>enemy1')
   })
 
+  it('injected buffs: all of the attacker\'s own items, and a teammate\'s only when aimed at the team', () => {
+    const { kernel, requests } = recordingKernel()
+    const buff = (label: string, target: 'self' | 'team') => ({ stat: 'VULNERABILITY' as const, value: 0.1, damageType: 'BREAK' as const, target, label })
+    const wearing = (who: string): MemberEquipment => ({
+      lightCone: fixture({
+        attackerState: () => ({ injectedBuffs: [buff(`${who} cone`, 'self')] }),
+        teammateState: () => ({ injectedBuffs: [buff(`${who} cone gives`, 'team'), buff(`${who} keeps`, 'self')] }),
+      }),
+      sets: [{ module: setFixture({ attackerState: () => ({ injectedBuffs: [buff(`${who} set`, 'self')] }) }), pieces: 4 }],
+    })
+    battleOf([member('a', prober(1), wearing('a')), member('b', prober(1), wearing('b'))], [rule('a', 'basic'), rule('b', 'basic')], kernel, { cycles: 1 }).run()
+    expect(requests[0]!.injectedBuffs!.map((b) => b.label)).toEqual(['a cone', 'a set', 'b cone gives'])
+    expect(requests[0]!.injectedBuffs![0]).toMatchObject({ damageType: 'BREAK', value: 0.1 })
+  })
+
   it('two modules setting the same key is an error, not a silent merge', () => {
     const { kernel } = recordingKernel()
     const wearing: MemberEquipment = {

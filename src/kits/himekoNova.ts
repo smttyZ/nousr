@@ -20,8 +20,8 @@ import type { Kit, KitInstance } from './kit'
  * - `basic`, `skill`, `ultimate`, and `assist`: her own Assist Skill, taken on her turn in place of Basic ATK or Skill. It counts as
  *   using her Skill (action kind 'skill'; Fribbels prices it as ability UNIQUE with damage types SKILL and ASSIST, which the script's
  *   `MAvatar_HimekoNova_00_AssistAsBpSkill` (RegardAsAttackType Assist -> Skill) agrees with).
- * - `assistBy(ally)` on the instance is an ALLY using the Assist Skill. It is built and tested, but no policy rule can reach it:
- *   giving other members an action is a design decision (NOT MODELLED below).
+ * - `assist`, lent to her teammates (`KitInstance.lends`): an ally uses the Assist Skill on its turn in place of its own action. In a
+ *   policy: `{ "unit": "danheng", "use": "himeko.assist" }`, with `himeko.assist_uses` to see whether one is left.
  *
  * WHAT IS KEPT WHERE
  * - Navigator's Semaphore: a modifier on her, 3 turns counted at the start of HER turns (the script's recovery fires first, then the
@@ -55,9 +55,6 @@ import type { Kit, KitInstance } from './kit'
  * (g) The Technique's Skill: free of Skill Points, and does it give the Skill's 30 energy? Built: yes and yes.
  *
  * NOT MODELLED
- * - ALLIES USING THE ASSIST SKILL (no policy rule reaches `assistBy`). So in a scenario there is no Verdict or Decimation, no free
- *   Assist Skill, no ally extra turn (B2, E2), no E6 Source Energy from allies, and no 4 energy to the ally. Damage is understated,
- *   badly so in a team with Trailblaze Companions.
  * - The Fire Weakness Break's Burn (damage over time from a break is not modelled for any character).
  * - The overworld Technique attack (defeating Normal Enemies, its toughness damage), and waves.
  * - Final Hit firing early when enemies die (enemies do not die).
@@ -131,11 +128,6 @@ export function himekoNovaScalings(eidolon: number) {
   }
 }
 
-export interface HimekoNovaInstance extends KitInstance {
-  /** An ally uses the Assist Skill (it is their action; the caller ends their turn). Not reachable from a policy yet. */
-  assistBy(ally: string): void
-}
-
 export const HimekoNova: Kit = {
   characterId: '1510',
   path: 'Erudition',
@@ -144,7 +136,7 @@ export const HimekoNova: Kit = {
   abilityVersions: [0],
   levelsModelled: { abilities: ['basic', 'skill', 'ult', 'talent'], majorTraces: [1, 2, 3] },
 
-  create(battle: Battle, self: Member): HimekoNovaInstance {
+  create(battle: Battle, self: Member): KitInstance {
     const { timeline, party } = battle
     const me = self.key
     const e = self.eidolon
@@ -312,6 +304,22 @@ export const HimekoNova: Kit = {
     const buff = (stat: InjectedStat, value: number, target: 'self' | 'team', damageType?: InjectedDamageType): InjectedBuff[] =>
       Math.abs(value) < EPS ? [] : [{ stat, value, target, ...(damageType && { damageType }), label: "Himeko • Nova's ability level" }]
 
+    /** An ally uses the Assist Skill: her attack, on its turn. */
+    const assistBy = (ally: string) => {
+      const user = battle.member(ally)
+      if (ally === me) throw new Error('The Assist Skill is lent to allies; her own Assist Skill is the action "assist"')
+      if (downed() || party.get(ally).downed) throw new Error(`Assist Skill by ${ally}: ${me} or ${ally} is downed`)
+      if (uses < 1) throw new Error(`Assist Skill by ${ally}: no use left`)
+      uses -= 1
+      party.gainEnergy(ally, ALLY_ASSIST_ENERGY)
+      const companion = COMPANION_MODES.get(user.kit.characterId)
+      launchAssist('ally', companion)
+      if (lv.major(2) && (companion !== undefined || e >= 2) && inExtraTurn !== ally) {
+        owedExtraTurn.add(ally)
+        battle.grantExtraTurn(ally)
+      }
+    }
+
     return {
       actions: {
         basic: {
@@ -359,19 +367,11 @@ export const HimekoNova: Kit = {
         },
       },
 
-      assistBy(ally: string) {
-        const user = battle.member(ally)
-        if (ally === me) throw new Error('assistBy is for an ally; her own Assist Skill is the action "assist"')
-        if (downed() || party.get(ally).downed) throw new Error(`Assist Skill by ${ally}: ${me} or ${ally} is downed`)
-        if (uses < 1) throw new Error(`Assist Skill by ${ally}: no use left`)
-        uses -= 1
-        party.gainEnergy(ally, ALLY_ASSIST_ENERGY)
-        const companion = COMPANION_MODES.get(user.kit.characterId)
-        launchAssist('ally', companion)
-        if (lv.major(2) && (companion !== undefined || e >= 2) && inExtraTurn !== ally) {
-          owedExtraTurn.add(ally)
-          battle.grantExtraTurn(ally)
-        }
+      lends: {
+        assist: {
+          canUse: (ally) => ally !== me && !downed() && !party.get(ally).downed && uses >= 1,
+          use: assistBy,
+        },
       },
 
       quantities: {

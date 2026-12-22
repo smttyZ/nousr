@@ -1,6 +1,6 @@
 import type { Battle, Member } from '../battle/battle'
 import type { UnitId } from '../engine/events'
-import type { ConditionalValues, KernelBuild, KernelUnit } from '../kernel/types'
+import type { ConditionalValues, InjectedBuff, KernelBuild, KernelUnit } from '../kernel/types'
 import { isScannedBuild } from '../kernel/types'
 
 /**
@@ -31,10 +31,14 @@ export interface AttackerEquipmentState {
   lightConeConditionals?: ConditionalValues
   /** By Fribbels set name. The value is that set's conditional (a switch, a count or a menu index). */
   setConditionals?: ConditionalValues
+  /** Buffs Fribbels has no switch for, or prices too widely (Whereabouts Should Dreams Rest: Break DMG only). As in a kit's state (K15a). */
+  injectedBuffs?: InjectedBuff[]
 }
 
 export interface TeammateEquipmentState {
   lightConeConditionals?: ConditionalValues
+  /** As `AttackerEquipmentState.injectedBuffs`. Only those aimed at the 'team' reach the attacker. */
+  injectedBuffs?: InjectedBuff[]
   /** Fribbels set name of a 4-piece relic effect this wearer is giving the team right now. */
   teamRelicSet?: string
   /** Fribbels set name of a 2-piece ornament effect this wearer is giving the team right now. */
@@ -218,7 +222,8 @@ export function attackerEquipmentState(instances: readonly EquipmentInstance[], 
   const states = instances.map((i) => i.attackerState?.(enemy) ?? {})
   const lightConeConditionals = mergeConditionals(states.map((s) => s.lightConeConditionals), `${owner} light cone`)
   const setConditionals = mergeConditionals(states.map((s) => s.setConditionals), `${owner} sets`)
-  return { ...(lightConeConditionals && { lightConeConditionals }), ...(setConditionals && { setConditionals }) }
+  const injectedBuffs = states.flatMap((s) => s.injectedBuffs ?? [])
+  return { ...(lightConeConditionals && { lightConeConditionals }), ...(setConditionals && { setConditionals }), ...(injectedBuffs.length > 0 && { injectedBuffs }) }
 }
 
 export function teammateEquipmentState(
@@ -236,9 +241,11 @@ export function teammateEquipmentState(
   }
   const teamRelicSet = one((s) => s.teamRelicSet, 'teamRelicSet')
   const teamOrnamentSet = one((s) => s.teamOrnamentSet, 'teamOrnamentSet')
+  const injectedBuffs = states.flatMap((s) => s.injectedBuffs ?? []).filter((b) => b.target === 'team')
   return {
     ...(lightConeConditionals && { lightConeConditionals }),
     ...(teamRelicSet !== undefined && { teamRelicSet }),
     ...(teamOrnamentSet !== undefined && { teamOrnamentSet }),
+    ...(injectedBuffs.length > 0 && { injectedBuffs }),
   }
 }

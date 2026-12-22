@@ -8,7 +8,7 @@ import { fakeResult } from '../kernel/testing'
 import type { DamageKernel, DamageRequest } from '../kernel/types'
 import { LevelView, loadLevelTable, maxLevels } from '../levels/levels'
 import type { Rule } from '../scenario/types'
-import { COMPANION_MODES, HimekoNova, SEMAPHORE_MODIFIER, type HimekoNovaInstance } from './himekoNova'
+import { COMPANION_MODES, HimekoNova, SEMAPHORE_MODIFIER } from './himekoNova'
 import type { Kit } from './kit'
 
 const profile = loadEnemyProfile('generic-moc')
@@ -87,7 +87,7 @@ function setup(o: Options = {}) {
     start: { energy: o.energy ?? 0, skillPoints: 3, techniques: o.techniques ?? false },
     kernel,
   })
-  const h = battle.member('himeko').instance as HimekoNovaInstance
+  const h = battle.member('himeko').instance
   const actions: EngineEvents['actionUsed'][] = []
   const attacks: AttackSpec[] = []
   battle.timeline.bus.on('actionUsed', (a) => actions.push(a))
@@ -159,8 +159,8 @@ describe('Basic ATK and Skill', () => {
     const run = (eidolon: number) => {
       const t = setup({ eidolon, allies: [member('a', ally('9000'))] })
       t.use('skill')
-      t.h.assistBy('a')
-      if (eidolon >= 2) t.h.assistBy('a')
+      t.h.lends!.assist!.use('a')
+      if (eidolon >= 2) t.h.lends!.assist!.use('a')
       expect(t.q('assist_uses')).toBe(0)
       t.battle.timeline.bus.emit('turnStart', { unit: 'himeko', serial: 99, index: 1, at: 0, cycle: 1 })
       return t.q('assist_uses')
@@ -174,7 +174,7 @@ describe('Basic ATK and Skill', () => {
     const start = (unit = 'himeko') => t.battle.timeline.bus.emit('turnStart', { unit, serial: 99, index: 1, at: 0, cycle: 1 })
     start()
     expect(t.energy()).toBe(5)
-    t.h.assistBy('a') // +18, and the pool is now empty
+    t.h.lends!.assist!.use('a') // +18, and the pool is now empty
     start()
     expect(t.energy()).toBe(23)
     start('a')
@@ -332,13 +332,13 @@ describe('Technique', () => {
   })
 })
 
-describe('allies using the Assist Skill (assistBy; no policy reaches it)', () => {
+describe('allies using the Assist Skill', () => {
   const team = (eidolon = 0, o: Options = {}) =>
     setup({ eidolon, allies: [member('dh', ally('1414')), member('welt', ally('1004', true)), member('other', ally('9000'))], ...o })
 
   it('ally multiples (160% + 3 x 24%), spends a use, gives the ally 4 energy and her 18', () => {
     const t = team()
-    t.h.assistBy('other')
+    t.h.lends!.assist!.use('other')
     expect(shape(t.attacks)).toEqual([['aoe', 1.6, 0, 30], ['bounce', 0.24, 3, 15]])
     expect(multiple(t.actions)).toBeCloseTo(5.52)
     expect(t.actions[0]!.actor).toBe('himeko')
@@ -346,21 +346,21 @@ describe('allies using the Assist Skill (assistBy; no policy reaches it)', () =>
     expect(t.q('assist_uses')).toBe(0)
     expect(t.energy('other')).toBe(4)
     expect(t.energy()).toBe(18)
-    expect(() => t.h.assistBy('other')).toThrow(/no use left/)
-    expect(() => t.h.assistBy('himeko')).toThrow(/for an ally/)
+    expect(() => t.h.lends!.assist!.use('other')).toThrow(/no use left/)
+    expect(() => t.h.lends!.assist!.use('himeko')).toThrow(/lent to allies/)
   })
 
   it('Dan Heng gives Verdict, Welt Decimation, a non-companion keeps the mode; the grant prices the Assist itself', () => {
     expect(COMPANION_MODES.get('1510')).toBeUndefined()
     const t = team(2)
     t.use('skill')
-    t.h.assistBy('dh')
+    t.h.lends!.assist!.use('dh')
     expect([t.q('verdict'), t.q('decimation')]).toEqual([true, false])
     expect(t.requests.at(-1)!.attacker.characterConditionals!.companionVerdict).toBe(true)
-    t.h.assistBy('other')
+    t.h.lends!.assist!.use('other')
     expect(t.q('verdict')).toBe(true)
     t.use('skill')
-    t.h.assistBy('welt')
+    t.h.lends!.assist!.use('welt')
     expect([t.q('verdict'), t.q('decimation')]).toEqual([false, true])
     expect(t.requests.at(-1)!.attacker.characterConditionals).toMatchObject({ companionVerdict: false, companionDecimation: true })
     expect(t.h.teammateState(t.battle.member('dh'), 'enemy2').characterConditionals!.companionDecimation).toBe(true)
@@ -368,7 +368,7 @@ describe('allies using the Assist Skill (assistBy; no policy reaches it)', () =>
 
   it('Verdict: a free Assist after 2 teammate Ultimates (E1: 1), at her multiples, at no use', () => {
     const t = team()
-    t.h.assistBy('dh')
+    t.h.lends!.assist!.use('dh')
     t.actions.length = 0
     t.attacks.length = 0
     t.useBy('other', 'ultimate')
@@ -378,7 +378,7 @@ describe('allies using the Assist Skill (assistBy; no policy reaches it)', () =>
     expect(t.q('free_assists_used')).toBe(1)
     expect(t.q('assist_uses')).toBe(0)
     const e1 = team(1)
-    e1.h.assistBy('dh')
+    e1.h.lends!.assist!.use('dh')
     e1.attacks.length = 0
     e1.useBy('other', 'ultimate')
     expect(e1.attacks).toHaveLength(1)
@@ -387,7 +387,7 @@ describe('allies using the Assist Skill (assistBy; no policy reaches it)', () =>
   it('at most 2 free launches (E1: 3) until she uses her Ultimate', () => {
     const count = (eidolon: number, ults: number) => {
       const t = team(eidolon)
-      t.h.assistBy('dh')
+      t.h.lends!.assist!.use('dh')
       for (let i = 0; i < ults; i++) t.useBy('other', 'ultimate')
       return t
     }
@@ -402,7 +402,7 @@ describe('allies using the Assist Skill (assistBy; no policy reaches it)', () =>
 
   it('Decimation: 9 enemy targets hit (E1: 6) launch a free Assist that grants no Charge', () => {
     const t = team()
-    t.h.assistBy('welt')
+    t.h.lends!.assist!.use('welt')
     // The granting Assist itself hits 3 enemies.
     expect(t.q('charge')).toBeCloseTo(3)
     t.useBy('welt', 'basic')
@@ -415,17 +415,17 @@ describe('allies using the Assist Skill (assistBy; no policy reaches it)', () =>
     t.useBy('dh', 'basic')
     expect(t.q('charge')).toBeCloseTo(1)
     const e1 = team(1)
-    e1.h.assistBy('welt')
+    e1.h.lends!.assist!.use('welt')
     e1.useBy('welt', 'basic')
     expect(e1.q('free_assists_used')).toBe(1)
   })
 
   it('the Verdict count is kept across a mode change', () => {
     const t = team()
-    t.h.assistBy('dh')
+    t.h.lends!.assist!.use('dh')
     t.useBy('other', 'ultimate')
     t.use('skill')
-    t.h.assistBy('welt')
+    t.h.lends!.assist!.use('welt')
     // In Decimation an Ultimate is not counted.
     t.useBy('other', 'ultimate')
     expect(t.q('verdict_ultimates')).toBe(1)
@@ -434,7 +434,7 @@ describe('allies using the Assist Skill (assistBy; no policy reaches it)', () =>
   it('B2: a companion gets 1 extra turn (a non-companion only at E2), and none from the Assist in it', () => {
     const extras = (eidolon: number, who: string) => {
       const t = team(eidolon)
-      t.h.assistBy(who)
+      t.h.lends!.assist!.use(who)
       return [...t.battle.timeline.pendingExtraTurns()]
     }
     expect(extras(0, 'dh')).toEqual(['dh'])
@@ -442,13 +442,13 @@ describe('allies using the Assist Skill (assistBy; no policy reaches it)', () =>
     expect(extras(2, 'other')).toEqual(['other'])
     const t = team(2)
     t.use('skill')
-    t.h.assistBy('dh')
+    t.h.lends!.assist!.use('dh')
     t.battle.timeline.bus.emit('turnStart', { unit: 'dh', serial: 50, index: 1, at: 0, cycle: 1, extra: true })
-    t.h.assistBy('dh')
+    t.h.lends!.assist!.use('dh')
     expect(t.battle.timeline.pendingExtraTurns()).toEqual(['dh'])
     t.battle.timeline.bus.emit('turnEnd', { unit: 'dh', serial: 50, index: 1, at: 0, cycle: 1, extra: true })
     t.use('skill')
-    t.h.assistBy('dh')
+    t.h.lends!.assist!.use('dh')
     expect(t.battle.timeline.pendingExtraTurns()).toEqual(['dh', 'dh'])
   })
 })
@@ -465,7 +465,7 @@ describe('ability levels (K15a)', () => {
     t.use('assist')
     expect(shape(t.attacks)).toEqual([['aoe', 1, 0, 30], ['bounce', 0.18, 4, 15]])
     t.use('skill')
-    t.h.assistBy('a')
+    t.h.lends!.assist!.use('a')
     const own = t.state().injectedBuffs!.map((b) => [b.stat, Number(b.value.toFixed(3)), b.damageType ?? ''])
     expect(own).toEqual([
       ['DMG_PERCENT', -0.1, ''],
@@ -516,5 +516,47 @@ describe('downed', () => {
     t.use('assist')
     t.battle.party.takeDamage('himeko', 1e12, 'enemy1')
     expect(t.h.teammateState(t.battle.member('a'), 'enemy2').characterConditionals).toMatchObject({ navigatorsSemaphore: false, assistSkillBuff: false })
+  })
+})
+
+describe('the Assist Skill lent to teammates, from a policy', () => {
+  it('is used on their turn in place of their own action while a use is left', () => {
+    const t = setup({
+      allies: [member('dh', ally('1213'), 0, 100)],
+      policy: [
+        { unit: 'himeko', use: 'skill', when: [{ what: 'himeko.assist_uses', max: 0 }] },
+        { unit: 'himeko', use: 'basic', when: [] },
+        { unit: 'dh', use: 'himeko.assist', when: [] },
+        { unit: 'dh', use: 'basic', when: [] },
+      ],
+      cycles: 1,
+    })
+    t.battle.run()
+    const log = t.actions.map((a) => `${a.actor}.${a.action}`)
+    // One use at the start: his first turn takes it, and with B2 the extra turn it gives him finds none left.
+    expect(log.slice(0, 3)).toEqual(['himeko.basic', 'himeko.assist', 'dh.basic'])
+    expect(t.q('verdict')).toBe(true)
+  })
+
+  it('a rule for an action nobody has is refused, and the message names the lent one', () => {
+    const run = (use: string, unit = 'dh') => () => setup({
+      allies: [member('dh', ally('1213'))],
+      policy: [{ unit: 'himeko', use: 'basic', when: [] }, { unit, use, when: [] }],
+    })
+    expect(run('assist')).toThrow(/dh has no action "assist" \(it has: basic, ultimate, himeko\.assist\)/)
+    expect(run('himeko.beam')).toThrow(/no action/)
+    // Her own is called `assist`, not by her key.
+    expect(run('himeko.assist', 'himeko')).toThrow(/no action/)
+  })
+
+  it('cannot be used while she is off the field', () => {
+    const t = setup({
+      allies: [member('dh', ally('1213'), 0, 100)],
+      policy: [{ unit: 'himeko', use: 'basic', when: [] }, { unit: 'dh', use: 'himeko.assist', when: [] }, { unit: 'dh', use: 'basic', when: [] }],
+    })
+    t.battle.party.setDeparted('himeko', true)
+    t.battle.timeline.suspend('himeko')
+    t.battle.run()
+    expect(t.actions.every((a) => a.action === 'basic')).toBe(true)
   })
 })

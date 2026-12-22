@@ -317,7 +317,7 @@ describe('what cannot be run yet is refused clearly', () => {
     const file = scenarioFile()
     file.teams[0]!.members[0]!.character = '1101' // no kit
     const { scenario, options } = setup(file)
-    expect(() => buildBattleSetup(scenario, 'solo', 1, { ...options, kits: undefined })).toThrow(/Kits that exist: 1308 \(Acheron\), 1403 \(Tribbie\), 1204 \(Jing Yuan\), 1006 \(Silver Wolf\), 1004 \(Welt\), 1414 \(Dan Heng • Permansor Terrae\), 1313 \(Sunday\), 1208 \(Fu Xuan\), 1512 \(Robin • Summeretto\), 1407 \(Castorice\), 1409 \(Hyacine\), 1415 \(Cyrene\), 1401 \(The Herta\), 1405 \(Anaxa\), 1106 \(Pela\), 1218 \(Jiaoqiu\), 1507 \(Mortenax Blade\), 1504 \(Ashveil\), 1413 \(Evernight\), 1502 \(Yao Guang\), 1501 \(Sparxie\), 1505 \(Evanescia\), 1506 \(Silver Wolf LV\.999\), 1408 \(Phainon\), 1412 \(Cerydra\), 1410 \(Hysilens\), 1406 \(Cipher\)$/m)
+    expect(() => buildBattleSetup(scenario, 'solo', 1, { ...options, kits: undefined })).toThrow(/Kits that exist: 1308 \(Acheron\), 1403 \(Tribbie\), 1204 \(Jing Yuan\), 1006 \(Silver Wolf\), 1004 \(Welt\), 1414 \(Dan Heng • Permansor Terrae\), 1313 \(Sunday\), 1208 \(Fu Xuan\), 1512 \(Robin • Summeretto\), 1407 \(Castorice\), 1409 \(Hyacine\), 1415 \(Cyrene\), 1401 \(The Herta\), 1405 \(Anaxa\), 1106 \(Pela\), 1218 \(Jiaoqiu\), 1510 \(Himeko • Nova\), 1507 \(Mortenax Blade\), 1504 \(Ashveil\), 1413 \(Evernight\), 1502 \(Yao Guang\), 1501 \(Sparxie\), 1505 \(Evanescia\), 1506 \(Silver Wolf LV\.999\), 1408 \(Phainon\), 1412 \(Cerydra\), 1410 \(Hysilens\), 1406 \(Cipher\)$/m)
   })
 
   describe('scanned relics', () => {

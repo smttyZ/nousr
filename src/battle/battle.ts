@@ -1436,7 +1436,7 @@ export class Battle {
     }
     this.using = { unit: member.key, action: rule.use, target: rule.target }
     try {
-      member.instance.actions[rule.use]!.use(rule.target)
+      this.actionFor(member, rule.use)!.use(rule.target)
     } finally {
       this.using = undefined
     }
@@ -1454,7 +1454,7 @@ export class Battle {
     if (using === undefined || using.unit !== unit) return false
     this.free = unit
     try {
-      this.member(unit).instance.actions[using.action]!.use(using.target)
+      this.actionFor(this.member(unit), using.action)!.use(using.target)
     } finally {
       this.free = free
     }
@@ -1474,8 +1474,25 @@ export class Battle {
     if (this.party.get(rule.unit).downed || this.party.isDeparted(rule.unit)) return false
     // K36: a rule whose target is downed (or not on the field) does not apply, like an unmet condition.
     if (rule.target !== undefined && !this.onField(rule.target)) return false
-    const action = this.member(rule.unit).instance.actions[rule.use]!
+    const action = this.actionFor(this.member(rule.unit), rule.use)!
     return action.canUse() && rule.when.every((c) => this.holds(c))
+  }
+
+  /**
+   * What `use` names for a member: an action of its own kit, or `<member>.<action>`, one a teammate's kit lends it (`KitInstance.lends`),
+   * which it can use while that teammate is on the field.
+   */
+  private actionFor(member: Member, use: string): { canUse(): boolean, use(target?: string): void } | undefined {
+    const own = member.instance.actions[use]
+    if (own !== undefined) return own
+    const dot = use.indexOf('.')
+    const lender = dot > 0 ? this.members.find((m) => m !== member && m.key === use.slice(0, dot)) : undefined
+    const lent = lender?.instance.lends?.[use.slice(dot + 1)]
+    if (lender === undefined || lent === undefined) return undefined
+    return {
+      canUse: () => this.onField(lender.key) && lent.canUse(member.key),
+      use: (target) => lent.use(member.key, target),
+    }
   }
 
   /** An enemy, or an ally that is in the party, not downed and not departed. */
@@ -1517,9 +1534,10 @@ export class Battle {
     for (const [i, rule] of this.setup.policy.entries()) {
       const member = this.members.find((m) => m.key === rule.unit)
       if (!member) throw new Error(`policy[${i}]: no member "${rule.unit}"`)
-      if (!member.instance.actions[rule.use]) {
+      if (!this.actionFor(member, rule.use)) {
+        const lent = this.members.flatMap((m) => (m === member ? [] : Object.keys(m.instance.lends ?? {}).map((name) => `${m.key}.${name}`)))
         throw new Error(
-          `policy[${i}]: ${rule.unit} has no action "${rule.use}" (it has: ${Object.keys(member.instance.actions).join(', ')})`,
+          `policy[${i}]: ${rule.unit} has no action "${rule.use}" (it has: ${[...Object.keys(member.instance.actions), ...lent].join(', ')})`,
         )
       }
       for (const condition of rule.when) {
@@ -1617,7 +1635,7 @@ export class Battle {
       // Injected buffs (K15a): the attacker's own, then each teammate's that are aimed at the team. A teammate's
       // 'self' buff changes only that teammate, so it does not reach the attacker's damage. Extra hits (K23) are the
       // teammates' gifts to the attacker, merged in the same pass.
-      injectedBuffs.push(...(state.injectedBuffs ?? []))
+      injectedBuffs.push(...(state.injectedBuffs ?? []), ...(gear.injectedBuffs ?? []))
       extraHits.push(...(state.extraHits ?? []))
       teammates = this.members
         .filter((m) => m !== attacker)
@@ -1626,6 +1644,7 @@ export class Battle {
           injectedBuffs.push(...(own.injectedBuffs ?? []).filter((b) => b.target === 'team'))
           extraHits.push(...(own.extraHits ?? []))
           const worn = teammateEquipmentState(m.equipmentInstances, attacker, enemy, m.key)
+          injectedBuffs.push(...(worn.injectedBuffs ?? []))
           return {
             ...m.kernel.unit,
             ...(own.characterConditionals && { characterConditionals: own.characterConditionals }),

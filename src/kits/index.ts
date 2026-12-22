@@ -38,6 +38,8 @@ import { Misha } from './misha'
 import { Robin } from './robin'
 import { TrailblazerHarmony, TrailblazerHarmonyStelle } from './trailblazerHarmony'
 import { Serval } from './serval'
+import { Boothill } from './boothill'
+import { TrailblazerRemembrance, TrailblazerRemembranceStelle } from './trailblazerRemembrance'
 import { Pela } from './pela'
 import { RobinSummeretto } from './robinSummeretto'
 import { SilverWolf } from './silverWolf'
@@ -138,6 +140,9 @@ export const KITS: ReadonlyMap<string, RegisteredKit> = new Map(
     { name: 'Trailblazer • Harmony', kit: TrailblazerHarmony },
     { name: 'Trailblazer • Harmony', kit: TrailblazerHarmonyStelle },
     { name: 'Serval', kit: Serval },
+    { name: 'Boothill', kit: Boothill },
+    { name: 'Trailblazer • Remembrance', kit: TrailblazerRemembrance },
+    { name: 'Trailblazer • Remembrance', kit: TrailblazerRemembranceStelle },
   ].map((entry): [string, RegisteredKit] => [entry.kit.characterId, entry]),
 )
 

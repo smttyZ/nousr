@@ -100,12 +100,17 @@ import { PenaconyLandOfTheDreams } from './penaconyLandOfTheDreams'
 import { MemoriesOfThePast } from './memoriesOfThePast'
 import { SprightlyVonwacq } from './sprightlyVonwacq'
 import { SigoniaTheUnclaimedDesolation } from './sigoniaTheUnclaimedDesolation'
+import { SailingTowardsASecondLife } from './sailingTowardsASecondLife'
+import { FiresmithOfLavaForging } from './firesmithOfLavaForging'
+import { ChampionOfStreetwiseBoxing } from './championOfStreetwiseBoxing'
+import { FlyIntoAPinkTomorrow } from './flyIntoAPinkTomorrow'
 
 export * from './equipment'
 export { TheFinaleOfALie, ReforgedInHellfire, AStarThatLightsTheNight, ToEvernightsStars, CityOfConvergingStars, DuranDynastyOfRunningWolves, ArcadiaOfWovenDreams, AsNavigatorIseeSeesIt, FallenStarAnchorage, DivineQueryingMasterSmith }
 export { WhenSheDecidedToSee, EverGloriousMagicalGirl, DivinerOfDistantReach, DazzledByAFloweryWorld, TengokuLivestream, UntilTheFlowersBloomAgain, PunklordeStageZero, WelcomeToTheCosmicCity, ThusBurnsTheDawn, WavestriderCaptain, EpochEtchedInGoldenBlood, WhyDoesTheOceanSing, RevelryByTheSea, LiesAflutterInTheWind, FirmamentFrontlineGlamoth }
 export { SummerRidesTheSurf, UponTheFirstEchoOfAha, GodsMomentOfJoy, ColorsForTomorrow, PasserbyOfWanderingCloud, DreamlitActor, ElationBrimmingWithBlessings, FlameOfBloodBlazeMyPath, TimeWovenIntoGold, HeroOfTriumphantSong, NeverForgetHerFlame, ThiefOfShootingMeteor, NinjutsuInscriptionDazzlingEvilbreaker, TaliaKingdomOfBanditry, WhereaboutsShouldDreamsRest, IronCavalryAgainstTheScourge, ForgeOfTheKalpagniLantern, LongRoadLeadsHome }
 export { IAmAsYouBehold, CosmicLifeSciencesInstitute, FlickeringStars, TheHellWhereIdealsBurn, AThanklessCoronation, YetHopeIsPriceless, BandOfSizzlingThunder, HunterOfGlacialForest, IndeliblePromise, FlowingNightglow, TheWindSoaringValorous, PenaconyLandOfTheDreams, MemoriesOfThePast, SprightlyVonwacq, SigoniaTheUnclaimedDesolation }
+export { SailingTowardsASecondLife, FiresmithOfLavaForging, ChampionOfStreetwiseBoxing, FlyIntoAPinkTomorrow }
 export { ThoseManySprings, PrisonerInDeepConfinement }
 export { AlongThePassingShore, DanceDanceDance, EternalCalculus, PioneerDiverOfDeadWaters, TodayIsAnotherPeacefulDay }
 export { GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories, ResolutionShinesAsPearlsOfSweat }
@@ -168,4 +173,5 @@ export const EQUIPMENT = createRegistry([AlongThePassingShore, DanceDanceDance, 
   SummerRidesTheSurf, UponTheFirstEchoOfAha, GodsMomentOfJoy, ColorsForTomorrow, PasserbyOfWanderingCloud, DreamlitActor, ElationBrimmingWithBlessings, FlameOfBloodBlazeMyPath, TimeWovenIntoGold,
   HeroOfTriumphantSong, NeverForgetHerFlame, ThiefOfShootingMeteor, NinjutsuInscriptionDazzlingEvilbreaker, TaliaKingdomOfBanditry, WhereaboutsShouldDreamsRest, IronCavalryAgainstTheScourge, ForgeOfTheKalpagniLantern, LongRoadLeadsHome,
   IAmAsYouBehold, CosmicLifeSciencesInstitute, FlickeringStars, TheHellWhereIdealsBurn, AThanklessCoronation, YetHopeIsPriceless, BandOfSizzlingThunder, HunterOfGlacialForest, IndeliblePromise, FlowingNightglow, TheWindSoaringValorous, PenaconyLandOfTheDreams, MemoriesOfThePast, SprightlyVonwacq, SigoniaTheUnclaimedDesolation,
+  SailingTowardsASecondLife, FiresmithOfLavaForging, ChampionOfStreetwiseBoxing, FlyIntoAPinkTomorrow,
 ])

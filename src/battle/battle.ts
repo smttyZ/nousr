@@ -1251,10 +1251,11 @@ export class Battle {
    * The damage-over-time break effects (Shock, Burn, Bleed, Wind Shear) are not modelled at all, not even as debuffs.
    */
   private weaknessBreak(attacker: Member, enemy: UnitId): number {
+    const { stats } = this.kernelResult(attacker, enemy)
     const damage = this.breakPrice(attacker, enemy)
     this.recordDamage(attacker, enemy, 'BREAK', 0, damage, 1)
 
-    const be = result.stats.BE
+    const be = stats.BE
     this.timeline.delay(enemy, BREAK_BASE_DELAY)
     const element = attacker.kit.element
     switch (element) {

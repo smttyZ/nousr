@@ -1234,7 +1234,7 @@ export class Battle {
   }
 
   /**
-   * An enemy has just been broken by `attacker` (K7, K7b). In order: Break DMG, the base delay, the element's
+   * An enemy has just been broken by `attacker` (K7, K7b). In order: the `weaknessBreaking` event, Break DMG, the base delay, the element's
    * effect, then the `weaknessBroken` event. Returns the Break DMG.
    *
    * Break DMG is the kernel's own BREAK number for this attacker against this enemy, priced with the enemy
@@ -1251,6 +1251,7 @@ export class Battle {
    * The damage-over-time break effects (Shock, Burn, Bleed, Wind Shear) are not modelled at all, not even as debuffs.
    */
   private weaknessBreak(attacker: Member, enemy: UnitId): number {
+    this.timeline.bus.emit('weaknessBreaking', { enemy, attacker: attacker.key })
     const { stats } = this.kernelResult(attacker, enemy)
     const damage = this.breakPrice(attacker, enemy)
     this.recordDamage(attacker, enemy, 'BREAK', 0, damage, 1)

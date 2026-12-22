@@ -12,9 +12,7 @@ import type { LightConeModule } from './equipment'
  *
  * Script: the two stacks share one duration (`MEquip_23035_Sub`), renewed by every break, and are lost together. Debuffs always
  * land. Counted down at the enemy's turn end (the default the other enemy debuffs use).
- *
- * NOT MODELLED: the script inflicts it before the break (`OnBeforeBeingBreak`), so the breaking Break DMG already has it. The engine
- * announces a break after that damage, so the first Break DMG does not see the stack it causes.
+ * Inflicted before the break's own damage (script: `OnBeforeBeingBreak`), so that Break DMG already has it.
  */
 
 const TURNS = 2
@@ -33,7 +31,7 @@ export const LongRoadLeadsHome: LightConeModule = {
     const { timeline } = battle
     const { modifiers } = timeline
 
-    timeline.bus.on('weaknessBroken', ({ enemy }) => {
+    timeline.bus.on('weaknessBreaking', ({ enemy }) => {
       if (battle.party.get(me).downed) return
       battle.applyDebuff({
         id,

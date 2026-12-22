@@ -170,6 +170,33 @@ describe('Firefly through the real kernel', () => {
     expect(t.use('basic').enemy1).toBeCloseTo(rate(request(0, { combustion: false }), 'BASIC') * 1.0, 4)
   })
 
+  it('Routed is worth 24% on Break and Super Break DMG alone, as Fribbels prices those with its own switch', () => {
+    const t = battleOf(0)
+    const injectedBuffs = WhereaboutsShouldDreamsRest.create(t.battle, t.battle.member(me)).attackerState!('enemy1').injectedBuffs!
+    const at = (extra: Partial<DamageRequest>, routed = false) => {
+      const base = request(0, { combustion: true, broken: true })
+      base.attacker.lightConeConditionals = { routedVulnerability: routed }
+      return kernel.actionDamage({ ...base, superBreak: true, ...extra }).hits
+    }
+    const [plain, ours, theirs] = [at({}), at({ injectedBuffs }), at({}, true)]
+    for (const ability of ['BREAK', SUPER_BREAK_ABILITY]) {
+      // It adds to the 20% more Break DMG taken in Complete Combustion.
+      expect(ours[ability]![0]!.damage / plain[ability]![0]!.damage).toBeCloseTo(1.44 / 1.2, 6)
+      expect(ours[ability]![0]!.damage).toBeCloseTo(theirs[ability]![0]!.damage, 4)
+    }
+    expect(ours.BASIC![0]!.damage).toBeCloseTo(plain.BASIC![0]!.damage, 6)
+  })
+
+  it('Iron Cavalry adds the 10% DEF ignore to Super Break DMG', () => {
+    const t = battleOf(0)
+    const set = IronCavalryAgainstTheScourge.create(t.battle, t.battle.member(me), 4)
+    t.battle.timeline.bus.emit('actionStarted', { actor: me, action: 'x', kind: 'basic' })
+    const at = (extra: Partial<DamageRequest>) => kernel.actionDamage({ ...request(0, { combustion: true, broken: true }), superBreak: true, ...extra }).hits
+    const [plain, ours] = [at({}), at(set.attackerState!('enemy1'))]
+    expect(ours[SUPER_BREAK_ABILITY]![0]!.damage / plain[SUPER_BREAK_ABILITY]![0]!.damage).toBeGreaterThan(1.04)
+    expect(ours.BREAK![0]!.damage).toBeCloseTo(plain.BREAK![0]!.damage, 6)
+  })
+
   it('Forge of the Kalpagni Lantern\'s switch is worth 40% Break Effect', () => {
     const off = request(0, { combustion: false })
     off.setConditionals = { 'Forge of the Kalpagni Lantern': false }

@@ -14,7 +14,7 @@ function setup() {
     { enemyCount: 2, profile: generic },
   )
   const [first, second] = battle.enemies.ids as [string, string]
-  const broke = (enemy = first) => battle.timeline.bus.emit('weaknessBroken', { enemy, attacker: 'a', element: 'Fire', at: 0, cycle: 1 })
+  const broke = (enemy = first) => battle.timeline.bus.emit('weaknessBreaking', { enemy, attacker: 'a' })
   const cone = instanceOf(battle, 'w', 0)
   const teammate = (enemy = first) => cone.teammateState!(battle.member('a'), enemy).lightConeConditionals!.breakVulnerabilityStacks
   const own = (enemy = first) => cone.attackerState!(enemy).lightConeConditionals!.breakVulnerabilityStacks

@@ -112,6 +112,24 @@ describe('Forge of the Kalpagni Lantern', () => {
   })
 })
 
+describe('Iron Cavalry Against the Scourge', () => {
+  it('gives Super Break DMG 10% DEF ignore from 150% Break Effect, with 4 pieces, once an action has started', () => {
+    const t = setup()
+    const started = () => t.battle.timeline.bus.emit('actionStarted', { actor: me, action: 'x', kind: 'basic' })
+    let be = 1.5
+    t.battle.combatStats = () => ({ ...ZERO_STATS, BE: be })
+    const four = IronCavalryAgainstTheScourge.create(t.battle, equipmentState(t), 4)
+    const two = IronCavalryAgainstTheScourge.create(t.battle, equipmentState(t), 2)
+    expect(four.attackerState!('enemy1')).toEqual({})
+    started()
+    expect(four.attackerState!('enemy1').injectedBuffs).toMatchObject([{ stat: 'DEF_PEN', value: 0.1, damageType: 'SUPER_BREAK' }])
+    expect(two.attackerState).toBeUndefined()
+    be = 1.49
+    started()
+    expect(four.attackerState!('enemy1')).toEqual({})
+  })
+})
+
 describe('the two sets', () => {
   it('name the game\'s set ids', () => {
     expect([IronCavalryAgainstTheScourge.setId, IronCavalryAgainstTheScourge.type]).toEqual(['119', 'relic'])

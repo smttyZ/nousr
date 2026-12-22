@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dreamlitCritId, dreamlitElationId, DreamlitActor } from './dreamlitActor'
+import type { TeammateEquipmentState } from './equipment'
 import { battleOf, instanceOf, memberOf, recordingKernel, scriptedKit } from './setTestKit'
 
 function setup(pieces: 2 | 4 = 4) {
@@ -26,6 +27,9 @@ function setup(pieces: 2 | 4 = 4) {
   return { battle, modifiers, use, banger, holds, wearer, team }
 }
 
+/** What the wearer's set gives a teammate: stat, value, target. */
+const gives = (state: TeammateEquipmentState) => state.injectedBuffs!.map((b) => [b.stat, b.value, b.target])
+
 describe('Dreamlit Actor', () => {
   it('with 10 Certified Banger: Elation on the one target and CRIT DMG on everyone, 3 turns', () => {
     const t = setup()
@@ -35,17 +39,19 @@ describe('Dreamlit Actor', () => {
     expect(t.modifiers.get('a', dreamlitElationId('w'))!.duration).toMatchObject({ turns: 3, tick: 'turnEnd' })
     expect(t.modifiers.get('b', dreamlitCritId('w'))!.duration).toMatchObject({ turns: 3, tick: 'turnEnd' })
     expect(t.wearer()).toEqual({ 'Dreamlit Actor': 2 })
-    expect(t.team('a')).toEqual({ teamRelicSet: 'Dreamlit Actor' })
-    expect(t.team('b')).toEqual({})
+    expect(gives(t.team('a'))).toEqual([['ELATION', 0.16, 'team'], ['CRIT_DMG', 0.12, 'team']])
+    // Everyone else has the CRIT DMG only.
+    expect(gives(t.team('b'))).toEqual([['CRIT_DMG', 0.12, 'team']])
   })
 
-  it('under 10, counted before the ability: Elation only, which cannot be priced for a teammate', () => {
+  it('under 10, counted before the ability: Elation on the target only', () => {
     const t = setup()
     t.banger(9)
     t.use('ultimate', ['a'], 20)
     expect(t.holds()).toEqual([[false, false], [true, false], [false, false]])
     expect(t.wearer()).toEqual({ 'Dreamlit Actor': 0 })
-    expect(() => t.team('a')).toThrow(/without its CRIT DMG/)
+    expect(gives(t.team('a'))).toEqual([['ELATION', 0.16, 'team']])
+    expect(gives(t.team('b'))).toEqual([])
   })
 
   it('nothing for a Basic ATK, no single target, or a buff on itself', () => {

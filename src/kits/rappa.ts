@@ -44,7 +44,7 @@ import type { Kit, KitInstance } from './kit'
  * The Talent's and the Technique's Break DMG are `Battle.dealBreakDamage`: a share of her own Break DMG, breaking nothing.
  *
  * IN-GAME CHECK (report / docs/in-game-checks.md): whether Trace 3's Vulnerability is a debuff (built: no), counts down at the
- * end of the enemy's turn (built), and applies to Super Break DMG (built: no, the text says Break DMG and so does Fribbels).
+ * end of the enemy's turn (built), and applies to Super Break DMG (built: yes, Fribbels' Break DMG buffs do).
  *
  * NOT MODELLED
  * - Crowd control that would stop her Sealform actions (allies are never controlled).
@@ -150,8 +150,6 @@ export const Rappa: Kit = {
     let charge = 0
     /** Rappa's ATK as last read, for Trace 3 on teammates' Break DMG. */
     let atk = 0
-    /** Broken enemies whose `weaknessBroken` has been handled: a broken enemy not in here is being broken right now. */
-    const seenBroken = new Set<UnitId>()
 
     const downed = () => party.get(me).downed
 
@@ -159,9 +157,8 @@ export const Rappa: Kit = {
       charge = Math.min(maxCharge, charge + amount)
     }
 
-    /** Whether Trace 3's Break DMG taken is on this enemy, the instant of the break included. */
-    const witheredLeaf = (enemy: UnitId) =>
-      lv.major(3) && !downed() && (battle.presence(enemy, BREAK_VULNERABILITY) > 0 || (battle.enemies.isBroken(enemy) && !seenBroken.has(enemy)))
+    /** Whether Trace 3's Break DMG taken is on this enemy. */
+    const witheredLeaf = (enemy: UnitId) => lv.major(3) && !downed() && battle.presence(enemy, BREAK_VULNERABILITY) > 0
 
     const readAtk = () => {
       if (lv.major(3) && !downed()) atk = battle.combatStats(me).ATK
@@ -169,22 +166,19 @@ export const Rappa: Kit = {
     timeline.bus.on('turnStart', readAtk)
     timeline.bus.on('actionStarted', readAtk)
 
-    // First among the listeners, so that whoever reacts to the break already finds the Vulnerability.
-    timeline.bus.on('weaknessBroken', ({ enemy }) => {
-      seenBroken.add(enemy)
+    // Before the break's own damage (script: `OnBeforeBeingBreak`), which already has it.
+    timeline.bus.on('weaknessBreaking', ({ enemy }) => {
+      if (downed() || !lv.major(3)) return
+      timeline.modifiers.apply({ id: BREAK_VULNERABILITY, target: enemy, source: me, duration: { turns: BREAK_VULN_TURNS, tick: 'turnEnd' } })
+    })
+    timeline.bus.on('weaknessBroken', () => {
       if (downed()) return
-      if (lv.major(3)) {
-        timeline.modifiers.apply({ id: BREAK_VULNERABILITY, target: enemy, source: me, duration: { turns: BREAK_VULN_TURNS, tick: 'turnEnd' } })
-      }
       gainCharge(1)
       if (lv.major(1)) {
         gainCharge(ELITE_CHARGE)
         party.gainEnergy(me, ELITE_ENERGY)
       }
     }, { priority: 100 })
-    timeline.bus.on('toughnessRecovered', ({ enemy }) => {
-      seenBroken.delete(enemy)
-    })
 
     // Trace 2 deals its own instances below; the grant of 0 only makes the battle ask the kernel for the Super Break price.
     if (lv.major(2)) battle.superBreak.grant(`rappa:${me}`, () => 0)

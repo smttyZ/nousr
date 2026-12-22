@@ -242,6 +242,11 @@ export interface EngineEvents {
 
   // ---- toughness (src/battle/enemies.ts, src/battle/battle.ts; DESIGN.md K7 and K7b)
   /**
+   * An attack took the last of an enemy's toughness: the enemy counts as broken, and nothing else has happened yet. For what the
+   * scripts hang on `OnBeforeBeingBreak`, which the Break DMG itself already has (Long Road Leads Home's Charring).
+   */
+  weaknessBreaking: { enemy: UnitId, attacker: UnitId }
+  /**
    * An attack took the last of an enemy's toughness. Emitted after the Break DMG has been dealt and the
    * delays and element effect applied. `element` is the breaker's element.
    */

@@ -313,8 +313,7 @@ export const Firefly: Kit = {
         },
         injectedBuffs: combustion
           ? [
-              ...levelBuff('VULNERABILITY', vulnerabilityDelta, 'self', 'Firefly Ultimate Break DMG', { damageType: 'BREAK' }),
-              ...levelBuff('VULNERABILITY', vulnerabilityDelta, 'self', 'Firefly Ultimate Super Break DMG', { damageType: 'SUPER_BREAK' }),
+              ...levelBuff('VULNERABILITY', vulnerabilityDelta, 'self', 'Firefly Ultimate Break and Super Break DMG', { damageType: 'BREAK' }),
               ...levelBuff('SPD', spdDelta, 'self', 'Firefly Ultimate SPD'),
               // Fribbels gives B1's Break Effect whether or not the trace is unlocked.
               ...(lv.major(1) ? [] : [{ stat: 'BREAK_EFFECT' as const, value: -B1_BE, target: 'self' as const, label: 'Firefly B1 locked' }]),

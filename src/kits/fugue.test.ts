@@ -386,6 +386,7 @@ describe('Weakness Break traces and E2', () => {
     expect(t.mod('a', TRACE_BE)!.turnsLeft).toBe(1)
     for (const serial of [2, 3]) {
       t.turn(t.enemy, serial, 'turnEnd')
+      t.battle.timeline.bus.emit('weaknessBreaking', { enemy: t.enemy, attacker: 'a' })
       t.battle.timeline.bus.emit('weaknessBroken', { enemy: t.enemy, attacker: 'a', element: 'Fire', at: 0, cycle: 1 })
       expect(t.cond('a').weaknessBreakBeStacks).toBe(2)
       expect(t.mod('a', TRACE_BE)!.turnsLeft).toBe(2)
@@ -399,7 +400,7 @@ describe('Weakness Break traces and E2', () => {
 
   it('B3: the higher tier from 220% Break Effect, for every stack at the latest break', () => {
     const t = setup({ toughness: 30, be: 2.19 })
-    const broke = () => t.battle.timeline.bus.emit('weaknessBroken', { enemy: t.enemy, attacker: 'a', element: 'Fire', at: 1, cycle: 1 })
+    const broke = () => t.battle.timeline.bus.emit('weaknessBreaking', { enemy: t.enemy, attacker: 'a' })
     t.act('a')
     expect(t.cond('a').be220Buff).toBe(false)
     t.setBe(2.2)

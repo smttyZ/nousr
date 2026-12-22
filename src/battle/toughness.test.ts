@@ -215,6 +215,16 @@ describe('the break', () => {
     expect(s.log.filter((l) => l.type === 'weaknessBroken')).toHaveLength(1)
   })
 
+  it('announces the break before its damage, with the enemy already broken, and again after it', () => {
+    const s = setup({ toughness: 30 })
+    const order: string[] = []
+    s.battle.timeline.bus.on('weaknessBreaking', ({ enemy, attacker }) => order.push(`breaking ${enemy} by ${attacker}, broken: ${s.battle.enemies.isBroken(enemy)}`))
+    s.battle.timeline.bus.on('damageDealt', (d) => { if (d.ability === 'BREAK') order.push('damage') })
+    s.battle.timeline.bus.on('weaknessBroken', () => order.push('broken'))
+    s.attack()
+    expect(order).toEqual(['breaking enemy1 by a, broken: true', 'damage', 'broken'])
+  })
+
   it('breaks when a chain of float reductions lands on 0 within rounding', () => {
     // 3 x 0.1 x 100 is 30.000000000000004; a bar of 30 is gone.
     const s = setup({ toughness: 30, wbe: 0, parts: () => [{ shape: 'bounce', scaling: 1, hits: 3, hit: 0, toughness: 10 }] })

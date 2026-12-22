@@ -10,14 +10,14 @@ import type { LightConeModule } from './equipment'
  * - Break DMG is the script's attack type `ElementDamage`: the Weakness Break's own damage and Super Break DMG.
  * - Routed is a debuff with the SPD cut, one id for every wearer (no stacking), 2 of the enemy's turns, counted at their end.
  *   IN-GAME CHECK: that turn phase.
+ * - The script puts Routed on just before each Break DMG hit of the wearer (`OnBeforeHitAll`), and that hit has the bonus. So all of the
+ *   wearer's Break and Super Break DMG has it, whatever was on the enemy before: it is injected on those damage types with no condition.
  * - Fribbels' `routedVulnerability` raises ALL the wearer's damage, not only Break DMG, so it is switched off.
- *
- * NOT MODELLED: Routed's Break DMG increase. A module cannot inject a buff limited to Break and Super Break DMG
- * (`AttackerEquipmentState` has only Fribbels conditionals), so the wearer's Break and Super Break DMG are UNDERSTATED.
  */
 
 export const ROUTED = 'lightcone.23025.routed'
 const SPD_CUT = 0.2
+const VULNERABILITY = [0.24, 0.28, 0.32, 0.36, 0.4] as const
 const ROUTED_TURNS = 2
 
 export const WhereaboutsShouldDreamsRest: LightConeModule = {
@@ -27,6 +27,7 @@ export const WhereaboutsShouldDreamsRest: LightConeModule = {
 
   create(battle, wearer) {
     const me = wearer.key
+    const taken = VULNERABILITY[wearer.kernel.unit.superimposition - 1]!
 
     battle.timeline.bus.on('damageDealt', (hit) => {
       if (hit.attacker !== me || (hit.ability !== 'BREAK' && hit.ability !== SUPER_BREAK_ABILITY)) return
@@ -34,7 +35,11 @@ export const WhereaboutsShouldDreamsRest: LightConeModule = {
     })
 
     return {
-      attackerState: () => ({ lightConeConditionals: { routedVulnerability: false } }),
+      attackerState: () => ({
+        lightConeConditionals: { routedVulnerability: false },
+        // On BREAK, which covers Super Break DMG (`InjectedDamageType`).
+        injectedBuffs: [{ stat: 'VULNERABILITY', value: taken, damageType: 'BREAK', target: 'self', label: 'Routed (23025)' }],
+      }),
     }
   },
 }

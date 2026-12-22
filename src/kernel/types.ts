@@ -153,7 +153,10 @@ export type InjectedStat =
   | 'UNCONVERTIBLE_BREAK_EFFECT'
   | 'UNCONVERTIBLE_EFFECT_HIT_RATE'
 
-/** The kind of damage a hit-level filter selects. Only stats that apply per hit accept one. */
+/**
+ * The kind of damage a hit-level filter selects. Only stats that apply per hit accept one.
+ * 'BREAK' covers Super Break DMG as well, as in Fribbels (buffBuilder.ts); 'SUPER_BREAK' is Super Break DMG alone. Never give both.
+ */
 export type InjectedDamageType =
   | 'BASIC'
   | 'SKILL'

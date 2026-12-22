@@ -524,7 +524,7 @@ describe('ability levels and locked traces', () => {
     const t = setup({ member: { levels: levelView((l) => { l.abilities.ult = 9; l.majorTraces[0] = false }) } })
     t.combust()
     const buffs = injected(t)
-    expect(buffs.filter((b) => b.stat === 'VULNERABILITY').map((b) => b.damageType)).toEqual(['BREAK', 'SUPER_BREAK'])
+    expect(buffs.filter((b) => b.stat === 'VULNERABILITY').map((b) => b.damageType)).toEqual(['BREAK'])
     for (const b of buffs.filter((x) => x.stat === 'VULNERABILITY')) expect(b.value).toBeLessThan(0)
     expect(buffs.find((b) => b.stat === 'SPD')!.value).toBeLessThan(0)
     expect(buffs.find((b) => b.stat === 'BREAK_EFFECT')!.value).toBeCloseTo(-0.25, 9)

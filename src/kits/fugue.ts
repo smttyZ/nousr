@@ -51,8 +51,6 @@ import type { Kit, KitInstance } from './kit'
  *   for a kit to deal a Break.
  * - Foxian Prayer's 50% toughness reduction without the Weakness Type, for an ally other than herself: no interface changes another
  *   character's toughness reduction. With `weaknesses` leaving such an ally's element out, the Skill stops with an error.
- * - B3 (and Long Road Leads Home's Charring) on the Break DMG of the break that triggers it: the script applies them before the
- *   break (`OnBeforeBeingBreak`), the engine only announces a break after its damage.
  */
 
 const MAX_ENERGY = 130
@@ -230,7 +228,10 @@ export const Fugue: Kit = {
       if (!onField()) return
       if (lv.major(1)) timeline.delay(enemy, B1_DELAY)
       if (e >= 2) party.gainEnergy(me, E2_ENERGY)
-      if (!lv.major(3)) return
+    })
+    // B3 goes on before the break's own damage (script: `OnBeforeBeingBreak`), which already has it.
+    timeline.bus.on('weaknessBreaking', () => {
+      if (!onField() || !lv.major(3)) return
       be220 = battle.combatStats(me).BE >= BE_THRESHOLD - 1e-9
       for (const m of battle.members) {
         if (m.key === me || party.get(m.key).downed) continue

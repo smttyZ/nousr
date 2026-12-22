@@ -11,12 +11,8 @@ import type { EquipmentInstance, SetModule, SetPieces } from './equipment'
  * The target is read as `sacerdosRelivedOrdeal.ts` reads it: the one ally character the wearer's own Skill or Ultimate
  * put a modifier of its own on. The Certified Banger is the wearer's BEFORE the ability (script: `OnBeforeSkillUse`).
  *
- * Pricing: the wearer passes Fribbels' select, 2 while it holds the CRIT DMG and 0 otherwise. The ally holding the
- * Elation gets the team form `teamRelicSet` "Dreamlit Actor", which is +16% Elation AND +12% CRIT DMG with no switch
- * between them, so an Elation buff without the CRIT DMG cannot be priced and stops the run.
- *
- * NOT MODELLED: the +12% CRIT DMG on allies other than the wearer and the ability's target (equipment has no way to
- * inject a single buff).
+ * Pricing: the wearer passes Fribbels' select, 2 while it holds the CRIT DMG and 0 otherwise. For the other allies both buffs are
+ * injected: Fribbels' team form of the set always gives both together.
  *
  * IN-GAME CHECK: the 3 turns count each holder's own turns, at the end of each.
  */
@@ -24,6 +20,8 @@ import type { EquipmentInstance, SetModule, SetPieces } from './equipment'
 const NAME = 'Dreamlit Actor'
 const TURNS = 3
 const BANGER_NEEDED = 10
+const ELATION = 0.16
+const CRIT_DMG = 0.12
 
 export const dreamlitElationId = (wearer: UnitId): string => `set.133.elation:${wearer}`
 export const dreamlitCritId = (wearer: UnitId): string => `set.133.cd:${wearer}`
@@ -85,13 +83,12 @@ export const DreamlitActor: SetModule = {
 
     return {
       attackerState: () => ({ setConditionals: { [NAME]: modifiers.has(me, critId) ? 2 : 0 } }),
-      teammateState: (attacker) => {
-        if (!modifiers.has(attacker.key, elationId)) return {}
-        if (!modifiers.has(attacker.key, critId)) {
-          throw new Error(`${NAME} (wearer ${me}): its Elation on ${attacker.key} without its CRIT DMG (under ${BANGER_NEEDED} Certified Banger) is not modelled`)
-        }
-        return { teamRelicSet: NAME }
-      },
+      teammateState: (attacker) => ({
+        injectedBuffs: [
+          ...(modifiers.has(attacker.key, elationId) ? [{ stat: 'ELATION' as const, value: ELATION, target: 'team' as const, label: `${NAME} Elation` }] : []),
+          ...(modifiers.has(attacker.key, critId) ? [{ stat: 'CRIT_DMG' as const, value: CRIT_DMG, target: 'team' as const, label: `${NAME} CRIT DMG` }] : []),
+        ],
+      }),
     }
   },
 }

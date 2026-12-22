@@ -1,0 +1,50 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1106",
+  "ability_version": 0,
+  "name": "Pela",
+  "notes": "DRAFT, MOSTLY GUESS. Fribbels has NO scoring.simulation() for Pela: Pela.ts scoring() has only substat weights (DEF 0.25, HP 0.25, SPD 1, Effect Hit Rate 1, Effect RES 0.25), main-stat options and optimizer presets. Not run through any proxy. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "117",
+      "name": "Pioneer Diver of Dead Waters"
+    },
+    "notes": "GUESS. No Fribbels set list; the first of scoring().presets switches on Pioneer Diver."
+  },
+  "ornament_set": {
+    "set_id": "317",
+    "name": "Lushaka, the Sunken Seas",
+    "notes": "GUESS. Fribbels names none. A support ornament: +5% Energy Regeneration Rate and +12% ATK for the first character in the lineup."
+  },
+  "main_stats": {
+    "Body": "Effect Hit Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Ice DMG Boost",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "Fribbels options: Body Effect Hit Rate/HP%/DEF%, Feet SPD, Sphere HP%/DEF%/Ice DMG, Rope Energy Regeneration Rate. GUESS: Body Effect Hit Rate (first listed; debuffs always land here, so it changes no result). GUESS: Sphere Ice DMG (HP% or DEF% would be the survival choice)."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint: 2 turns in the first 150 AV cycle. Fribbels gives no target (SPD weight 1). Met by base 105 + SPD boots + the 2 fixed rolls (134.632)."
+  },
+  "distributed": {
+    "rolls": {
+      "Effect Hit Rate": 10,
+      "HP%": 5,
+      "DEF%": 5,
+      "Effect RES": 4
+    },
+    "priority": [
+      "Effect Hit Rate",
+      "HP%",
+      "DEF%",
+      "Effect RES",
+      "HP",
+      "DEF"
+    ],
+    "notes": "GUESS. The stats Fribbels' weights name, Effect Hit Rate to its cap (10 with an Effect Hit Rate body), the rest spread over the 0.25-weighted ones. No SPD rolls: the target is met without them."
+  }
+}

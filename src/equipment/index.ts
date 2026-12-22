@@ -10,6 +10,7 @@ import { InTheNameOfTheWorld } from './inTheNameOfTheWorld'
 import { TextureOfMemories } from './textureOfMemories'
 import { MemorysCurtainNeverFalls } from './memorysCurtainNeverFalls'
 import { PastAndFuture } from './pastAndFuture'
+import { ResolutionShinesAsPearlsOfSweat } from './resolutionShinesAsPearlsOfSweat'
 import { TrendOfTheUniversalMarket } from './trendOfTheUniversalMarket'
 // Relic sets written in the Haiku test wave, 2026-11-13 (see DESIGN.md); some refuse cases the engine cannot model yet.
 import { TheAshblazingGrandDuke } from './ashblazingGrandDuke'
@@ -41,7 +42,7 @@ import { PanCosmicCommercialEnterprise } from './panCosmicCommercialEnterprise'
 
 export * from './equipment'
 export { AlongThePassingShore, DanceDanceDance, EternalCalculus, PioneerDiverOfDeadWaters, TodayIsAnotherPeacefulDay }
-export { GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories }
+export { GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories, ResolutionShinesAsPearlsOfSweat }
 export { MemorysCurtainNeverFalls, PastAndFuture, TrendOfTheUniversalMarket }
 export { MakeFarewellsMoreBeautiful, TheStorysNextPage, ThisLoveForever }
 export { GuardOfWutheringSnow, EagleOfTwilightLine, LongevousDisciple, MessengerTraversingHackerspace, WatchmakerMasterOfDreamMachinations, FleetOfTheAgeless, PanCosmicCommercialEnterprise }
@@ -88,7 +89,7 @@ export const InertSalsotto = setWithoutBehaviour({
  * `resolveEquipment`). Add an item only once its text has been read in game.
  */
 export const EQUIPMENT = createRegistry([AlongThePassingShore, DanceDanceDance, EternalCalculus, TodayIsAnotherPeacefulDay, PioneerDiverOfDeadWaters, IzumoGensei, MusketeerOfWildWheat, InertSalsotto,
-  GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories,
+  GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories, ResolutionShinesAsPearlsOfSweat,
   MemorysCurtainNeverFalls, PastAndFuture, TrendOfTheUniversalMarket,
   MakeFarewellsMoreBeautiful, TheStorysNextPage, ThisLoveForever, TheGreatCosmicEnterprise,
   TheAshblazingGrandDuke, RutilantArena, TheWondrousBananAmusementPark, ScholarLostInErudition, GeniusOfBrilliantStars, WarriorGoddessOfSunAndThunder, BrokenKeel, SacerdosRelivedOrdeal, SelfEnshroudedRecluse, LushakaTheSunkenSeas, BoneCollectionsSereneDemesne, PoetOfMourningCollapse, GiantTreeOfRaptBrooding, WorldRemakingDeliverer, AmphoreusTheEternalLand,

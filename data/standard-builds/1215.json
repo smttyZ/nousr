@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1215",
+  "ability_version": 0,
+  "name": "Hanya",
+  "notes": "DRAFT for Smitty to review. Fribbels has no scoring.simulation() for Hanya (1200/Hanya.ts), so every set, main stat and roll here is a GUESS.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "114",
+      "name": "Messenger Traversing Hackerspace"
+    },
+    "notes": "GUESS: team SPD when her Ultimate is used on an ally."
+  },
+  "ornament_set": {
+    "set_id": "310",
+    "name": "Broken Keel",
+    "notes": "GUESS: team CRIT DMG; needs 30% Effect RES, which the substats below do not promise."
+  },
+  "main_stats": {
+    "Body": "HP%",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "GUESS. Her Ultimate gives SPD from her own SPD, so SPD boots."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS. No breakpoint chosen: her Ultimate hands 20% of her SPD to an ally, so more SPD is always more, and the rolls below take it to the cap (SPD 178.2 out of combat, Computed). 200 (three actions in MoC cycle 0) is out of reach."
+  },
+  "distributed": {
+    "rolls": {
+      "SPD": 10,
+      "HP%": 7,
+      "DEF%": 7
+    },
+    "priority": [
+      "HP%",
+      "DEF%"
+    ],
+    "notes": "GUESS. SPD to its cap (the only stat Fribbels' scoring weights for her), the rest to HP% and DEF% evenly."
+  }
+}

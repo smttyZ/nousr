@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1108",
+  "ability_version": 0,
+  "name": "Sampo",
+  "notes": "DRAFT. Source: Fribbels Sampo simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1100/Sampo.ts). Intended light cone: Eyes of the Prey (21008), Fribbels' default. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "116", "name": "Prisoner in Deep Confinement" },
+    "notes": "Fribbels' first listed relic set."
+  },
+  "ornament_set": {
+    "set_id": "322",
+    "name": "Revelry by the Sea",
+    "notes": "Fribbels' first listed ornament."
+  },
+  "main_stats": {
+    "Body": "ATK%",
+    "Feet": "SPD",
+    "Planar Sphere": "ATK%",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels: Body ATK%, Feet ATK% or SPD, Sphere ATK% or Wind DMG, Rope ATK%. GUESS: Feet SPD, Sphere ATK% (towards Revelry's ATK thresholds)."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint 20000/150, two turns in the first cycle. Fribbels states no target. Base 102, no SPD trace: boots and the 2 fixed rolls give 131.6, so 1 distributed roll reaches it."
+  },
+  "distributed": {
+    "rolls": { "SPD": 1, "Effect Hit Rate": 7, "ATK%": 6, "ATK": 10 },
+    "priority": ["ATK%", "ATK", "Effect Hit Rate", "CRIT Rate", "CRIT DMG"],
+    "notes": "ATK% and ATK to their caps. GUESS: the other 7 rolls on Effect Hit Rate, which Fribbels' Wind Shear base chance of 65% uses."
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1224",
+  "ability_version": 0,
+  "name": "March 7th (The Hunt)",
+  "notes": "DRAFT. Source: Fribbels March7thImaginary scoring simulation (vendor/hsr-optimizer/src/lib/conditionals/character/1200/March7thImaginary.ts). Biggest guess: a CRIT and ATK build (she is priced as a damage dealer) over a Break Effect one. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "102",
+      "name": "Musketeer of Wild Wheat"
+    },
+    "notes": "GUESS: Musketeer of Wild Wheat, second in Fribbels' list. Its first, Iron Cavalry Against the Scourge, needs 150% Break Effect for its DEF ignore, which this CRIT build does not reach."
+  },
+  "ornament_set": {
+    "set_id": "309",
+    "name": "Rutilant Arena",
+    "notes": "GUESS: Rutilant Arena, third in Fribbels' list, for a CRIT build. Fribbels lists Talia and Forge of the Kalpagni Lantern first."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Imaginary DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate, CRIT DMG or ATK%, Feet ATK% or SPD, Sphere ATK% or Imaginary DMG, Rope ATK% or Break Effect. GUESS: which of them."
+  },
+  "spd_target": {
+    "value": 134,
+    "reason": "GUESS: the 133.34 turn breakpoint. Fribbels states no SPD target."
+  },
+  "distributed": {
+    "rolls": {
+      "SPD": 2,
+      "CRIT Rate": 8,
+      "CRIT DMG": 10,
+      "ATK%": 4
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "Break Effect",
+      "ATK"
+    ],
+    "notes": "Fribbels' substat list is Break Effect, ATK%, CRIT Rate, CRIT DMG, ATK. GUESS: the order and the counts for a CRIT build; SPD has what the target needs."
+  }
+}

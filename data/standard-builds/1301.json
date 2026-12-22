@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1301",
+  "ability_version": 0,
+  "name": "Gallagher",
+  "notes": "DRAFT, written 2026-12-22 for Smitty to review. Fribbels has no simulation for Gallagher (scoring lists only stat weights, main stat options and set presets), so every choice below is a GUESS. Fribbels file: vendor/hsr-optimizer/src/lib/conditionals/character/1300/Gallagher.ts.",
+  "relic_sets": {
+    "four_piece": { "set_id": "111", "name": "Thief of Shooting Meteor" },
+    "notes": "GUESS: Thief of Shooting Meteor 4-piece (Break Effect and energy on a Weakness Break). Fribbels' presets name Warrior Goddess and Ashblazing."
+  },
+  "ornament_set": {
+    "set_id": "307",
+    "name": "Talia: Kingdom of Banditry",
+    "notes": "GUESS: Talia (Break Effect), which also feeds his trace B1 Outgoing Healing."
+  },
+  "main_stats": {
+    "Body": "Outgoing Healing Boost",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "Break Effect",
+    "notes": "Fribbels options: Body OHB, Feet SPD, no Sphere preference, Rope ERR/BE. GUESS: Sphere HP% (survival), Rope Break Effect over ERR."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS: no SPD breakpoint in his kit; SPD rolls below are a free choice."
+  },
+  "distributed": {
+    "rolls": {
+      "SPD": 10,
+      "Break Effect": 10,
+      "Effect RES": 4
+    },
+    "priority": ["Break Effect", "Effect RES", "HP%"],
+    "notes": "GUESS: Fribbels weights SPD and Break Effect 1, Effect RES 0.5; his heals are flat, so ATK and HP rolls do little."
+  }
+}

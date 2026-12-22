@@ -1,0 +1,46 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1306",
+  "ability_version": 1,
+  "name": "Sparkle (Nova Flare, ability version 1)",
+  "notes": "DRAFT for Smitty to review. Sets and main stats follow Fribbels' scoring.simulation() for 1306b1 (vendor/hsr-optimizer/src/lib/conditionals/character/1300/SparkleB1.ts) where it decides; every choice Fribbels does not make is marked GUESS.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "121",
+      "name": "Sacerdos' Relived Ordeal"
+    },
+    "notes": "GUESS among Fribbels' options: the support set that buffs the ally her Skill is used on."
+  },
+  "ornament_set": {
+    "set_id": "310",
+    "name": "Broken Keel",
+    "notes": "GUESS among Fribbels' options. Its CRIT DMG needs 30% Effect RES, which the substats below do not promise."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "Body is CRIT DMG because her Skill scales from it. Feet, Sphere and Rope: GUESS among Fribbels' options."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS of which breakpoint to aim for (arithmetic is Computed): four actions in MoC cycles 0 and 1 (250 AV) need SPD 133.34 or more with no advance. The main stats and the set reach it."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 10,
+      "HP%": 7,
+      "DEF%": 7
+    },
+    "priority": [
+      "CRIT DMG",
+      "HP%",
+      "DEF%"
+    ],
+    "notes": "GUESS. CRIT DMG to its cap, the rest to HP% and DEF% evenly. SPD rolls are solved by the loader and come out of the last stats in the priority that have rolls."
+  }
+}

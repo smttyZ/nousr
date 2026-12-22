@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1302",
+  "ability_version": 0,
+  "name": "Argenti",
+  "notes": "DRAFT. Source: Fribbels Argenti.ts scoring.simulation(); every GUESS is a choice Fribbels does not make. Light cone for it: An Instant Before a Gaze (23018). A policy that waits for the enhanced Ultimate uses { what: '<key>.energy', min: 180 }.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "122",
+      "name": "Scholar Lost in Erudition"
+    },
+    "notes": "First-listed relic set in Argenti.ts."
+  },
+  "ornament_set": {
+    "set_id": "306",
+    "name": "Inert Salsotto",
+    "notes": "First-listed ornament set in Argenti.ts."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "SPD",
+    "Planar Sphere": "Physical DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG/ATK%, Feet ATK%/SPD, Sphere ATK%/Physical DMG, Rope ATK%. GUESS: Body CRIT DMG (the Talent gives 25% CRIT Rate), Feet SPD, Sphere Physical DMG."
+  },
+  "spd_target": {
+    "value": 121,
+    "reason": "GUESS: no breakpoint chased. 103 base + 25.032 (boots) + 4.6 (2 fixed rolls) = 132.632."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT Rate": 12,
+      "CRIT DMG": 6,
+      "ATK%": 6
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS: the split 12 / 6 / 6 was not scored with Fribbels or the kernel. No distributed SPD rolls."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1221",
+  "ability_version": 0,
+  "name": "Yunli",
+  "notes": "DRAFT for Smitty to review. Relic sets are the first entries of Fribbels' simulation list for Yunli. Main stats and roll split are GUESS choices: Fribbels lists several, and these were ranked by one damage instance on the kernel (Cull, Dance at Sunset S1, generic MoC enemy), not by a timeline run.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "120",
+      "name": "The Wind-Soaring Valorous"
+    },
+    "notes": "Fribbels simulation, first relic set."
+  },
+  "ornament_set": {
+    "set_id": "315",
+    "name": "Duran, Dynasty of Running Wolves",
+    "notes": "Fribbels simulation, first ornament set."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "ATK%",
+    "Planar Sphere": "Physical DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "GUESS: Body, Feet and Sphere picked among Fribbels' options by the one-hit ranking. Rope is Fribbels' only option."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS: the damage is mostly counters, which do not depend on SPD; no SPD threshold in the kit, set or light cone."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 12,
+      "CRIT Rate": 10,
+      "ATK%": 2
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "GUESS: best CRIT Rate / CRIT DMG / ATK% split of 24 rolls by the same ranking; substat list is Fribbels'."
+  }
+}

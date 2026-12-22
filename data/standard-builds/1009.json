@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1009",
+  "ability_version": 0,
+  "name": "Asta",
+  "notes": "DRAFT. Fribbels has no scoring().simulation for Asta (vendor/hsr-optimizer/src/lib/conditionals/character/1000/Asta.ts has only substat weights and main-stat options). Intended light cone: Planetary Rendezvous (21011), Fribbels' default. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "114", "name": "Messenger Traversing Hackerspace" },
+    "notes": "GUESS: the usual support set (team SPD after her Ultimate on allies)."
+  },
+  "ornament_set": {
+    "set_id": "302",
+    "name": "Fleet of the Ageless",
+    "notes": "GUESS: team ATK with 120 SPD."
+  },
+  "main_stats": {
+    "Body": "HP%",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "Fribbels: Feet SPD; Rope ATK% or Energy Regeneration Rate. GUESS: Energy Regeneration Rate rope, HP% body and sphere."
+  },
+  "spd_target": {
+    "value": 134,
+    "reason": "GUESS. Two turns in the first cycle. Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": { "SPD": 10, "HP%": 6, "DEF%": 6, "Effect RES": 2 },
+    "priority": ["HP%", "DEF%", "Effect RES"],
+    "notes": "GUESS. SPD first (Fribbels' only weight of 1), then survival."
+  }
+}

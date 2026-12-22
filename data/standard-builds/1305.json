@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1305",
+  "ability_version": 0,
+  "name": "Dr. Ratio",
+  "notes": "DRAFT. Source: Fribbels DrRatio scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1300/DrRatio.ts). Every GUESS is a choice Fribbels does not make. Usual light cone: Baptism of Pure Thought (23020).",
+  "relic_sets": {
+    "four_piece": { "set_id": "117", "name": "Pioneer Diver of Dead Waters" },
+    "notes": "GUESS: the first-listed relic set. Not compared through the kernel. The set's own module conditions come from the scenario."
+  },
+  "ornament_set": {
+    "set_id": "315",
+    "name": "Duran, Dynasty of Running Wolves",
+    "notes": "GUESS: the first-listed ornament. Izumo Gensei and the Follow-Up ornaments are also listed; not compared."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Imaginary DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG/ATK%, Feet ATK%/SPD, Sphere ATK%/Imaginary DMG, Rope ATK%. GUESS: Body CRIT Rate. GUESS: Feet SPD, following the other builds. GUESS: Imaginary DMG sphere. Rope ATK% is Fribbels' only option."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: the same turn breakpoint as the Acheron and Jing Yuan builds (2 turns in the first cycle). 103 base + 25.032 boots + 4.6 fixed rolls = 132.632, so one distributed SPD roll is needed."
+  },
+  "distributed": {
+    "rolls": { "SPD": 1, "CRIT DMG": 12, "CRIT Rate": 10, "ATK%": 1 },
+    "priority": ["CRIT DMG", "CRIT Rate", "ATK%", "ATK"],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS: the split. CRIT DMG to its cap, CRIT Rate to its cap with a CRIT Rate body, the SPD roll the target needs, the rest ATK%."
+  }
+}

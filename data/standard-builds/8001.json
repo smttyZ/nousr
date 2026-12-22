@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "8001",
+  "ability_version": 0,
+  "name": "Trailblazer (Destruction, Caelus)",
+  "notes": "DRAFT. Source: Fribbels TrailblazerDestruction.ts scoring.simulation(); every GUESS is a choice Fribbels does not make. Light cone for it: On the Fall of an Aeon (24000).",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "122",
+      "name": "Scholar Lost in Erudition"
+    },
+    "notes": "First-listed relic set in TrailblazerDestruction.ts."
+  },
+  "ornament_set": {
+    "set_id": "309",
+    "name": "Rutilant Arena",
+    "notes": "First-listed ornament set in TrailblazerDestruction.ts."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Physical DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet ATK%/SPD, Sphere ATK%/Physical DMG, Rope ATK%/Break Effect. GUESS: Body CRIT Rate, Feet SPD, Sphere Physical DMG, Rope ATK%."
+  },
+  "spd_target": {
+    "value": 121,
+    "reason": "GUESS: no breakpoint chased. 100 base + 25.032 (boots) + 4.6 (2 fixed rolls) = 129.632."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 12,
+      "CRIT Rate": 9,
+      "ATK%": 3
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS: the split 12 / 9 / 3 was not scored with Fribbels or the kernel. No distributed SPD rolls."
+  }
+}

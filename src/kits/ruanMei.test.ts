@@ -93,8 +93,10 @@ function setup(o: Options = {}) {
   const tick = (unit: string, serial: number, phase: 'turnStart' | 'turnEnd') => battle.timeline.modifiers.tick(tickInfo(unit, serial), phase)
   /** The `turnStart` event, which refills an enemy's bar. */
   const turnStart = (unit: string, serial = 1) => battle.timeline.bus.emit('turnStart', tickInfo(unit, serial))
+  /** The rest of the enemy's turn after `turnStart`. */
+  const enemyActs = (serial = 1) => battle.enemies.takeTurn(tickInfo(enemy, serial))
   const of = (ability: string, attacker = 'rm') => dealt.filter((d) => d.attacker === attacker && d.ability === ability)
-  return { battle, rm, enemy, dealt, actions, act, ult, skill, start, state, cond, own, energy, mod, tick, turnStart, of }
+  return { battle, rm, enemy, dealt, actions, act, ult, skill, start, state, cond, own, energy, mod, tick, turnStart, enemyActs, of }
 }
 
 const value = (list: InjectedBuff[] | undefined, stat: string) => (list ?? []).filter((x) => x.stat === stat).reduce((s, x) => s + x.value, 0)
@@ -245,8 +247,10 @@ describe('Thanatoplum Rebloom', () => {
       expect(t.of('BREAK').slice(before).map((d) => d.damage)).toEqual([5000 * multiple])
       expect(brokenWhenDealt).toBe(true)
       expect(t.actions.at(-1)!.kind).toBe('trigger')
-      expect(t.battle.enemies.isBroken(t.enemy)).toBe(false)
+      expect(t.battle.enemies.isBroken(t.enemy)).toBe(true)
+      t.enemyActs()
       t.turnStart(t.enemy, 2)
+      expect(t.battle.enemies.isBroken(t.enemy)).toBe(false)
       expect(t.of('BREAK')).toHaveLength(before + 1)
     }
   })
@@ -256,10 +260,36 @@ describe('Thanatoplum Rebloom', () => {
     t.ult()
     t.act('a')
     t.turnStart(t.enemy)
-    t.battle.timeline.modifiers.remove('rm', ZONE)
-    t.battle.enemies.reduceToughness(t.enemy, 30)
+    t.enemyActs()
     t.turnStart(t.enemy, 2)
+    t.battle.timeline.modifiers.remove('rm', ZONE)
+    expect(t.battle.enemies.reduceToughness(t.enemy, 30)).toBe(true)
+    t.turnStart(t.enemy, 3)
     expect(t.of('BREAK').map((d) => d.damage)).toEqual([6000, 2500])
+  })
+
+  it('the enemy loses that turn and acts after 10% + 20% of her Break Effect of a gauge; no new Rebloom before it recovers', () => {
+    for (const [be, delay] of [[1, 0.3], [1.8, 0.46]] as const) {
+      const t = setup({ toughness: 30, be })
+      const attacks: string[] = []
+      t.battle.timeline.bus.on('enemyAttack', (e) => attacks.push(e.attack))
+      t.ult()
+      t.act('a')
+      // The timeline has emptied the gauge by the time a turn starts, and refills it before the unit acts.
+      t.battle.timeline.advance(t.enemy, 5)
+      t.turnStart(t.enemy)
+      t.battle.timeline.delay(t.enemy, 1)
+      t.enemyActs()
+      expect(attacks).toEqual([])
+      expect(t.battle.timeline.av(t.enemy)).toBeCloseTo((delay * 10_000) / t.battle.timeline.spd(t.enemy), 9)
+      t.act('a')
+      expect(t.rm.quantities!.target_rebloom!()).toBe(false)
+      t.turnStart(t.enemy, 2)
+      t.enemyActs(2)
+      expect(attacks).toHaveLength(1)
+      t.act('a')
+      expect(t.rm.quantities!.target_rebloom!()).toBe(true)
+    }
   })
 
   it('needs the Zone at the time of the attack, but stays on the enemy after the Zone ends', () => {

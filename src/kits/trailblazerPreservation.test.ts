@@ -415,38 +415,3 @@ describe('Trailblazer (Preservation): Skill, Shields and traces', () => {
     expect(t.read('def_stacks')).toBe(0)
   })
 })
-
-describe('Trailblazer (Preservation): Fire damage that Fribbels counts as Physical', () => {
-  const build = (changes: Partial<Record<'planarSphere' | 'relicSet1' | 'relicSet2', string>>) => ({ ...noBuild, ...changes })
-  const make = (b: KernelBuild) =>
-    new Battle({
-      members: [tb(0, TrailblazerPreservation, b)],
-      policy: [{ unit: 'tb', use: 'basic', when: [] }],
-      profile,
-      enemyCount: 1,
-      weaknesses: 'all',
-      cycles: 1,
-      start: { energy: 0, skillPoints: 3, techniques: false },
-      kernel: makeKernel(),
-    })
-
-  it.each([
-    build({ planarSphere: 'Fire DMG Boost' }),
-    build({ planarSphere: 'Physical DMG Boost' }),
-    build({ relicSet1: 'Firesmith of Lava-Forging' }),
-    build({ relicSet2: 'Champion of Streetwise Boxing' }),
-  ])('refuses %o', (b) => {
-    expect(() => make(b)).toThrow(/cannot be priced/)
-  })
-
-  it('takes a DEF% sphere', () => {
-    expect(() => make(build({ planarSphere: 'DEF%' }))).not.toThrow()
-  })
-
-  it('looks at scanned builds too', () => {
-    const relic = (mainstat: string, set_id: string) => ({ mainstat, set_id, substats: [] })
-    expect(() => make({ relics: [relic('Fire DMG Boost', '1')] } as unknown as KernelBuild)).toThrow(/cannot be priced/)
-    expect(() => make({ relics: [relic('HP', '107'), relic('ATK', '107')] } as unknown as KernelBuild)).toThrow(/set 107/)
-    expect(() => make({ relics: [relic('HP', '107')] } as unknown as KernelBuild)).not.toThrow()
-  })
-})

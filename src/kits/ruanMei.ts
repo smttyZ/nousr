@@ -14,7 +14,7 @@ import type { Kit, KitInstance } from './kit'
  *   Weakness Break Efficiency +50%.
  * - Ultimate: costs 130, +5 energy. A Zone for 2 turns (E6: 3), counted at the start of her turns: all allies' RES PEN +25% (27%),
  *   and their attacks apply Thanatoplum Rebloom to the enemies hit. When such an enemy tries to recover from Weakness Break, the
- *   Rebloom deals 50% (54%) of her Ice Break DMG (it also extends the break and delays the enemy: see NOT MODELLED). An enemy cannot
+ *   Rebloom deals 50% (54%) of her Ice Break DMG, the break goes on, and its action is delayed by 20% of her Break Effect + 10%. It cannot
  *   be given it again until it has recovered.
  * - Talent: teammates' SPD +10% (10.4%), not her own. When an ally breaks a Weakness, she deals 120% (132%) of her Ice Break DMG.
  * - Traces: B1 all allies' Break Effect +20%. B2 +5 energy at the start of her turns. B3 her Skill adds 6% DMG per 10% of her Break
@@ -36,6 +36,9 @@ import type { Kit, KitInstance } from './kit'
  *   modifier is not removed with the Zone). It is not counted as a debuff.
  * - The Rebloom's damage is an action of kind `trigger` (not a Follow-Up ATK). It happens at the enemy's turn start, while it is
  *   still broken, so it is priced against a broken enemy.
+ * - The enemy's turn passes with the Rebloom and it stays broken; its next turn comes after the delay alone, not a full gauge more
+ *   (`Enemies.extendBreak`). A Rebloom that is there only with a chance (random hits) deals that share of its damage, and extends
+ *   the break when the chance is at least one half.
  * - The B3 value follows her Break Effect as last read (turn start, action start and end, each break).
  *
  * IN-GAME CHECK: whether Thanatoplum Rebloom counts as a debuff (read as no).
@@ -43,9 +46,6 @@ import type { Kit, KitInstance } from './kit'
  * IN-GAME CHECK: whether the Technique's free Skill gives its 30 energy (read as yes).
  *
  * NOT MODELLED:
- * - The Rebloom's Weakness Break extension and its action delay (20% of her Break Effect + 10%): the engine recovers toughness at
- *   the enemy's turn start and has no way for a kit to hold the break or take the turn away. Only its Break DMG is dealt, at the
- *   moment the enemy recovers. Both the broken time and the enemy's delay are understated.
  * - The Technique's effects outside Memory of Chaos (Simulated Universe).
  */
 
@@ -61,6 +61,8 @@ const ZONE_TURNS = 2
 const E4_TURNS = 3
 const E4_BE = 1
 const E6_TALENT = 2
+/** The Rebloom's action delay: a share of her Break Effect and a flat part, the same at every level. */
+const delay = { perBreakEffect: 0.2, flat: 0.1 }
 const B3_FLOOR = 1.2
 const B3_STEP = 0.1
 const B3_PER_STEP = 0.06
@@ -120,6 +122,8 @@ export const RuanMei: Kit = {
     let be = 0
     /** Thanatoplum Rebloom per enemy: the chance it is there. */
     const rebloom = new Map<UnitId, number>()
+    /** Enemies whose Rebloom has gone off and that have not recovered yet: it cannot be applied again (`PassiveArea_EnemyCD`). */
+    const spent = new Set<UnitId>()
     /** The actions in progress, innermost last: a battle event's break gives no Talent DMG. */
     const running: (string | undefined)[] = []
 
@@ -171,10 +175,19 @@ export const RuanMei: Kit = {
       // A frozen enemy stays broken through this turn: it recovers at the next one.
       if (!battle.enemies.isBroken(unit) || battle.enemies.isFrozen(unit)) return
       rebloom.delete(unit)
+      if (chance >= 0.5) {
+        spent.add(unit)
+        refreshBe()
+        battle.enemies.extendBreak(unit, delay.perBreakEffect * be + delay.flat)
+      }
       battle.performAction(me, 'thanatoplum_rebloom', 'trigger', () => {
         battle.dealBreakDamage(me, unit, rebloomMultiple * chance)
       })
     }, { priority: 10 })
+
+    timeline.bus.on('toughnessRecovered', ({ enemy }) => {
+      spent.delete(enemy)
+    })
 
     timeline.bus.on('actionStarted', ({ summon }) => {
       running.push(summon)
@@ -185,6 +198,7 @@ export const RuanMei: Kit = {
       refreshBe()
       if (!zone() || action.summon !== undefined || action.kind === 'trigger' || !battle.isAlly(action.actor)) return
       for (const enemy of action.enemiesHit) {
+        if (spent.has(enemy)) continue
         const miss = (1 - (rebloom.get(enemy) ?? 0)) * (1 - action.hitChance[enemy]!)
         if (miss < 1) rebloom.set(enemy, 1 - miss)
       }

@@ -61,6 +61,7 @@ export class FribbelsKernel implements ScenarioKernel {
     if (!metadataReady) {
       Metadata.initialize()
       liftUncappedSliders()
+    correctElements()
       metadataReady = true
     }
   }
@@ -327,6 +328,32 @@ const EXTRA_HIT_ELEMENTS: Record<string, ElementTag> = {
   Wind: ElementTag.Wind,
   Quantum: ElementTag.Quantum,
   Imaginary: ElementTag.Imaginary,
+}
+
+/**
+ * Characters whose hits Fribbels gives another element than the game does. Trailblazer (Preservation) deals Fire DMG in the text and
+ * the ability script; Fribbels' file has `ElementTag.Physical`, so a Fire DMG Boost sphere did nothing for him and a Physical one
+ * counted. Of all its character files this is the only such one (searched at 31644d9). Take the
+ * entry out once Fribbels has it right.
+ */
+const ELEMENT_CORRECTIONS: Record<string, ElementTag> = { 8003: ElementTag.Fire, 8004: ElementTag.Fire }
+
+/** Process-wide, once, like `liftUncappedSliders`. */
+function correctElements(): void {
+  for (const [id, element] of Object.entries(ELEMENT_CORRECTIONS)) {
+    const original = characterOptionMapping[id as CharacterId]
+    characterOptionMapping[id as CharacterId] = (eidolon, withContent, ex) => {
+      const controller = original(eidolon, withContent, ex)
+      return {
+        ...controller,
+        actionDefinition: (action, context) => {
+          const abilities = controller.actionDefinition(action, context)
+          for (const { hits } of Object.values(abilities)) for (const hit of hits ?? []) (hit as { damageElement: ElementTag }).damageElement = element
+          return abilities
+        },
+      }
+    }
+  }
 }
 
 /**

@@ -83,6 +83,16 @@ then restore the file, and put the exact import and entry lines in your report. 
   cancel its own; do not leave a known wrong number in.
 - The kernel throws when a conditional is outside its slider's range. That is a stack cap your kit missed, not something to clamp.
 - Pin every duration's countdown phase (turn start or turn end) with a test. The pilot missed one.
+- "After a Follow-Up ATK" reads `action.followUp`, never `kind === 'followUp'`. An action the text says "is considered as launching a
+  Follow-Up ATK" is registered with `battle.countAsFollowUp` (`src/kits/topaz.ts`).
+- Whether a status is a debuff: `.gamedata/AvatarStatusConfig.json` (StatusType Buff / Debuff / Other). Look before writing an IN-GAME CHECK.
+- A break that goes on when the enemy would recover: `battle.enemies.extendBreak`. An enemy that loses its turn: `skipNextTurn`.
+- A kit runs in an ordinary battle: 1, 3 and 5 enemies, techniques on. If something picks a random enemy and you cannot split it, use
+  `battle.primary` and say so. Before you report, register your kits for a moment and run
+  `src/kernel/fribbels/everyKit.integration.test.ts`, which takes every registered kit from scenario to result.
+- Techniques: model what they do to the start of the battle; their own damage is left out in every kit.
+- A buffed character (`ability_version` 1): level table `<id>_v1.json`, `abilityVersions: [1]`, standard build `<id>.json`, `--version 1` for
+  the text and script tools (`src/kits/blackSwan.ts`).
 
 ## Report
 1. Files added or changed, and the registration lines.

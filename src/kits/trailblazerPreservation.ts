@@ -1,7 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
 import type { UnitId } from '../engine/events'
-import { isScannedBuild } from '../kernel/types'
-import type { KernelBuild } from '../kernel/types'
 import { levelsOf } from '../levels/levels'
 import type { Kit, KitInstance, TeammateState } from './kit'
 
@@ -26,9 +24,7 @@ import type { Kit, KitInstance, TeammateState } from './kit'
  * - Technique: at battle start a Shield of 30% DEF + 384 on himself for 1 turn.
  *
  * Differences from Fribbels
- * - Fribbels prices his hits as PHYSICAL (`damageElement(ElementTag.Physical)`); the text and script say Fire. Physical DMG Boost
- *   raises them and Fire DMG Boost does not. A build with a Fire or Physical DMG Boost sphere, or a relic set giving Fire or
- *   Physical DMG, therefore stops with an error instead of giving a wrong number. Break DMG is unaffected (both 2x).
+ * - Fribbels' file prices his hits as Physical; the text and script say Fire. The kernel adapter corrects it (`ELEMENT_CORRECTIONS`).
  * - Fribbels' E1 DEF part is one value for the whole Basic hit; the kit converts the adjacent part from the live ATK and DEF.
  *   Its E5 Enhanced multiple is 146.3%; the text's 146.25% is used.
  *
@@ -40,7 +36,6 @@ import type { Kit, KitInstance, TeammateState } from './kit'
  *
  * NOT MODELLED
  * - Shield Effect bonuses on the wearer (the Shield is computed from DEF).
- * - Fire or Physical DMG Boost from teammates reaching him.
  * - Crowd control.
  */
 
@@ -94,27 +89,6 @@ export function trailblazerPreservationScalings(eidolon: number) {
   }
 }
 
-const ELEMENTAL_SPHERES = ['Fire DMG Boost', 'Physical DMG Boost']
-/** Sets that give Fire or Physical DMG: Firesmith of Lava-Forging (107), Champion of Streetwise Boxing (105). */
-const ELEMENTAL_SETS = ['Firesmith of Lava-Forging', 'Champion of Streetwise Boxing']
-const ELEMENTAL_SET_IDS = ['107', '105']
-
-function refuseElementalBuild(build: KernelBuild, member: string): void {
-  const found: string[] = []
-  if (isScannedBuild(build)) {
-    for (const relic of build.relics) if (ELEMENTAL_SPHERES.includes(relic.mainstat)) found.push(relic.mainstat)
-    for (const id of ELEMENTAL_SET_IDS) if (build.relics.filter((r) => r.set_id === id).length >= 2) found.push(`set ${id}`)
-  } else {
-    if (ELEMENTAL_SPHERES.includes(build.planarSphere)) found.push(build.planarSphere)
-    for (const set of ELEMENTAL_SETS) if (build.relicSet1 === set || build.relicSet2 === set) found.push(set)
-  }
-  if (found.length > 0) {
-    throw new Error(
-      `${member}: Trailblazer (Preservation) with ${found.join(', ')} cannot be priced: Fribbels counts his Fire damage as Physical`,
-    )
-  }
-}
-
 /** The kit under one of the two character ids; their ability ids differ (800301 / 800401), their numbers do not. */
 function trailblazerPreservation(characterId: '8003' | '8004'): Kit {
   const skillId = (n: string) => `${characterId}${n}`
@@ -131,7 +105,6 @@ function trailblazerPreservation(characterId: '8003' | '8004'): Kit {
       const { modifiers } = timeline
       const me = self.key
       const e = self.eidolon
-      refuseElementalBuild(self.kernel.build, me)
       const lv = levelsOf(self)
       const max = trailblazerPreservationScalings(e)
       const s = {

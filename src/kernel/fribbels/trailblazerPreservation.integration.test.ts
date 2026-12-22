@@ -69,9 +69,9 @@ describe('Trailblazer (Preservation) and Fribbels', () => {
     }
   })
 
-  it('Fribbels counts his damage as Physical, not Fire: why the kit refuses those boosts', () => {
+  it('his damage is Fire: a Fire DMG Boost sphere counts and a Physical one does nothing', () => {
     const sphere = (planarSphere: string) => price(0, {}, { ...build, planarSphere } as KernelBuild).hits.BASIC![0]!.damage
-    expect(sphere('Physical DMG Boost')).toBeGreaterThan(sphere('Fire DMG Boost') * 1.2)
+    expect(sphere('Fire DMG Boost') / sphere('Physical DMG Boost')).toBeCloseTo(1.3888, 4)
   })
 
   it('the Trace 3 and E6 switches raise ATK and DEF', () => {

@@ -78,7 +78,9 @@ export class Enemies {
   private readonly broken = new Set<UnitId>()
   private readonly frozen = new Set<UnitId>()
   /** Enemies whose next turn is skipped for a reason other than Freeze, with that reason (no thaw advance). */
-  private readonly skipping = new Map<UnitId, Exclude<SkipReason, 'frozen'>>()
+  private readonly skipping = new Map<UnitId, Exclude<SkipReason, 'frozen' | 'breakExtended'>>()
+  /** Enemies that stay broken through the turn that is starting, with the delay until their next one. */
+  private readonly extended = new Map<UnitId, number>()
   private readonly turnsTaken = new Map<UnitId, number>()
   private readonly forcedTargets = new Map<UnitId, UnitId>()
   /** Current HP per enemy. Empty when the profile has no HP. May go below 0. */
@@ -159,9 +161,22 @@ export class Enemies {
    * no thaw advance and no step in its attack pattern. Whether the enemy can be controlled at all (its Control RES,
    * `profile.controlRes`) is the caller's rule. Applying it again before that turn changes nothing.
    */
-  skipNextTurn(enemy: UnitId, reason: Exclude<SkipReason, 'frozen'>): void {
+  skipNextTurn(enemy: UnitId, reason: Exclude<SkipReason, 'frozen' | 'breakExtended'>): void {
     this.requireEnemy(enemy)
     this.skipping.set(enemy, reason)
+  }
+
+  /**
+   * Keeps a broken enemy broken when it is about to recover (Thanatoplum Rebloom): call it from a `turnStart` listener of priority
+   * above 0. That turn passes without an action, and the next comes after `delay` of a full gauge (0.46 = 46%) instead of a whole
+   * one: the script takes the turn's own gauge cost off (`ModifyCurrentSkillDelayCost` -1) and adds the delay. The turn is a
+   * turn otherwise: DoTs tick and durations count down.
+   */
+  extendBreak(enemy: UnitId, delay: number): void {
+    this.requireEnemy(enemy)
+    if (!this.broken.has(enemy)) throw new Error(`extendBreak: ${enemy} is not Weakness Broken`)
+    if (!(delay >= 0)) throw new Error(`extendBreak: delay must not be negative, got ${delay}`)
+    this.extended.set(enemy, delay)
   }
 
   /** Whether the enemy's next turn is skipped by `skipNextTurn` (Freeze is `isFrozen`). */
@@ -174,6 +189,7 @@ export class Enemies {
   private recover(enemy: UnitId): void {
     if (!this.broken.has(enemy)) return
     if (FREEZE_HOLDS_BREAK && this.frozen.has(enemy)) return
+    if (this.extended.has(enemy)) return
     this.broken.delete(enemy)
     this.toughnessLeft.set(enemy, this.profile.toughness)
     this.timeline.bus.emit('toughnessRecovered', { enemy, at: this.timeline.now })
@@ -230,6 +246,16 @@ export class Enemies {
       this.skipping.delete(enemy)
       this.timeline.bus.emit('enemyTurnSkipped', { enemy, reason: 'frozen' })
       this.timeline.advance(enemy, THAW_ADVANCE)
+      return
+    }
+    const delay = this.extended.get(enemy)
+    if (delay !== undefined) {
+      this.extended.delete(enemy)
+      this.skipping.delete(enemy)
+      this.timeline.bus.emit('enemyTurnSkipped', { enemy, reason: 'breakExtended' })
+      // The gauge has refilled by now.
+      this.timeline.advance(enemy, 1)
+      this.timeline.delay(enemy, delay)
       return
     }
     const skipped = this.skipping.get(enemy)

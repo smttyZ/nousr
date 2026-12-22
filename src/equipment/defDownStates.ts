@@ -1,0 +1,22 @@
+import type { Modifier } from '../engine/modifiers'
+
+/**
+ * Which enemy debuffs are a "DEF reduction state", by modifier id, for the effects that read it (Divine-Querying Master Smith).
+ * A modifier has no DEF tag of its own, so every DEF-reducing debuff the simulator applies is listed here: add a new one with the
+ * kit or module that applies it. An id is either exactly the entry or the entry followed by `:<applier>`.
+ */
+export const BALEFIRE_BIND = 'mortenax_blade.balefire_bind'
+const DEF_DOWN = [
+  BALEFIRE_BIND,
+  'silver_wolf.ult_def',
+  'silver_wolf.bug_def',
+  'pela.exposed',
+  'pela.technique_def',
+  'welt.weightless',
+  'anaxa.e1_def_down',
+  'ashveil.bait_def_down',
+  'lightcone.21015.ensnared',
+]
+
+export const isDefDownState = (modifier: Modifier): boolean =>
+  modifier.debuff && DEF_DOWN.some((id) => modifier.id === id || modifier.id.startsWith(`${id}:`))

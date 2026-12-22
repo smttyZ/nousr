@@ -41,8 +41,20 @@ import { MessengerTraversingHackerspace } from './messengerTraversingHackerspace
 import { WatchmakerMasterOfDreamMachinations } from './watchmakerMasterOfDreamMachinations'
 import { FleetOfTheAgeless } from './fleetOfTheAgeless'
 import { PanCosmicCommercialEnterprise } from './panCosmicCommercialEnterprise'
+// With the 4.7 kits, 2026-12-22.
+import { TheFinaleOfALie } from './theFinaleOfALie'
+import { ReforgedInHellfire } from './reforgedInHellfire'
+import { AStarThatLightsTheNight } from './aStarThatLightsTheNight'
+import { ToEvernightsStars } from './toEvernightsStars'
+import { CityOfConvergingStars } from './cityOfConvergingStars'
+import { DuranDynastyOfRunningWolves } from './duranDynastyOfRunningWolves'
+import { ArcadiaOfWovenDreams } from './arcadiaOfWovenDreams'
+import { AsNavigatorIseeSeesIt } from './asNavigatorIseeSeesIt'
+import { FallenStarAnchorage } from './fallenStarAnchorage'
+import { DivineQueryingMasterSmith } from './divineQueryingMasterSmith'
 
 export * from './equipment'
+export { TheFinaleOfALie, ReforgedInHellfire, AStarThatLightsTheNight, ToEvernightsStars, CityOfConvergingStars, DuranDynastyOfRunningWolves, ArcadiaOfWovenDreams, AsNavigatorIseeSeesIt, FallenStarAnchorage, DivineQueryingMasterSmith }
 export { ThoseManySprings, PrisonerInDeepConfinement }
 export { AlongThePassingShore, DanceDanceDance, EternalCalculus, PioneerDiverOfDeadWaters, TodayIsAnotherPeacefulDay }
 export { GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories, ResolutionShinesAsPearlsOfSweat }
@@ -98,4 +110,6 @@ export const EQUIPMENT = createRegistry([AlongThePassingShore, DanceDanceDance, 
   TheAshblazingGrandDuke, RutilantArena, TheWondrousBananAmusementPark, ScholarLostInErudition, GeniusOfBrilliantStars, WarriorGoddessOfSunAndThunder, BrokenKeel, SacerdosRelivedOrdeal, SelfEnshroudedRecluse, LushakaTheSunkenSeas, BoneCollectionsSereneDemesne, PoetOfMourningCollapse, GiantTreeOfRaptBrooding, WorldRemakingDeliverer, AmphoreusTheEternalLand,
   GuardOfWutheringSnow, EagleOfTwilightLine, LongevousDisciple, MessengerTraversingHackerspace, WatchmakerMasterOfDreamMachinations, FleetOfTheAgeless, PanCosmicCommercialEnterprise,
   ThoseManySprings, PrisonerInDeepConfinement,
+  TheFinaleOfALie, ReforgedInHellfire, AStarThatLightsTheNight, ToEvernightsStars, CityOfConvergingStars,
+  DuranDynastyOfRunningWolves, ArcadiaOfWovenDreams, AsNavigatorIseeSeesIt, FallenStarAnchorage, DivineQueryingMasterSmith,
 ])

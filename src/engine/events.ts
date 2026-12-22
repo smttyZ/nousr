@@ -53,6 +53,8 @@ export interface EngineEvents {
   healed: { unit: UnitId, amount: number, overheal: number, source: UnitId }
   /** `amount` is energy actually added, after Energy Regeneration Rate and the cap. */
   energyGained: { unit: UnitId, amount: number }
+  /** Energy that did not fit under the cap, after Energy Regeneration Rate, for a kit that keeps it (Mortenax Blade stores up to 80). */
+  energyOverflowed: { unit: UnitId, amount: number }
   unitDowned: { unit: UnitId, at: number }
   /**
    * A knockdown guard (`Party.addKnockdownGuard`) held `unit` at `hp` instead of letting it be downed. `hpLost` for the
@@ -88,6 +90,11 @@ export interface EngineEvents {
   hpBorne: { unit: UnitId, by: UnitId, excess: number, requested: number, lost: number, cause: 'damage' | 'consume', source: UnitId }
 
   // ---- ally actions (src/battle/battle.ts)
+  /**
+   * An action (`actionUsed`) is about to start. For what applies "when X uses its Skill / launches a Follow-Up ATK" and so already
+   * holds for that action's own damage (the game's `OnBeforeSkillUse` and `OnBeforeAttack`). What it hit is not known yet.
+   */
+  actionStarted: Pick<EngineEvents['actionUsed'], 'actor' | 'owner' | 'action' | 'kind'>
   /**
    * An ally finished a Basic ATK, Skill, Ultimate or follow-up. `debuffed` lists the enemies it put a
    * debuff on. `serial` numbers actions from 1.

@@ -7,6 +7,9 @@ import { DanHengPT } from './danHengPT'
 import { FuXuan } from './fuXuan'
 import { JingYuan } from './jingYuan'
 import { Jiaoqiu } from './jiaoqiu'
+import { MortenaxBlade } from './mortenaxBlade'
+import { Ashveil } from './ashveil'
+import { Evernight } from './evernight'
 import { Pela } from './pela'
 import { RobinSummeretto } from './robinSummeretto'
 import { SilverWolf } from './silverWolf'
@@ -73,6 +76,10 @@ export const KITS: ReadonlyMap<string, RegisteredKit> = new Map(
     // Reviewed 2026-12-22. Readings awaiting an in-game check are marked IN-GAME CHECK.
     { name: 'Pela', kit: Pela },
     { name: 'Jiaoqiu', kit: Jiaoqiu },
+    // From version 4.7 backwards. Himeko • Nova (himekoNova.ts) waits for a way to give allies her Assist Skill.
+    { name: 'Mortenax Blade', kit: MortenaxBlade },
+    { name: 'Ashveil', kit: Ashveil },
+    { name: 'Evernight', kit: Evernight },
   ].map((entry): [string, RegisteredKit] => [entry.kit.characterId, entry]),
 )
 

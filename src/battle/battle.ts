@@ -746,7 +746,7 @@ export class Battle {
 
   /**
    * Wraps one Basic ATK, Skill, Ultimate or follow-up. Everything the body does counts as that one
-   * action; `actionUsed` is emitted when it has fully resolved.
+   * action; `actionStarted` is emitted before it and `actionUsed` when it has fully resolved.
    */
   performAction(actor: string, action: string, kind: EngineEvents['actionUsed']['kind'], body: () => void): void {
     const outer = this.current
@@ -765,7 +765,10 @@ export class Battle {
     const outerReaction = this.reactingTo
     this.current = mine
     this.reactingTo = undefined
+    // Read before the body: a memosprite can leave during its own action (Evey's Dew).
+    const owner = this.memospriteMap.get(actor)?.owner
     try {
+      this.timeline.bus.emit('actionStarted', { actor, ...(owner !== undefined && { owner }), action, kind })
       body()
     } finally {
       this.current = outer
@@ -780,7 +783,6 @@ export class Battle {
     }
     const debuffChance: Record<UnitId, number> = {}
     for (const enemy of mine.debuffed) debuffChance[enemy] = Math.min(1, Math.max(0, 1 - (mine.debuffMiss.get(enemy) ?? 1)))
-    const owner = this.memospriteMap.get(actor)?.owner
     const event = {
       actor,
       ...(owner !== undefined && { owner }),

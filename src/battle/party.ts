@@ -460,6 +460,7 @@ export class Party {
     const added = Math.min(scaled, m.maxEnergy - m.energy)
     m.energy += added
     if (added > 0) this.bus.emit('energyGained', { unit: id, amount: added })
+    if (scaled > added) this.bus.emit('energyOverflowed', { unit: id, amount: scaled - added })
     return added
   }
 

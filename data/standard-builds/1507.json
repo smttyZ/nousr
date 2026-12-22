@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1507",
+  "ability_version": 0,
+  "name": "Mortenax Blade",
+  "notes": "DRAFT. From Fribbels' simulation() for Mortenax Blade (vendor/hsr-optimizer/src/lib/conditionals/character/1500/MortenaxBlade.ts): its first relic set and ornament set, main-stat options and substat list. Every GUESS is a choice Fribbels does not make. Intended light cone: Reforged in Hellfire (23059), Fribbels' default.",
+  "relic_sets": {
+    "four_piece": { "set_id": "132", "name": "Divine-Querying Master Smith" },
+    "notes": "The first entry of Fribbels' simulation() relicSets (the second is 4-piece Guard of Wuthering Snow)."
+  },
+  "ornament_set": {
+    "set_id": "319",
+    "name": "Bone Collection's Serene Demesne",
+    "notes": "The first entry of Fribbels' simulation() ornamentSets."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "HP%",
+    "notes": "Link Rope HP% is Fribbels' only option. GUESS: CRIT DMG over CRIT Rate on the Body, SPD over HP% on the Feet, HP% over Fire DMG on the Sphere."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint 20000/150, two turns in the first cycle. Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": { "SPD": 1, "CRIT Rate": 9, "CRIT DMG": 9, "HP%": 4, "HP": 1 },
+    "priority": ["CRIT Rate", "CRIT DMG", "HP%", "HP"],
+    "notes": "GUESS: the split and the order. The five stats are Fribbels' simulation() substats (SPD is set by spd_target)."
+  }
+}

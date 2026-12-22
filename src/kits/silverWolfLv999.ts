@@ -1,5 +1,6 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
 import type { ElationSkillUse } from '../battle/elation'
+import { PARTICIPANT_IDS } from '../battle/elation'
 import type { UnitId } from '../engine/events'
 import type { InjectedBuff } from '../kernel/types'
 import { levelsOf } from '../levels/levels'
@@ -58,7 +59,7 @@ import type { Kit, KitInstance } from './kit'
  * No Elation Skill outside an Aha Instant: neither her text, her script, her eidolons nor her light cone has her use one, so the kit
  * never calls `useElationSkill`.
  *
- * IN-GAME CHECK (see the report / docs/in-game-checks.md): her Participant ID; whether she starts a battle with 0 MMR; whether
+ * IN-GAME CHECK (see the report / docs/in-game-checks.md): whether she starts a battle with 0 MMR; whether
  * the Ultimate really leaves the MMR above 60; whether the True DMG is multiplied a second time by the 15% per 60 MMR (read as no).
  *
  * NOT MODELLED:
@@ -68,12 +69,6 @@ import type { Kit, KitInstance } from './kit'
  * - The technique's Top Loot Box damage (technique damage stays out); its 3 Punchline are given.
  * - Crowd control immunity (allies are never controlled).
  */
-
-/**
- * Participant ID. GUESS: neither the text nor the game data holds it. It only orders her among Elation characters.
- * IN-GAME CHECK.
- */
-export const PARTICIPANT_ID = 999
 
 export const ULT_COST = 60
 export const MMR_CAP = 300
@@ -442,7 +437,7 @@ export const SilverWolfLv999: Kit = {
         certified_banger: banger,
       },
 
-      elationSkill: { order: PARTICIPANT_ID, use: elationSkill },
+      elationSkill: { order: PARTICIPANT_IDS['1506']!, use: elationSkill },
 
       attackerState: () => {
         const cb = banger()

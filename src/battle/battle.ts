@@ -764,9 +764,15 @@ export class Battle {
 
   /**
    * Wraps one Basic ATK, Skill, Ultimate or follow-up. Everything the body does counts as that one
-   * action; `actionStarted` is emitted before it and `actionUsed` when it has fully resolved.
+   * action; `actionStarted` is emitted before it and `actionUsed` when it has fully resolved. Nothing happens, `actionPrevented`
+   * aside, when the actor has departed (`Party.setDeparted`): the body is not run.
    */
   performAction(actor: string, action: string, kind: EngineEvents['actionUsed']['kind'], body: () => void): void {
+    // An effect that is not an action (a Zone's trigger) goes on without its owner.
+    if (kind !== 'trigger' && this.party.isDeparted(this.memospriteMap.get(actor)?.owner ?? actor)) {
+      this.timeline.bus.emit('actionPrevented', { actor, action, kind })
+      return
+    }
     const outer = this.current
     const mine: ActionInProgress = {
       actor,
@@ -1202,6 +1208,32 @@ export class Battle {
   }
 
   /**
+   * Deals `multiple` times `attackerKey`'s own Break DMG to an enemy as an ability's damage, without breaking it ("deals Break DMG
+   * equal to 60% of Rappa's Imaginary Break DMG"): the kernel's BREAK number for the two as they are now, so an enemy that is not
+   * broken takes the 0.9 of its toughness bar. Listed as 'BREAK' like a Weakness Break's damage. Returns the damage.
+   */
+  dealBreakDamage(attackerKey: string, enemy: UnitId, multiple: number): number {
+    if (!(multiple >= 0)) throw new Error(`dealBreakDamage: the multiple must not be negative, got ${multiple}`)
+    if (!this.enemies.has(enemy)) throw new Error(`dealBreakDamage: "${enemy}" is not an enemy`)
+    const attacker = this.member(attackerKey)
+    const damage = this.breakPrice(attacker, enemy) * multiple
+    if (damage > 0) this.recordDamage(attacker, enemy, 'BREAK', 0, damage, 1)
+    return damage
+  }
+
+  /** The kernel's Break DMG for this attacker against this enemy now. */
+  private breakPrice(attacker: Member, enemy: UnitId): number {
+    const result = this.kernelResult(attacker, enemy)
+    const breakHits = result.hits.BREAK
+    if (breakHits === undefined) {
+      throw new Error(
+        `The kernel has no BREAK ability for ${attacker.key}, so its Break DMG cannot be priced (it has: ${Object.keys(result.hits).join(', ')})`,
+      )
+    }
+    return breakHits.reduce((sum, hit) => sum + hit.damage, 0)
+  }
+
+  /**
    * An enemy has just been broken by `attacker` (K7, K7b). In order: Break DMG, the base delay, the element's
    * effect, then the `weaknessBroken` event. Returns the Break DMG.
    *
@@ -1219,14 +1251,7 @@ export class Battle {
    * The damage-over-time break effects (Shock, Burn, Bleed, Wind Shear) are not modelled at all, not even as debuffs.
    */
   private weaknessBreak(attacker: Member, enemy: UnitId): number {
-    const result = this.kernelResult(attacker, enemy)
-    const breakHits = result.hits.BREAK
-    if (breakHits === undefined) {
-      throw new Error(
-        `The kernel has no BREAK ability for ${attacker.key}, so its Break DMG cannot be priced (it has: ${Object.keys(result.hits).join(', ')})`,
-      )
-    }
-    const damage = breakHits.reduce((sum, hit) => sum + hit.damage, 0)
+    const damage = this.breakPrice(attacker, enemy)
     this.recordDamage(attacker, enemy, 'BREAK', 0, damage, 1)
 
     const be = result.stats.BE
@@ -1445,17 +1470,17 @@ export class Battle {
   }
 
   private applies(rule: Rule): boolean {
-    if (this.party.get(rule.unit).downed) return false
+    if (this.party.get(rule.unit).downed || this.party.isDeparted(rule.unit)) return false
     // K36: a rule whose target is downed (or not on the field) does not apply, like an unmet condition.
     if (rule.target !== undefined && !this.onField(rule.target)) return false
     const action = this.member(rule.unit).instance.actions[rule.use]!
     return action.canUse() && rule.when.every((c) => this.holds(c))
   }
 
-  /** An enemy, or an ally that is in the party and not downed. */
+  /** An enemy, or an ally that is in the party, not downed and not departed. */
   private onField(target: UnitId): boolean {
     if (this.enemies.has(target)) return true
-    return this.party.has(target) && !this.party.get(target).downed
+    return this.party.has(target) && !this.party.get(target).downed && !this.party.isDeparted(target)
   }
 
   private holds(condition: Condition): boolean {

@@ -899,3 +899,53 @@ describe('actionStarted, summons and repeating an action', () => {
     expect(seen.filter(([action]) => action === 'other')).toEqual([['other', undefined]])
   })
 })
+
+describe('departed allies', () => {
+  it('do not act, by policy or in reaction, and a rule aimed at one does not apply; a trigger goes on', () => {
+    const { b } = battle({
+      members: [striker('a'), striker('b', 90)],
+      policy: [{ unit: 'a', use: 'skill', target: 'b', when: [] }, { unit: 'a', use: 'basic', when: [] }, { unit: 'b', use: 'basic', when: [] }] as never,
+    })
+    b.party.setDeparted('b', true)
+    b.timeline.suspend('b')
+    const prevented: unknown[] = []
+    const used: Array<[string, string]> = []
+    b.timeline.bus.on('actionPrevented', (e) => prevented.push(e))
+    b.timeline.bus.on('actionUsed', (e) => used.push([e.actor, e.action]))
+    let body = 0
+    b.timeline.bus.on('turnEnd', ({ unit }) => {
+      if (unit !== 'a' || body > 0) return
+      b.performAction('b', 'reply', 'followUp', () => { body += 100 })
+      b.performAction('b', 'zone', 'trigger', () => { body += 1 })
+    })
+    const result = b.run()
+    expect(prevented).toEqual([{ actor: 'b', action: 'reply', kind: 'followUp' }])
+    expect(body).toBe(1)
+    expect(used.filter(([actor]) => actor === 'b')).toEqual([['b', 'zone']])
+    expect(used.some(([actor, action]) => actor === 'a' && action === 'skill')).toBe(false)
+    expect(result.damageByMember.b).toBe(0)
+  })
+
+  it("covers a departed member's memosprite", () => {
+    const { b } = battle({ members: [striker('a'), striker('b', 90)] })
+    b.addMemosprite({ id: 'b.memo', owner: 'b', name: 'memo', maxHp: 100, def: 0, baseAggro: 100, takeTurn: () => {} } as never)
+    b.party.setDeparted('b', true)
+    let ran = false
+    b.performAction('b.memo', 'hit', 'followUp', () => { ran = true })
+    expect(ran).toBe(false)
+    b.party.setDeparted('b', false)
+    b.performAction('b.memo', 'hit', 'followUp', () => { ran = true })
+    expect(ran).toBe(true)
+  })
+
+  it('gives no turn of the policy an Ultimate of a departed member', () => {
+    const { b } = battle({ members: [striker('a'), striker('b', 90)], policy: [{ unit: 'b', use: 'ultimate', when: [] }, { unit: 'a', use: 'basic', when: [] }, { unit: 'b', use: 'basic', when: [] }] as never })
+    b.party.setEnergy('b', b.party.get('b').maxEnergy)
+    b.party.setDeparted('b', true)
+    b.timeline.suspend('b')
+    const prevented: unknown[] = []
+    b.timeline.bus.on('actionPrevented', (e) => prevented.push(e))
+    b.run()
+    expect(prevented).toEqual([])
+  })
+})

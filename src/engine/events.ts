@@ -95,6 +95,8 @@ export interface EngineEvents {
    * holds for that action's own damage (the game's `OnBeforeSkillUse` and `OnBeforeAttack`). What it hit is not known yet.
    */
   actionStarted: Pick<EngineEvents['actionUsed'], 'actor' | 'owner' | 'summon' | 'action' | 'kind'>
+  /** An ally that has left the field (`Party.setDeparted`) would have acted now: its action did not happen. */
+  actionPrevented: Pick<EngineEvents['actionUsed'], 'actor' | 'action' | 'kind'>
   /**
    * An ally finished a Basic ATK, Skill, Ultimate or follow-up. `debuffed` lists the enemies it put a
    * debuff on. `serial` numbers actions from 1.

@@ -1,5 +1,6 @@
 import type { Battle, Member } from '../battle/battle'
-import type { UnitId } from '../engine/events'
+import type { EngineEvents, UnitId } from '../engine/events'
+import { EXTRA_ABILITY, type ExtraHit } from '../kernel/types'
 import type { InjectedBuff } from '../kernel/types'
 import { levelBuff, levelsOf } from '../levels/levels'
 import type { Kit, KitInstance, TeammateState } from './kit'
@@ -16,7 +17,10 @@ import type { Kit, KitInstance, TeammateState } from './kit'
  * - Talent (Ave Imperator): the holder gets ATK equal to 24% of Cerydra's (25.2% at E5). The holder's Basic ATK or Skill
  *   gives 1 Charge (not during Coup de Main). Moving Merit to another character resets Charge to 0.
  * - Peerage: the holder's Skill DMG has CRIT DMG +72% and RES PEN +10% (79.2%, 10.4% at E3). Using a Skill on enemies
- *   triggers Coup de Main, after which 6 Charge is consumed and Peerage goes back to Military Merit.
+ *   triggers Coup de Main: the Skill is used twice, the second time free of Skill Points (`Battle.repeatAction`), both with Peerage,
+ *   and no Charge is gained. Then 6 Charge is consumed and Peerage goes back to Military Merit.
+ * - Additional DMG: after the holder's attack Cerydra deals 60% of her ATK (66% at E5, +300% at E6) to 1 random enemy it hit,
+ *   20 times per Ultimate. The copied Skill's attack uses one too.
  * - Traces: B1 ATK above 2000 gives CRIT DMG (Fribbels `atkToCd`); B2 CRIT Rate +100% (`crBuff`), and the holder's Ultimate
  *   gives 1 Charge once per battle while Charge is below 8; B3 her Skill gives her and the holder SPD +20 for 3 turns, and
  *   the holder's Basic ATK or Skill gives her 5 energy.
@@ -38,14 +42,8 @@ import type { Kit, KitInstance, TeammateState } from './kit'
  * IN-GAME CHECK: the Technique's free Skill regenerates its 30 energy and gives 1 Charge like a normal Skill.
  * IN-GAME CHECK: "Skill on enemy targets" is read as the holder's Skill action hitting or debuffing at least one enemy.
  *
- * NOT MODELLED (both leave her and the holder's numbers too low; see the two design questions):
- * - Coup de Main's copy of the holder's Skill. It needs a way to repeat another kit's action without its cost, which the
- *   engine has no hook for. Everything the copy would set off (its damage, energy, the holder's effects on a Skill, her
- *   +5 energy, a Talent trigger) is missing. Peerage's buffs on the original Skill, the 6 Charge and Cyrene's +1 Charge are
- *   modelled. `coup_de_main_skipped` counts the copies left out.
- * - The Talent's Additional DMG (60% ATK, 66% at E5, +300% multiple at E6). It is Cerydra's own damage, Fribbels has no
- *   hit for it, and a kit cannot give itself an `extraHits` entry (K23 is for teammates). The 20 triggers are counted:
- *   `talent_additional_skipped` is how many were left out.
+ * NOT MODELLED:
+ * - Coup de Main for a Skill used outside the holder's turn (nothing to repeat): `coup_de_main_skipped` counts them.
  * - Peerage dispelling Crowd Control: nothing puts Crowd Control on an ally.
  * - Her own Skill's buffs that reach only Skill DMG when she holds Merit herself: her Skill deals no damage.
  */
@@ -70,9 +68,12 @@ const E1_DEF_PEN = 0.16
 const E2_HOLDER_DMG = 0.4
 const E4_ULT_MULTIPLE = 2.4
 const E6_RES_PEN = 0.2
+const E6_ADDITIONAL = 3
 
 const TOUGHNESS_BASIC = 30
 const TOUGHNESS_ULT = 60
+
+const ADDITIONAL: ExtraHit = { id: 'cerydra.additional', damageType: 'ADDITIONAL', scalingStat: 'ATK', multiple: 1 }
 
 export const MERIT_MODIFIER = 'cerydra.military_merit'
 export const PEERAGE_MODIFIER = 'cerydra.peerage'
@@ -88,6 +89,7 @@ export function cerydraScalings(eidolon: number) {
     skillResPen: skillLevel12 ? 0.104 : 0.1,
     ult: ultLevel12 ? 2.592 : 2.4,
     talentAtkShare: ultLevel12 ? 0.252 : 0.24,
+    additional: ultLevel12 ? 0.66 : 0.6,
   }
 }
 
@@ -119,7 +121,9 @@ export const Cerydra: Kit = {
     let triggers = ADDITIONAL_TRIGGERS
     let traceUltUsed = false
     let coupSkipped = 0
-    let additionalSkipped = 0
+    /** Coup de Main in progress: the serial of the holder's Skill it repeats, from that Skill's end to the copy's end. */
+    let coup: number | undefined
+    const additional = scalings.additional * lv.ratio('talent', '141204', 2) + (e >= 6 ? E6_ADDITIONAL : 0)
     /** Set when the holder starts a Basic ATK or Skill, read when that action ends. */
     let holderAction: { kind: 'basic' | 'skill', peerage: boolean } | undefined
 
@@ -148,6 +152,7 @@ export const Cerydra: Kit = {
       modifiers.remove(holder, PEERAGE_MODIFIER)
       holder = undefined
       holderAction = undefined
+      coup = undefined
       charge = 0
     }
 
@@ -180,6 +185,20 @@ export const Cerydra: Kit = {
       return target
     }
 
+    /** The Talent's Additional DMG, on 1 random enemy the attack hit (script: Retarget over AttackTargetList). */
+    const dealAdditional = (action: EngineEvents['actionUsed']) => {
+      const total = action.enemiesHit.reduce((sum, enemy) => sum + action.hitChance[enemy]!, 0)
+      const hit = battle.extraHitIndex(me, ADDITIONAL.id)
+      battle.attack({
+        attacker: me,
+        ability: EXTRA_ABILITY,
+        parts: action.enemiesHit.map((target) => {
+          const chance = action.hitChance[target]! / total
+          return { shape: 'single' as const, target, scaling: additional * chance, hit, additional: true, random: { hits: 1, chance, group: 'additional' } }
+        }),
+      })
+    }
+
     timeline.bus.on('unitDowned', ({ unit }) => {
       if (unit === me || unit === holder) dropMerit()
     })
@@ -204,28 +223,38 @@ export const Cerydra: Kit = {
         const started = holderAction
         holderAction = undefined
         const onEnemies = action.enemiesHit.length > 0 || action.debuffed.length > 0
-        if (started !== undefined && started.kind === action.kind) {
-          if (started.kind === 'skill' && started.peerage && onEnemies) {
-            // Coup de Main: the copy is not modelled; "After Coup de Main ends" still happens. No Charge during it.
-            coupSkipped += 1
-            charge -= PEERAGE_CHARGE
-            modifiers.remove(holder, PEERAGE_MODIFIER)
-            // Cyrene's Ode to Law: "After Coup de Main ends, Cerydra immediately gains 1 Charge."
-            if (battle.cyreneEffect(me).active) gainCharge(1)
-          } else {
-            gainCharge(1)
-          }
+        if (started !== undefined && started.kind === action.kind && coup === undefined) {
+          if (started.kind === 'skill' && started.peerage && onEnemies) coup = action.serial
+          else gainCharge(1)
         }
-        // The Talent's Additional DMG after the holder attacks (priced nowhere yet: counted only).
         if (action.kind !== 'trigger' && action.enemiesHit.length > 0 && triggers > 0) {
           triggers -= 1
-          additionalSkipped += 1
+          dealAdditional(action)
         }
       }
       // Charge that reached 6 upgrades once the action is over (her own Ultimate included).
       promote()
       refreshAtk()
     })
+
+    // Coup de Main, once everything that reacts to the holder's own Skill has: the same Skill again, then the Peerage is spent. The
+    // game plays the copy first; two uses of one Skill in the same state come to the same, and only its end shows whom it reached.
+    timeline.bus.on(
+      'actionUsed',
+      (action) => {
+        if (coup !== action.serial || holder === undefined) return
+        if (!battle.repeatAction(holder)) coupSkipped += 1
+        // The Merit can have gone with a downed holder during the copy.
+        if (coup === undefined || holder === undefined) return
+        coup = undefined
+        charge -= PEERAGE_CHARGE
+        modifiers.remove(holder, PEERAGE_MODIFIER)
+        // Cyrene's Ode to Law: "After Coup de Main ends, Cerydra immediately gains 1 Charge."
+        if (battle.cyreneEffect(me).active) gainCharge(1)
+        promote()
+      },
+      { priority: -100 },
+    )
 
     return {
       actions: {
@@ -278,7 +307,6 @@ export const Cerydra: Kit = {
         has_military_merit: () => holder !== undefined,
         talent_triggers_left: () => triggers,
         coup_de_main_skipped: () => coupSkipped,
-        talent_additional_skipped: () => additionalSkipped,
       },
 
       attackerState: () => {
@@ -296,6 +324,7 @@ export const Cerydra: Kit = {
           if (e >= 6) injected.push({ stat: 'RES_PEN', value: E6_RES_PEN, target: 'self', label: 'Cerydra E6' })
         }
         return {
+          extraHits: [ADDITIONAL],
           characterConditionals: {
             spdBuff: modifiers.has(me, SPD_MODIFIER),
             crBuff: lv.major(2),

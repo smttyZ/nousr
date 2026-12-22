@@ -174,6 +174,7 @@ interface State {
 export class Party {
   private readonly members = new Map<UnitId, State>()
   private readonly redirects = new Map<string, RedirectRule>()
+  private readonly departed = new Set<UnitId>()
   private readonly backups = new Map<string, BackupRule>()
   private readonly guards = new Map<string, KnockdownGuard>()
 
@@ -213,6 +214,7 @@ export class Party {
   remove(id: UnitId): void {
     this.state(id)
     this.members.delete(id)
+    this.departed.delete(id)
     for (const [key, rule] of [...this.redirects]) if (rule.to === id) this.redirects.delete(key)
     for (const [key, rule] of [...this.backups]) if (rule.by === id) this.backups.delete(key)
   }
@@ -228,7 +230,7 @@ export class Party {
   /** Units enemies can still choose as a target, left to right: alive and targetable. */
   standing(): UnitId[] {
     return [...this.members.values()]
-      .filter((m) => !m.downed && m.targetable)
+      .filter((m) => !m.downed && m.targetable && !this.departed.has(m.id))
       .sort((a, b) => a.position - b.position)
       .map((m) => m.id)
   }
@@ -244,6 +246,22 @@ export class Party {
   /** Switches whether enemies can choose the unit (see `CombatantInit.targetable`). */
   setTargetable(id: UnitId, targetable: boolean): void {
     this.state(id).targetable = targetable
+  }
+
+  /**
+   * Takes a unit off the field without downing it, or puts it back (Phainon's Territory: "other teammates depart and cannot take
+   * action"). While departed it is hit by nothing, takes and gives no redirected damage, and the battle starts no action of its own,
+   * Ultimates and Follow-Up ATKs included (`Battle.performAction`). It keeps its HP, energy and effects. The kit stops its turns
+   * (`Timeline.suspend`).
+   */
+  setDeparted(id: UnitId, departed: boolean): void {
+    this.state(id)
+    if (departed) this.departed.add(id)
+    else this.departed.delete(id)
+  }
+
+  isDeparted(id: UnitId): boolean {
+    return this.departed.has(id)
   }
 
   /** True once any character has been downed: the Memory of Chaos "no downed characters" objective. Memosprites do not count. */
@@ -287,7 +305,7 @@ export class Party {
   private redirectsFor(id: UnitId): RedirectRule[] {
     return [...this.redirects.values()].filter((r) => {
       const to = this.members.get(r.to)
-      return r.to !== id && to !== undefined && !to.downed && (r.from?.(id) ?? true) && (r.active?.() ?? true)
+      return r.to !== id && to !== undefined && !to.downed && !this.departed.has(r.to) && (r.from?.(id) ?? true) && (r.active?.() ?? true)
     })
   }
 

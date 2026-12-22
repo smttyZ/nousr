@@ -313,7 +313,7 @@ describe('Transforming', () => {
     expect(conditionals(t).transformedState).toBe(true)
     for (const m of ['a', 'b']) {
       expect(t.battle.timeline.isSuspended(m)).toBe(true)
-      expect(t.battle.party.get(m).targetable).toBe(false)
+      expect(t.battle.party.isDeparted(m)).toBe(true)
     }
     expect(t.battle.timeline.isSuspended('enemy1')).toBe(false)
     expect(t.battle.member('ph').instance.actions.ultimate!.canUse()).toBe(false)
@@ -329,12 +329,19 @@ describe('Transforming', () => {
     expect(t.battle.party.get('ph').maxHp).toBe(HP)
   })
 
-  it('a teammate Ultimate while Khaslana stops the run; a follow-up is counted', () => {
+  it('a teammate does nothing while Khaslana, and can again afterwards', () => {
     const t = setup()
     t.transform()
-    expect(() => t.use('a', 'ultimate')).toThrow(/transformed/)
-    t.battle.performAction('a', 'fua', 'followUp', () => {})
-    expect(t.q('departed_reactions')).toBe(1)
+    const done: string[] = []
+    t.battle.timeline.bus.on('actionUsed', ({ actor }) => { if (actor !== 'ph') done.push(actor) })
+    t.use('a', 'ultimate')
+    t.battle.performAction('b', 'fua', 'followUp', () => done.push('body'))
+    expect(done).toEqual([])
+    expect(t.q('departed_reactions')).toBe(2)
+    t.turns(() => !t.q('transformed'))
+    expect(['a', 'b'].map((m) => t.battle.party.isDeparted(m))).toEqual([false, false])
+    t.battle.performAction('b', 'fua', 'followUp', () => done.push('body'))
+    expect(done).toContain('body')
   })
 
   it('E1 gives CRIT DMG for 3 turns', () => {
@@ -355,10 +362,13 @@ describe('Transforming', () => {
     for (const enemy of ['enemy1', 'enemy2', 'enemy3']) t.battle.timeline.suspend(enemy)
     t.battle.timeline.step((turn) => {
       ran.push(ult.canUse())
+      // An Ultimate in the turn is not the turn's action.
+      t.use('a', 'ultimate')
+      ran.push(ult.canUse())
       t.use(turn.unit, 'basic')
       ran.push(ult.canUse())
     })
-    expect(ran).toEqual([false, true])
+    expect(ran).toEqual([false, false, true])
   })
 })
 

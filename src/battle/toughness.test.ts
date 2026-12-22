@@ -180,6 +180,28 @@ describe('toughness reduction', () => {
   })
 })
 
+describe("Break DMG dealt by an ability (Rappa's Talent)", () => {
+  it("is a multiple of the attacker's own Break DMG, at the enemy's state now, and breaks nothing", () => {
+    const s = setup({ toughness: 30 })
+    const dealt: Array<[string, number]> = []
+    s.battle.timeline.bus.on('damageDealt', (d) => dealt.push([d.ability, d.damage]))
+    expect(s.battle.dealBreakDamage('a', 'enemy1', 0.6)).toBeCloseTo(2700, 9)
+    expect(s.bar()).toBe(30)
+    s.attack()
+    dealt.length = 0
+    expect(s.battle.dealBreakDamage('a', 'enemy1', 0.6)).toBeCloseTo(3000, 9)
+    expect(dealt).toEqual([['BREAK', 3000]])
+    expect(s.battle.dealBreakDamage('a', 'enemy1', 0)).toBe(0)
+    expect(dealt).toHaveLength(1)
+  })
+
+  it('refuses a negative multiple and a target that is no enemy', () => {
+    const s = setup({ toughness: 30 })
+    expect(() => s.battle.dealBreakDamage('a', 'enemy1', -1)).toThrow(/negative/)
+    expect(() => s.battle.dealBreakDamage('a', 'a', 1)).toThrow(/not an enemy/)
+  })
+})
+
 describe('the break', () => {
   it('breaks at exactly 0, not before', () => {
     const s = setup({ toughness: 60 })

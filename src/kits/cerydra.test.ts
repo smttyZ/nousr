@@ -22,7 +22,7 @@ const kernel: DamageKernel = {
     const injected = (request.injectedBuffs ?? []).filter((b) => b.stat === 'ATK' && b.target === 'self').reduce((n, b) => n + b.value, 0)
     const hit = [{ damage: 1000, scaling: 1 }]
     return fakeResult(
-      { BASIC: hit, SKILL: hit, ULT: hit, FUA: hit },
+      { BASIC: hit, SKILL: hit, ULT: hit, FUA: hit, ...(request.extraHits && { EXTRA: request.extraHits.map((h) => ({ damage: 500 * h.multiple, scaling: h.multiple })) }) },
       { ATK: 3000 + injected, DEF: 0, HP: 1, SPD: 100, CR: 0, CD: 0, EHR: 0, RES: 0, BE: 0, ERR: 0, OHB: 0 },
     )
   },
@@ -42,7 +42,10 @@ const Ally: Kit = {
     return {
       actions: {
         basic: { kind: 'basic', canUse: () => true, use: act('basic', 'basic', true) },
-        skill: { kind: 'skill', canUse: () => true, use: act('skill', 'skill', true) },
+        skill: { kind: 'skill', canUse: () => true, use: () => battle.performAction(self.key, 'skill', 'skill', () => {
+          battle.spendSkillPoints(1)
+          battle.attack({ attacker: self.key, ability: 'BASIC', parts: [{ shape: 'single', scaling: 1, hit: 0 }] })
+        }) },
         support: { kind: 'skill', canUse: () => true, use: act('support', 'skill', false) },
         ultimate: { kind: 'ultimate', canUse: () => false, use: act('ultimate', 'ultimate', true) },
         followUp: { kind: 'basic', canUse: () => true, use: act('followUp', 'followUp', true) },
@@ -181,7 +184,7 @@ describe('Peerage and Coup de Main', () => {
     const t = toFive()
     expect(t.q('peerage')).toBe(false)
     const during: unknown[] = []
-    t.battle.timeline.bus.on('damageDealt', () => during.push(t.cond('a').peerage))
+    t.battle.timeline.bus.on('damageDealt', (d) => { if (d.attacker === 'a') during.push(t.cond('a').peerage) })
     t.act('a', 'skill')
     expect(during).toEqual([false])
     expect(t.q('charge')).toBe(6)
@@ -197,13 +200,56 @@ describe('Peerage and Coup de Main', () => {
     t.act('a', 'basic')
     expect(t.q('charge')).toBe(7)
     const during: unknown[] = []
-    t.battle.timeline.bus.on('damageDealt', () => during.push(t.cond('a').peerage))
+    t.battle.timeline.bus.on('damageDealt', (d) => { if (d.attacker === 'a') during.push(t.cond('a').peerage) })
     t.act('a', 'skill')
     expect(during).toEqual([true])
     expect(t.q('charge')).toBe(1)
     expect(t.q('peerage')).toBe(false)
     expect(t.cond('a').militaryMerit).toBe(true)
     expect(t.q('coup_de_main_skipped')).toBe(1)
+  })
+
+  /** `a` holds Peerage and takes its first turn of a real battle with `use`. */
+  const turnOfA = (use: string) => {
+    const t = setup({ policy: [{ unit: 'cer', use: 'basic', when: [] }, { unit: 'a', use, when: [] }, { unit: 'b', use: 'basic', when: [] }] as never, cerSpd: 10 })
+    t.skill('a')
+    t.ult()
+    t.ult()
+    t.ult()
+    expect([t.q('charge'), t.q('peerage')]).toEqual([7, true])
+    const log: unknown[][] = []
+    const stop = new Error('turn over')
+    t.dealt.length = 0
+    const points: number[] = []
+    t.battle.timeline.bus.on('skillPointsChanged', (e) => points.push(e.amount))
+    t.battle.timeline.bus.on('actionStarted', ({ actor, action }) => { if (actor === 'a') log.push([action, t.q('peerage'), t.q('charge')]) })
+    // A reaction of the holder's own to its Skill must not start the copy early.
+    let reacted = false
+    t.battle.timeline.bus.on('actionUsed', ({ actor, kind }) => {
+      if (actor !== 'a' || kind !== 'skill' || reacted) return
+      reacted = true
+      t.act('a', 'followUp')
+    })
+    t.battle.timeline.bus.on('turnEnd', ({ unit }) => { if (unit === 'a') throw stop })
+    expect(() => t.battle.run()).toThrow(stop)
+    return { ...t, log, points }
+  }
+
+  it("Coup de Main uses the holder's Skill twice with Peerage, the second time free, then spends 6 Charge", () => {
+    const t = turnOfA('skill')
+    expect(t.log).toEqual([['skill', true, 7], ['followUp', true, 7], ['skill', true, 7]])
+    expect(t.points.filter((n) => n < 0)).toEqual([-1])
+    expect([t.q('charge'), t.q('peerage'), t.q('coup_de_main_skipped')]).toEqual([1, false, 0])
+    // Three attacks, three Additional DMG.
+    expect(t.dealt.filter((d) => d.ability === 'EXTRA')).toHaveLength(3)
+  })
+
+  it('is not started by a Basic ATK or a Skill that reaches no enemy', () => {
+    for (const use of ['basic', 'support']) {
+      const t = turnOfA(use)
+      expect(t.log.filter(([action]) => action === use)).toHaveLength(1)
+      expect([t.q('charge'), t.q('peerage')]).toEqual([8, true])
+    }
   })
 
   it('a Skill on an ally does not trigger it, and Charge stops at the cap', () => {
@@ -303,18 +349,46 @@ describe('Charge cap', () => {
   })
 })
 
-describe('Talent Additional DMG (counted, not priced)', () => {
-  it('counts one trigger per holder attack, up to 20, and her Ultimate resets the count', () => {
+describe('Talent Additional DMG', () => {
+  const extra = (t: ReturnType<typeof setup>) => t.dealt.filter((d) => d.ability === 'EXTRA')
+
+  it('60% of her ATK after each attack of the holder (66% at E5, +300% at E6), up to 20 times, reset by her Ultimate', () => {
+    for (const [eidolon, multiple] of [[0, 0.6], [5, 0.66], [6, 3.66]] as const) {
+      const t = setup({ eidolon })
+      t.skill('a')
+      t.act('a', 'support')
+      t.act('b', 'basic')
+      expect(extra(t)).toEqual([])
+      expect(t.q('talent_triggers_left')).toBe(20)
+      t.act('a', 'followUp')
+      expect(extra(t).map((d) => [d.attacker, d.enemy])).toEqual([['cer', t.battle.primary]])
+      expect(extra(t)[0]!.scaling).toBeCloseTo(multiple, 9)
+      for (let i = 0; i < 22; i++) t.act('a', 'followUp')
+      expect(t.q('talent_triggers_left')).toBe(0)
+      expect(extra(t)).toHaveLength(20)
+      t.ult()
+      expect(t.q('talent_triggers_left')).toBe(20)
+    }
+  })
+
+  it('is not an attack of hers, and does not follow a trigger', () => {
     const t = setup()
     t.skill('a')
-    t.act('a', 'support')
-    t.act('b', 'basic')
-    expect(t.q('talent_triggers_left')).toBe(20)
-    for (let i = 0; i < 22; i++) t.act('a', 'followUp')
-    expect(t.q('talent_triggers_left')).toBe(0)
-    expect(t.q('talent_additional_skipped')).toBe(20)
-    t.ult()
-    expect(t.q('talent_triggers_left')).toBe(20)
+    const flags: unknown[] = []
+    t.battle.timeline.bus.on('attackResolved', ({ ability, parts }) => { if (ability === 'EXTRA') flags.push(...parts.map((x) => x.additional)) })
+    t.act('a', 'followUp')
+    expect(flags).toEqual([true])
+    t.battle.performAction('a', 'box', 'trigger', () =>
+      t.battle.attack({ attacker: 'a', ability: 'BASIC', parts: [{ shape: 'single', scaling: 1, hit: 0 }] }))
+    expect(flags).toEqual([true])
+  })
+
+  it('falls on 1 random enemy of those the attack hit', () => {
+    const t = setup()
+    t.skill('a')
+    t.battle.performAction('a', 'x', 'followUp', () =>
+      t.battle.attack({ attacker: 'a', ability: 'BASIC', parts: [{ shape: 'aoe', scaling: 1, hit: 0 }] }))
+    expect(extra(t).map((d) => Math.round(d.scaling * 1e9) / 1e9)).toEqual([0.2, 0.2, 0.2])
   })
 })
 
@@ -423,9 +497,9 @@ describe('eidolons and levels', () => {
   })
 
   it('scalings by eidolon', () => {
-    expect(cerydraScalings(2)).toEqual({ basic: 1, skillCd: 0.72, skillResPen: 0.1, ult: 2.4, talentAtkShare: 0.24 })
+    expect(cerydraScalings(2)).toEqual({ basic: 1, skillCd: 0.72, skillResPen: 0.1, ult: 2.4, talentAtkShare: 0.24, additional: 0.6 })
     expect(cerydraScalings(3)).toMatchObject({ basic: 1.1, skillCd: 0.792, skillResPen: 0.104, ult: 2.4 })
-    expect(cerydraScalings(5)).toMatchObject({ ult: 2.592, talentAtkShare: 0.252 })
+    expect(cerydraScalings(5)).toMatchObject({ ult: 2.592, talentAtkShare: 0.252, additional: 0.66 })
   })
 
   it('levels below maximum: the multiples, the ATK share and the Peerage buffs', () => {

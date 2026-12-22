@@ -23,7 +23,7 @@ import type { Kit, KitInstance } from './kit'
  *
  * State TRANSFORMED (Khaslana)
  *   enter: Coreflame -12 (the rest is overflow); Scourge +4; E1: CRIT DMG +50%, 3 turns; ATK +80% (88%), Max HP +270%
- *     (297%); teammates, their summons and memosprites depart (no turns, not targeted); Phainon's own gauge freezes.
+ *     (297%); teammates, their summons and memosprites depart (`Party.setDeparted`: no turns, no actions, not targeted); Phainon's own gauge freezes.
  *   8 Khaslana turns at SPD 60% (E1 66%) of base SPD, the first at once, then every 1/7 of a full gauge. Turns 1 to 7 are
  *     extra turns for him (policy chooses). Turn 8 is the final hit, not a choice.
  *   Basic (Bloodthorn Ferry): Scourge +2, 250%/75% (275/82.5) blast. No SP.
@@ -49,15 +49,15 @@ import type { Kit, KitInstance } from './kit'
  * IN-GAME CHECK: whether Khaslana's turns count down his buffs and debuff durations. Read as yes (engine rule).
  * IN-GAME CHECK: whether Scourge left over is kept after the transformation. Read as kept, capped at 7.
  * IN-GAME CHECK: Counter toughness. Read as 15 on every enemy and 30 per bounce (the "30/15/0" of the in-game list).
- * IN-GAME CHECK: whether teammates' auras and damage redirection keep working while they are departed. Read as yes.
+ * IN-GAME CHECK: whether teammates' auras, Zones and Additional DMG keep working while they are departed. Read as yes: the text
+ *   says only that they depart and cannot take action. They take no redirected damage (they are not on the field).
  * IN-GAME CHECK: whether a killing blow before any Khaslana turn leaves a final hit of 0. Read as yes (8 x 12.5%).
  *
  * NOT MODELLED:
  * - The +1 turn on an ally's buffs when he transforms during that ally's turn, and ending that turn. The Ultimate is
  *   therefore not available in a unit's turn before it has acted; it fires after the action.
- * - Teammate Ultimates cannot be blocked by the engine: a policy must add `{ what: '<key>.transformed', is: false }`, else
- *   the run stops with an error. Teammate follow-ups that react to his actions still happen (counted as
- *   `departed_reactions`).
+ * - A Follow-Up ATK a departed teammate would have launched is lost, not launched later (`departed_reactions` counts them).
+ *   IN-GAME CHECK.
  * - The Technique's 200% ATK hit at each wave start. Dispel of debuffs and Crowd Control immunity (allies carry none).
  * - Physical Weakness does not change the kernel's price (the scenario's weaknesses decide that); it only lets toughness go.
  * - Cyrene's Ode for him beyond the Fribbels buffs (its extra hit, Scourge and the like).
@@ -170,9 +170,9 @@ export const Phainon: Kit = {
     let maxHpBonus = 0
     let departedReactions = 0
     let sustainUsedThisTurn = false
-    /** Units suspended and members made untargetable by the transformation, to give back. */
+    /** Units the transformation suspended and allies it sent away, to give back. */
+    let suspended: UnitId[] = []
     let departed: UnitId[] = []
-    let untargetable: UnitId[] = []
     /** The turn (by serial) in which the turn's unit has acted. */
     let actedSerial: number | undefined
 
@@ -222,39 +222,31 @@ export const Phainon: Kit = {
 
     // ---- departed teammates
 
-    timeline.bus.on('actionStarted', ({ actor, owner, kind }) => {
+    timeline.bus.on('actionStarted', ({ kind }) => {
       if (kind !== 'trigger' && kind !== 'ultimate') actedSerial = timeline.activeTurn?.serial
-      const member = owner ?? actor
-      if (!transformed || member === me || !battle.isCharacter(member)) return
-      if (kind === 'ultimate') {
-        throw new Error(
-          `${member} used an Ultimate while ${me} is Khaslana, when teammates have left the field. ` +
-            `Add the condition { "what": "${me}.transformed", "is": false } to that Ultimate's policy rule.`,
-        )
-      }
-      departedReactions += 1
+    })
+    timeline.bus.on('actionPrevented', () => {
+      if (transformed) departedReactions += 1
     })
 
     const depart = () => {
-      departed = []
-      untargetable = []
       for (const id of timeline.units()) {
         // Himself too: he takes no turn of his own, only the extra turns, and his gauge waits where it is.
         if (id === summonId || enemies.has(id) || timeline.isSuspended(id)) continue
         timeline.suspend(id)
-        departed.push(id)
+        suspended.push(id)
       }
-      for (const id of party.standing()) {
+      for (const id of party.alive()) {
         if (id === me) continue
-        party.setTargetable(id, false)
-        untargetable.push(id)
+        party.setDeparted(id, true)
+        departed.push(id)
       }
     }
     const comeBack = () => {
-      for (const id of departed) if (timeline.has(id)) timeline.resume(id)
-      for (const id of untargetable) if (party.has(id)) party.setTargetable(id, true)
+      for (const id of suspended) if (timeline.has(id)) timeline.resume(id)
+      for (const id of departed) if (party.has(id)) party.setDeparted(id, false)
+      suspended = []
       departed = []
-      untargetable = []
     }
 
     // ---- Khaslana's attacks

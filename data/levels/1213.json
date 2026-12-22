@@ -1,0 +1,176 @@
+{
+  "format": "nousr-level-table",
+  "version": 1,
+  "game_version": "4.7",
+  "game_data_commit": "fe15a954eba1f24bf1bcd4003848710eced44996",
+  "character": "1213",
+  "ability_version": 0,
+  "abilities": {
+    "basic": {
+      "point": 1213001,
+      "tree_max_level": 6,
+      "eidolon_levels": [
+        { "eidolon": 3, "levels": 1 }
+      ],
+      "skills": {
+        "121301": {
+          "levels": [
+            [0.5],
+            [0.6],
+            [0.7],
+            [0.8],
+            [0.9],
+            [1],
+            [1.1],
+            [1.2],
+            [1.3],
+            [1.4]
+          ]
+        },
+        "121308": {
+          "levels": [
+            [1.3],
+            [1.56],
+            [1.82],
+            [2.08],
+            [2.34],
+            [2.6],
+            [2.86],
+            [3.12],
+            [3.38],
+            [3.64]
+          ]
+        },
+        "121310": {
+          "levels": [
+            [1.9, 0.3],
+            [2.28, 0.36],
+            [2.66, 0.42],
+            [3.04, 0.48],
+            [3.42, 0.54],
+            [3.8, 0.6],
+            [4.18, 0.66],
+            [4.56, 0.72],
+            [4.94, 0.78],
+            [5.32, 0.84]
+          ]
+        },
+        "121312": {
+          "levels": [
+            [2.5, 0.9],
+            [3, 1.08],
+            [3.5, 1.26],
+            [4, 1.44],
+            [4.5, 1.62],
+            [5, 1.8],
+            [5.5, 1.98],
+            [6, 2.16],
+            [6.5, 2.34],
+            [7, 2.52]
+          ]
+        }
+      }
+    },
+    "skill": {
+      "point": 1213002,
+      "tree_max_level": 10,
+      "eidolon_levels": [
+        { "eidolon": 3, "levels": 2 }
+      ],
+      "skills": {
+        "121302": {
+          "levels": [
+            [0.06, 4],
+            [0.066, 4],
+            [0.072, 4],
+            [0.078, 4],
+            [0.084, 4],
+            [0.09, 4],
+            [0.0975, 4],
+            [0.105, 4],
+            [0.1125, 4],
+            [0.12, 4],
+            [0.126, 4],
+            [0.132, 4],
+            [0.138, 4],
+            [0.144, 4],
+            [0.15, 4]
+          ]
+        }
+      }
+    },
+    "ult": {
+      "point": 1213003,
+      "tree_max_level": 10,
+      "eidolon_levels": [
+        { "eidolon": 5, "levels": 2 }
+      ],
+      "skills": {
+        "121303": {
+          "levels": [
+            [1.8, 0.84, 2, 3],
+            [1.92, 0.896, 2, 3],
+            [2.04, 0.952, 2, 3],
+            [2.16, 1.008, 2, 3],
+            [2.28, 1.064, 2, 3],
+            [2.4, 1.12, 2, 3],
+            [2.55, 1.19, 2, 3],
+            [2.7, 1.26, 2, 3],
+            [2.85, 1.33, 2, 3],
+            [3, 1.4, 2, 3],
+            [3.12, 1.456, 2, 3],
+            [3.24, 1.512, 2, 3],
+            [3.36, 1.568, 2, 3],
+            [3.48, 1.624, 2, 3],
+            [3.6, 1.68, 2, 3]
+          ]
+        }
+      }
+    },
+    "talent": {
+      "point": 1213004,
+      "tree_max_level": 10,
+      "eidolon_levels": [
+        { "eidolon": 5, "levels": 2 }
+      ],
+      "skills": {
+        "121304": {
+          "levels": [
+            [0.05, 6],
+            [0.055, 6],
+            [0.06, 6],
+            [0.065, 6],
+            [0.07, 6],
+            [0.075, 6],
+            [0.08125, 6],
+            [0.0875, 6],
+            [0.09375, 6],
+            [0.1, 6],
+            [0.105, 6],
+            [0.11, 6],
+            [0.115, 6],
+            [0.12, 6],
+            [0.125, 6]
+          ]
+        }
+      }
+    }
+  },
+  "major_traces": [
+    { "key": "B1", "point": 1213101, "requires": [] },
+    { "key": "B2", "point": 1213102, "requires": [] },
+    { "key": "B3", "point": 1213103, "requires": [] }
+  ],
+  "minor_traces": [
+    { "key": "S1", "point": 1213201, "requires": [], "stat": "ImaginaryAddedRatio", "value": 0.032 },
+    { "key": "S2", "point": 1213202, "requires": [1213101], "stat": "CriticalChanceBase", "value": 0.026999999 },
+    { "key": "S3", "point": 1213203, "requires": [1213202], "stat": "ImaginaryAddedRatio", "value": 0.032 },
+    { "key": "S4", "point": 1213204, "requires": [1213203], "stat": "HPAddedRatio", "value": 0.04 },
+    { "key": "S5", "point": 1213205, "requires": [1213102], "stat": "ImaginaryAddedRatio", "value": 0.048 },
+    { "key": "S6", "point": 1213206, "requires": [1213205], "stat": "CriticalChanceBase", "value": 0.04 },
+    { "key": "S7", "point": 1213207, "requires": [1213206], "stat": "ImaginaryAddedRatio", "value": 0.048 },
+    { "key": "S8", "point": 1213208, "requires": [1213103], "stat": "HPAddedRatio", "value": 0.06 },
+    { "key": "S9", "point": 1213209, "requires": [1213208], "stat": "CriticalChanceBase", "value": 0.053 },
+    { "key": "S10", "point": 1213210, "requires": [1213208], "stat": "ImaginaryAddedRatio", "value": 0.064 }
+  ]
+}

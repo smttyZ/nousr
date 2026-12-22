@@ -1,5 +1,5 @@
 // Shared helpers for reading the game's data tables (DimbreathBot/TurnBasedGameData).
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 /** Where fetch.mjs puts the tables. Git-ignored. */
@@ -7,8 +7,12 @@ export const DEFAULT_DIR = resolve(import.meta.dirname, '../../.gamedata')
 
 export function open(dir = DEFAULT_DIR) {
   // Text hashes are 64-bit, beyond what a JS number holds, so keep them as strings.
-  const load = (name) =>
-    JSON.parse(readFileSync(`${dir}/${name}.json`, 'utf8').replace(/"Hash":\s*(\d+)/g, '"Hash":"$1"'))
+  const read = (file) => JSON.parse(readFileSync(file, 'utf8').replace(/"Hash":\s*(\d+)/g, '"Hash":"$1"'))
+  /** A table, with the rows of its `...LD` twin: the guests from other games (Saber, Archer, Rin, Gilgamesh) are kept apart in those. */
+  const load = (name) => {
+    const guests = `${dir}/${name}LD.json`
+    return [...read(`${dir}/${name}.json`), ...(existsSync(guests) ? read(guests) : [])]
+  }
   const text = JSON.parse(readFileSync(`${dir}/TextMapEN.json`, 'utf8'))
   /** Text for a `{ Hash }` field, or for a string key such as "AvatarRankDesc_130801". */
   const t = (ref) => {

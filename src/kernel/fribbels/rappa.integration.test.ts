@@ -12,8 +12,7 @@ import { FribbelsKernel } from './fribbelsKernel'
 
 /**
  * Rappa through the real kernel: Fribbels' multiples are the ones the kit prices per 100%, the buffs the kit injects instead of
- * Fribbels' Sealform switch give the same Break DMG as that switch, and a fight runs. The Talent's Break DMG has no engine hook
- * yet: the fight below supplies one here, written the way the battle deals its own Break DMG, to show what it would come to.
+ * Fribbels' Sealform switch give the same Break DMG as that switch, and a fight runs.
  */
 
 const unit = (eidolon: number): KernelUnit => ({ characterId: '1317', lightConeId: '23033', eidolon, superimposition: 1 })
@@ -119,21 +118,12 @@ function fight(eidolon: number, weaknesses: 'all' | ['Fire']) {
     kernel: recording,
   })
   const abilityDamage: number[] = []
-  // The missing hook, as it would sit beside `dealSuperBreak`.
-  const inner = battle as unknown as {
-    member(key: string): Member
-    kernelResult(m: Member, e: UnitId): ReturnType<DamageKernel['actionDamage']>
-    recordDamage(m: Member, e: UnitId, ability: string, scaling: number, damage: number, share: number): void
+  const deal = battle.dealBreakDamage.bind(battle)
+  battle.dealBreakDamage = (...args) => {
+    const damage = deal(...args)
+    abilityDamage.push(damage)
+    return damage
   }
-  Object.assign(battle, {
-    dealBreakDamage: (key: string, target: UnitId, multiple: number) => {
-      const attacker = inner.member(key)
-      const damage = inner.kernelResult(attacker, target).hits.BREAK!.reduce((sum, h) => sum + h.damage, 0) * multiple
-      inner.recordDamage(attacker, target, 'BREAK', 0, damage, 1)
-      abilityDamage.push(damage)
-      return damage
-    },
-  })
   const events: EngineEvents['damageDealt'][] = []
   battle.timeline.bus.on('damageDealt', (e) => events.push(e))
   return { battle, events, requests, abilityDamage }
@@ -180,9 +170,8 @@ describe('Rappa in a fight', () => {
     const t = fight(0, 'all')
     const result = t.battle.run()
     const by = (ability: string) => t.events.filter((e) => e.ability === ability).reduce((sum, e) => sum + e.damage, 0)
-    const missing = t.abilityDamage.reduce((a, b) => a + b, 0)
-    // What a scenario would be short of without the hook: well over a third of the run.
-    expect(missing / result.totalDamage).toBeGreaterThan(1 / 3)
-    console.log(JSON.stringify({ total: result.totalDamage, talentAndTechniqueBreak: missing, BASIC: by('BASIC'), SKILL: by('SKILL'), BREAK: by('BREAK'), SUPER_BREAK: by('SUPER_BREAK') }))
+    const ability = t.abilityDamage.reduce((a, b) => a + b, 0)
+    expect(ability / result.totalDamage).toBeGreaterThan(1 / 3)
+    expect(ability).toBeLessThan(by('BREAK'))
   })
 })

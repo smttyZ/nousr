@@ -53,7 +53,6 @@ interface Options {
   majors?: boolean[]
   speed?: number
   allySpeed?: number
-  hook?: boolean
   cycles?: number
 }
 
@@ -103,16 +102,12 @@ function setup(o: Options = {}) {
       },
     },
   })
-  /** Every Break DMG the kit asked the (not yet existing) engine hook for. */
+  /** Every Break DMG the kit asked the battle for, recorded instead of dealt. */
   const asked: { enemy: string, multiple: number, broken: boolean }[] = []
-  if (o.hook !== false) {
-    Object.assign(battle, {
-      dealBreakDamage: (attacker: string, enemy: string, multiple: number) => {
-        expect(attacker).toBe('rappa')
-        asked.push({ enemy, multiple, broken: battle.enemies.isBroken(enemy) })
-        return 0
-      },
-    })
+  battle.dealBreakDamage = (attacker, enemy, multiple) => {
+    expect(attacker).toBe('rappa')
+    asked.push({ enemy, multiple, broken: battle.enemies.isBroken(enemy) })
+    return 0
   }
   const dealt: EngineEvents['damageDealt'][] = []
   const actions: EngineEvents['actionUsed'][] = []
@@ -391,12 +386,6 @@ describe('Rappa: Charge and the Talent', () => {
     expect(t.asked[0]!.multiple).toBeCloseTo(0.66 + 2 * 0.55, 9)
     expect(t.read('charge')).toBe(5)
   })
-
-  it('refuses, saying what is missing, while the battle cannot price Break DMG', () => {
-    const t = setup({ hook: false })
-    t.ult()
-    expect(() => t.use('basic')).toThrow(/dealBreakDamage/)
-  })
 })
 
 describe('Rappa: Technique', () => {
@@ -411,13 +400,11 @@ describe('Rappa: Technique', () => {
     expect(total('enemy3')).toBeCloseTo(2 + 1.8, 9)
   })
 
-  it('nothing without techniques; refuses with them while there is no hook', () => {
+  it('nothing without techniques', () => {
     const t = setup({ toughness: 300 })
     t.me.onBattleStart!({ techniques: false })
     expect(t.left()).toBe(300)
-    const bare = setup({ hook: false })
-    expect(() => bare.me.onBattleStart!({ techniques: true })).toThrow(/Technique/)
-    expect(bare.energy()).toBe(0)
+    expect(t.asked).toEqual([])
   })
 })
 

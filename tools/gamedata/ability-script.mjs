@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { parseArgs } from 'node:util'
-import { DEFAULT_DIR } from './lib.mjs'
+import { DEFAULT_DIR, open } from './lib.mjs'
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { version: { type: 'string', default: '0' }, json: { type: 'boolean', default: false }, lc: { type: 'string' }, set: { type: 'string' } } })
 if (values.lc || values.set) {
@@ -22,7 +22,7 @@ if (values.lc || values.set) {
 const id = Number(positionals[0])
 if (!id) throw new Error('usage: node tools/gamedata/ability-script.mjs <characterId> [--version 1] [--json]')
 
-const avatar = JSON.parse(readFileSync(`${DEFAULT_DIR}/AvatarConfig.json`, 'utf8')).find((a) => a.AvatarID === id)
+const avatar = open().load('AvatarConfig').find((a) => a.AvatarID === id)
 if (!avatar) throw new Error(`no character ${id} in AvatarConfig`)
 // Config/ConfigCharacter/Avatar/Avatar_Jiaoqiu_00_Config.json -> Avatar_Jiaoqiu_00_Ability.json
 const plain = basename(avatar.JsonPath).replace('_Config.json', '_Ability.json')

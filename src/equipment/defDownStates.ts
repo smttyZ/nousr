@@ -13,6 +13,8 @@ const DEF_DOWN = [
   'pela.exposed',
   'pela.technique_def',
   'hysilens.zone_def',
+  'fugue.def_down',
+  'theDahlia.wilt',
   'welt.weightless',
   'anaxa.e1_def_down',
   'ashveil.bait_def_down',

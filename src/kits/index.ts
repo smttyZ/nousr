@@ -19,6 +19,16 @@ import { Phainon } from './phainon'
 import { Cerydra } from './cerydra'
 import { Hysilens } from './hysilens'
 import { Cipher } from './cipher'
+import { AventurineWaveflair } from './aventurineWaveflair'
+import { AeonAha } from './aeonAha'
+import { Pearl } from './pearl'
+import { Mydei } from './mydei'
+import { Aglaea } from './aglaea'
+import { TheDahlia } from './theDahlia'
+import { Rappa } from './rappa'
+import { Firefly } from './firefly'
+import { Fugue } from './fugue'
+import { TrailblazerElation, TrailblazerElationStelle } from './trailblazerElation'
 import { Pela } from './pela'
 import { RobinSummeretto } from './robinSummeretto'
 import { SilverWolf } from './silverWolf'
@@ -98,6 +108,17 @@ export const KITS: ReadonlyMap<string, RegisteredKit> = new Map(
     { name: 'Cerydra', kit: Cerydra },
     { name: 'Hysilens', kit: Hysilens },
     { name: 'Cipher', kit: Cipher },
+    { name: 'Aventurine • Waveflair', kit: AventurineWaveflair },
+    { name: 'Aeon ★ Aha', kit: AeonAha },
+    { name: 'Pearl', kit: Pearl },
+    { name: 'Trailblazer • Elation', kit: TrailblazerElation },
+    { name: 'Trailblazer • Elation', kit: TrailblazerElationStelle },
+    { name: 'Mydei', kit: Mydei },
+    { name: 'Aglaea', kit: Aglaea },
+    { name: 'The Dahlia', kit: TheDahlia },
+    { name: 'Rappa', kit: Rappa },
+    { name: 'Firefly', kit: Firefly },
+    { name: 'Fugue', kit: Fugue },
   ].map((entry): [string, RegisteredKit] => [entry.kit.characterId, entry]),
 )
 

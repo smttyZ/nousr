@@ -142,6 +142,7 @@ export class Elation {
     if (members.length === 0) return
     this.started = true
     const { timeline } = this.battle
+    if (timeline.has(AHA)) throw new Error(`The member key "${AHA}" is taken by Aha, who acts on the timeline of every team with an Elation character: give the member another key`)
     timeline.addUnit({ id: AHA, baseSpd: AHA_BASE_SPD })
     timeline.suspend(AHA)
     this.syncSpd()

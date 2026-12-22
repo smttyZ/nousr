@@ -25,8 +25,8 @@ const problemsOf = (input: unknown): string[] => {
 describe('the shipped standard-build files', () => {
   const ids = readdirSync(STANDARD_BUILD_DIR).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
 
-  it('are 28, and every one loads under every rule', () => {
-    expect(ids).toHaveLength(28)
+  it('are 39, and every one loads under every rule', () => {
+    expect(ids).toHaveLength(39)
     for (const id of ids) {
       const file = readStandardBuildFile(join(STANDARD_BUILD_DIR, `${id}.json`))
       expect(file.character).toBe(id)

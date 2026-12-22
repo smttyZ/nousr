@@ -1,0 +1,134 @@
+{
+  "format": "nousr-level-table",
+  "version": 1,
+  "game_version": "4.7",
+  "game_data_commit": "fe15a954eba1f24bf1bcd4003848710eced44996",
+  "character": "1202",
+  "ability_version": 0,
+  "abilities": {
+    "basic": {
+      "point": 1202001,
+      "tree_max_level": 6,
+      "eidolon_levels": [
+        { "eidolon": 3, "levels": 1 }
+      ],
+      "skills": {
+        "120201": {
+          "levels": [
+            [0.5],
+            [0.6],
+            [0.7],
+            [0.8],
+            [0.9],
+            [1],
+            [1.1],
+            [1.2],
+            [1.3],
+            [1.4]
+          ]
+        }
+      }
+    },
+    "skill": {
+      "point": 1202002,
+      "tree_max_level": 10,
+      "eidolon_levels": [
+        { "eidolon": 5, "levels": 2 }
+      ],
+      "skills": {
+        "120202": {
+          "levels": [
+            [0.2, 0.25, 3, 0.15],
+            [0.22, 0.275, 3, 0.16],
+            [0.24, 0.3, 3, 0.17],
+            [0.26, 0.325, 3, 0.18],
+            [0.28, 0.35, 3, 0.19],
+            [0.3, 0.375, 3, 0.2],
+            [0.325, 0.40625, 3, 0.2125],
+            [0.35, 0.4375, 3, 0.225],
+            [0.375, 0.46875, 3, 0.2375],
+            [0.4, 0.5, 3, 0.25],
+            [0.42, 0.525, 3, 0.26],
+            [0.44, 0.55, 3, 0.27],
+            [0.46, 0.575, 3, 0.28],
+            [0.48, 0.6, 3, 0.29],
+            [0.5, 0.625, 3, 0.3]
+          ]
+        }
+      }
+    },
+    "ult": {
+      "point": 1202003,
+      "tree_max_level": 10,
+      "eidolon_levels": [
+        { "eidolon": 3, "levels": 2 }
+      ],
+      "skills": {
+        "120203": {
+          "levels": [
+            [50, 2, 0.2],
+            [50, 2, 0.23],
+            [50, 2, 0.26],
+            [50, 2, 0.29],
+            [50, 2, 0.32],
+            [50, 2, 0.35],
+            [50, 2, 0.3875],
+            [50, 2, 0.425],
+            [50, 2, 0.4625],
+            [50, 2, 0.5],
+            [50, 2, 0.53],
+            [50, 2, 0.56],
+            [50, 2, 0.59],
+            [50, 2, 0.62],
+            [50, 2, 0.65]
+          ]
+        }
+      }
+    },
+    "talent": {
+      "point": 1202004,
+      "tree_max_level": 10,
+      "eidolon_levels": [
+        { "eidolon": 5, "levels": 2 }
+      ],
+      "skills": {
+        "120204": {
+          "levels": [
+            [0.3],
+            [0.33],
+            [0.36],
+            [0.39],
+            [0.42],
+            [0.45],
+            [0.4875],
+            [0.525],
+            [0.5625],
+            [0.6],
+            [0.63],
+            [0.66],
+            [0.69],
+            [0.72],
+            [0.75]
+          ]
+        }
+      }
+    }
+  },
+  "major_traces": [
+    { "key": "B1", "point": 1202101, "requires": [] },
+    { "key": "B2", "point": 1202102, "requires": [] },
+    { "key": "B3", "point": 1202103, "requires": [] }
+  ],
+  "minor_traces": [
+    { "key": "S1", "point": 1202201, "requires": [], "stat": "AttackAddedRatio", "value": 0.04 },
+    { "key": "S2", "point": 1202202, "requires": [1202101], "stat": "DefenceAddedRatio", "value": 0.05 },
+    { "key": "S3", "point": 1202203, "requires": [1202202], "stat": "AttackAddedRatio", "value": 0.04 },
+    { "key": "S4", "point": 1202204, "requires": [1202201], "stat": "ThunderAddedRatio", "value": 0.032 },
+    { "key": "S5", "point": 1202205, "requires": [1202102], "stat": "AttackAddedRatio", "value": 0.06 },
+    { "key": "S6", "point": 1202206, "requires": [1202205], "stat": "DefenceAddedRatio", "value": 0.075 },
+    { "key": "S7", "point": 1202207, "requires": [1202201], "stat": "AttackAddedRatio", "value": 0.06 },
+    { "key": "S8", "point": 1202208, "requires": [1202103], "stat": "ThunderAddedRatio", "value": 0.048 },
+    { "key": "S9", "point": 1202209, "requires": [1202208], "stat": "DefenceAddedRatio", "value": 0.1 },
+    { "key": "S10", "point": 1202210, "requires": [1202208], "stat": "AttackAddedRatio", "value": 0.08 }
+  ]
+}

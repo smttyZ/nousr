@@ -32,6 +32,7 @@ function recording() {
         BASIC: [{ damage: RATE.basic, scaling: 1 }, ...(boon ? [{ damage: RATE.talent, scaling: 1 }] : [])],
         SKILL: [{ damage: RATE.skill, scaling: 1 }, ...(boon ? [{ damage: RATE.talent, scaling: 1 }] : [])],
         ELATION_SKILL: [{ damage: RATE.elation, scaling: 1 }],
+        ...(request.extraHits && { EXTRA: request.extraHits.map((h) => ({ damage: 0, scaling: h.multiple })) }),
       })
     },
   }

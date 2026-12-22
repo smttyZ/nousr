@@ -6,7 +6,7 @@
   "character": "8009",
   "ability_version": 0,
   "name": "Trailblazer (Elation)",
-  "notes": "DRAFT. Source: the scoring and simulation metadata in vendor/hsr-optimizer/src/lib/conditionals/character/8000/TrailblazerElation.ts (parts, substats, relicSets, ornamentSets; default light cone 24006 Elation Brimming With Blessings). Every GUESS is a choice Fribbels does not make. Written 2026-12-22 for Smitty to review. 8010 is the same kit and has no build file of its own.",
+  "notes": "DRAFT. Source: the scoring and simulation metadata in vendor/hsr-optimizer/src/lib/conditionals/character/8000/TrailblazerElation.ts (parts, substats, relicSets, ornamentSets; default light cone 24006 Elation Brimming With Blessings). Every GUESS is a choice Fribbels does not make. Written 2026-12-22 for Smitty to review. 8010, the other Trailblazer, has the same build.",
   "relic_sets": {
     "four_piece": {
       "set_id": "129",

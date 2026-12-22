@@ -41,15 +41,12 @@ import type { Kit, KitInstance } from './kit'
  *   `teammateBreakVulnerability`, at the value from Rappa's ATK as last read (every turn start and action start; a kit cannot ask
  *   the kernel from `teammateState`).
  *
- * WHERE THE SIM STOPS: the Talent's and the Technique's Break DMG need an engine hook that does not exist yet
- * (`Battle.dealBreakDamage`, see `BreakDamageDealer`). Until the battle has it, the third Enhanced Basic ATK instance and a
- * battle started with the Technique refuse with an error.
+ * The Talent's and the Technique's Break DMG are `Battle.dealBreakDamage`: a share of her own Break DMG, breaking nothing.
  *
  * IN-GAME CHECK (report / docs/in-game-checks.md): whether Trace 3's Vulnerability is a debuff (built: no), counts down at the
  * end of the enemy's turn (built), and applies to Super Break DMG (built: no, the text says Break DMG and so does Fribbels).
  *
  * NOT MODELLED
- * - The Talent's and the Technique's Break DMG, until the hook exists (refused, see above).
  * - Crowd control that would stop her Sealform actions (allies are never controlled).
  * - The kill-related parts of attacks (enemies never die, S6).
  */
@@ -100,14 +97,6 @@ const EPSILON = 1e-9
 
 export const BREAK_VULNERABILITY = 'rappa.withered_leaf'
 export const E4_MODIFIER = 'rappa.e4_spd'
-
-/**
- * The engine hook this kit needs and the battle does not have yet (a design question for the maintainer): deal `multiple` times
- * the attacker's own Break DMG against one enemy, as that enemy and the attacker are now, and book it.
- */
-export interface BreakDamageDealer {
-  dealBreakDamage?(attacker: string, enemy: UnitId, multiple: number): number
-}
 
 /** Multiples at the maximum level for this eidolon. */
 export function rappaScalings(eidolon: number) {
@@ -252,24 +241,9 @@ export const Rappa: Kit = {
       }
     }
 
-    /** The engine hook for Break DMG as ability damage; throws while the battle does not have it. */
-    const breakDamageHook = (what: string) => {
-      const hook = (battle as Battle & BreakDamageDealer).dealBreakDamage
-      if (hook === undefined) {
-        throw new Error(
-          `${me} (Rappa): the ${what}'s Break DMG cannot be priced yet. It needs the engine hook Battle.dealBreakDamage(attacker, enemy, multiple) ` +
-            '(src/kits/rappa.ts, BreakDamageDealer).',
-        )
-      }
-      return (enemy: UnitId, multiple: number) => {
-        hook.call(battle, me, enemy, multiple)
-      }
-    }
-
     const talent = (used: number) => {
-      const deal = breakDamageHook('Talent')
       const multiple = s.talentBreak + used * s.talentPerCharge
-      for (const enemy of battle.enemies.ids) deal(enemy, multiple)
+      for (const enemy of battle.enemies.ids) battle.dealBreakDamage(me, enemy, multiple)
       instance([{
         shape: 'aoe',
         scaling: 0,
@@ -404,12 +378,11 @@ export const Rappa: Kit = {
         if (e >= 6) gainCharge(E6_CHARGE)
         readAtk()
         if (!techniques) return
-        const deal = breakDamageHook('Technique')
         party.gainEnergy(me, TECHNIQUE_ENERGY)
         // 200% to each enemy and 180% to those beside it (script: every enemy, then each of its neighbours).
         for (const enemy of battle.enemies.ids) {
-          deal(enemy, TECHNIQUE_BREAK)
-          for (const neighbour of battle.adjacentEnemies(enemy)) deal(neighbour, TECHNIQUE_BREAK_ADJACENT)
+          battle.dealBreakDamage(me, enemy, TECHNIQUE_BREAK)
+          for (const neighbour of battle.adjacentEnemies(enemy)) battle.dealBreakDamage(me, neighbour, TECHNIQUE_BREAK_ADJACENT)
         }
         battle.attack({ attacker: me, ability: 'BASIC', parts: [{ shape: 'aoe', scaling: 0, hit: 0, toughness: TECHNIQUE_TOUGHNESS, ignoresWeakness: true }] })
       },

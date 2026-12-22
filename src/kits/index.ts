@@ -40,6 +40,26 @@ import { TrailblazerHarmony, TrailblazerHarmonyStelle } from './trailblazerHarmo
 import { Serval } from './serval'
 import { Boothill } from './boothill'
 import { TrailblazerRemembrance, TrailblazerRemembranceStelle } from './trailblazerRemembrance'
+import { BlackSwan } from './blackSwan'
+import { Sampo } from './sampo'
+import { Sparkle } from './sparkle'
+import { Hanya } from './hanya'
+import { DrRatio } from './drRatio'
+import { Moze } from './moze'
+import { Aventurine } from './aventurine'
+import { Gepard } from './gepard'
+import { RuanMei } from './ruanMei'
+import { Asta } from './asta'
+import { Argenti } from './argenti'
+import { TrailblazerDestruction, TrailblazerDestructionStelle } from './trailblazerDestruction'
+import { Gallagher } from './gallagher'
+import { Lingsha } from './lingsha'
+import { March7thHunt } from './march7thHunt'
+import { TrailblazerPreservation, TrailblazerPreservationStelle } from './trailblazerPreservation'
+import { Yunli } from './yunli'
+import { Clara } from './clara'
+import { Feixiao } from './feixiao'
+import { Topaz } from './topaz'
 import { Pela } from './pela'
 import { RobinSummeretto } from './robinSummeretto'
 import { SilverWolf } from './silverWolf'
@@ -143,6 +163,28 @@ export const KITS: ReadonlyMap<string, RegisteredKit> = new Map(
     { name: 'Boothill', kit: Boothill },
     { name: 'Trailblazer • Remembrance', kit: TrailblazerRemembrance },
     { name: 'Trailblazer • Remembrance', kit: TrailblazerRemembranceStelle },
+    { name: 'Black Swan', kit: BlackSwan },
+    { name: 'Sampo', kit: Sampo },
+    { name: 'Sparkle', kit: Sparkle },
+    { name: 'Hanya', kit: Hanya },
+    { name: 'Dr. Ratio', kit: DrRatio },
+    { name: 'Moze', kit: Moze },
+    { name: 'Aventurine', kit: Aventurine },
+    { name: 'Gepard', kit: Gepard },
+    { name: 'Ruan Mei', kit: RuanMei },
+    { name: 'Asta', kit: Asta },
+    { name: 'Argenti', kit: Argenti },
+    { name: 'Trailblazer • Destruction', kit: TrailblazerDestruction },
+    { name: 'Trailblazer • Destruction', kit: TrailblazerDestructionStelle },
+    { name: 'Gallagher', kit: Gallagher },
+    { name: 'Lingsha', kit: Lingsha },
+    { name: 'March 7th • The Hunt', kit: March7thHunt },
+    { name: 'Trailblazer • Preservation', kit: TrailblazerPreservation },
+    { name: 'Trailblazer • Preservation', kit: TrailblazerPreservationStelle },
+    { name: 'Yunli', kit: Yunli },
+    { name: 'Clara', kit: Clara },
+    { name: 'Feixiao', kit: Feixiao },
+    { name: 'Topaz & Numby', kit: Topaz },
   ].map((entry): [string, RegisteredKit] => [entry.kit.characterId, entry]),
 )
 

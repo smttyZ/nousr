@@ -1,4 +1,3 @@
-import { countsAsFollowUp } from '../kits/followUps'
 import type { LightConeModule } from './equipment'
 
 /**
@@ -28,7 +27,7 @@ export const IVentureForthToHunt: LightConeModule = {
     const stacks = () => modifiers.get(me, id)?.stacks ?? 0
 
     bus.on('actionStarted', (action) => {
-      if (action.actor !== me || !countsAsFollowUp(battle, action)) return
+      if (action.actor !== me || !action.followUp) return
       modifiers.apply({ id, target: me, source: me, stacks: Math.min(MAX_STACKS, stacks() + 1) })
     })
     bus.on('turnEnd', (turn) => {

@@ -120,7 +120,7 @@ describe('every roster file', () => {
   const files = readdirSync(STANDARD_BUILD_DIR).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(STANDARD_BUILD_DIR, f), 'utf8')))
 
   it('resolves with the real kernel under every rule, including the SPD cap, and reaches its SPD target', () => {
-    expect(files).toHaveLength(52)
+    expect(files).toHaveLength(74)
     for (const raw of files) {
       const unit = unitFor(raw.character, raw.ability_version)
       const file = loadStandardBuild(raw.character, raw.ability_version)
@@ -281,6 +281,6 @@ describe('K32: every roster file through the loader with the real kernel', () =>
       expect(report.spd?.missedBy, raw.name).toBeUndefined()
       rows.push(`${raw.name}: file ${report.spdSolved?.fileRolls ?? raw.distributed.rolls.SPD ?? 0} -> used ${report.distributed.SPD}`)
     }
-    expect(rows).toHaveLength(52)
+    expect(rows).toHaveLength(74)
   })
 })

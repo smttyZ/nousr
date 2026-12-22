@@ -33,7 +33,7 @@ export const TheFinaleOfALie: LightConeModule = {
     grant()
 
     timeline.bus.on('actionStarted', (action) => {
-      if (action.actor !== me || action.kind !== 'followUp') return
+      if (action.actor !== me || !action.followUp) return
       followUps += 1
       if (followUps < PER_GRANT) return
       followUps = 0

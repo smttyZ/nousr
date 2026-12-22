@@ -41,7 +41,6 @@ import type { Kit, KitInstance } from './kit'
  * NOT MODELLED:
  * - The Follow-Up or Prey moving when the Prey dies (enemies never die), and waves after the first.
  * - With Vengewise locked, Fribbels still tags the Ultimate as a Follow-Up ATK for its own buffs; only the +25% is taken off.
- * - The Ultimate counting as a Follow-Up ATK for other characters' "after a Follow-Up ATK" effects (its own Follow-Up does).
  * - Stealth, and crowd control stopping the Talent.
  */
 
@@ -99,6 +98,8 @@ export const Moze: Kit = {
     const me = self.key
     const e = self.eidolon
     const lv = levelsOf(self)
+    // Vengewise: dealing DMG with the Ultimate "is considered as having launched a Follow-Up ATK".
+    if (lv.major(3)) battle.countAsFollowUp(({ actor, kind }) => actor === me && kind === 'ultimate')
     const max = mozeScalings(e)
     const s = {
       basic: max.basic * lv.ratio('basic', '122301', 0),

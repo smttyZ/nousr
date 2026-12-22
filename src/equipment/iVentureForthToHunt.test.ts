@@ -5,7 +5,7 @@ import { IVentureForthToHunt } from './iVentureForthToHunt'
 import { battleOf, idle, instanceOf, memberOf, recordingKernel, scriptedKit } from './setTestKit'
 import type { MemberEquipment } from './equipment'
 
-/** `a` wears it and is `characterId` to `followUps.ts`; `b` wears nothing. */
+/** `a` wears it, `b` wears nothing. */
 function setup(characterId = 'a') {
   const a = memberOf('a', scriptedKit(characterId))
   a.equipment = { lightCone: IVentureForthToHunt, sets: [] } satisfies MemberEquipment
@@ -53,7 +53,8 @@ describe('I Venture Forth to Hunt', () => {
   })
 
   it('counts an Ultimate of Feixiao as a Follow-Up, and it has its own stack', () => {
-    const battle = setup('1220')
+    const battle = setup()
+    battle.countAsFollowUp(({ actor, kind }) => actor === 'a' && kind === 'ultimate')
     let during: unknown
     battle.performAction('a', 'x', 'ultimate', () => (during = stacks(battle)))
     expect(during).toBe(1)

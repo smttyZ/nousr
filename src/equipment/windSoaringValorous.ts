@@ -28,7 +28,7 @@ export const TheWindSoaringValorous: SetModule = {
     const id = `${VALOROUS_MODIFIER}:${me}`
 
     bus.on('actionStarted', (action) => {
-      if (action.actor !== me || action.kind !== 'followUp') return
+      if (action.actor !== me || !action.followUp) return
       modifiers.apply({ id, target: me, source: me, duration: { turns: 1, tick: 'turnEnd' } })
     })
 

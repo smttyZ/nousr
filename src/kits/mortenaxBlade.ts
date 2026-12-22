@@ -44,7 +44,6 @@ import type { Kit, KitInstance } from './kit'
  *
  * NOT MODELLED:
  * - B1's dispel of debuffs on himself (allies carry none) and B2's Incoming Healing +50% (no hook).
- * - E2: ally Ultimates do not set off effects that react to a Follow-Up ATK (only their DMG is tagged).
  * - The technique's attack (its toughness damage included).
  */
 
@@ -110,6 +109,15 @@ export const MortenaxBlade: Kit = {
     const me = self.key
     const e = self.eidolon
     const lv = levelsOf(self)
+    if (e >= 2) {
+      // E2: "when an ally character uses Ultimate to deal DMG, it is considered as having launched Follow-Up ATK". Whether it deals any
+      // is known once it has been used, so an Ultimate that hits nothing counts the first time and never again.
+      const harmless = new Set<string>()
+      battle.countAsFollowUp(({ actor, kind }) => kind === 'ultimate' && battle.isCharacter(actor) && !harmless.has(actor))
+      battle.timeline.bus.on('actionUsed', ({ actor, kind, enemiesHit }) => {
+        if (kind === 'ultimate' && enemiesHit.length === 0) harmless.add(actor)
+      })
+    }
     const base = mortenaxBladeScalings(e)
     const s = {
       basic: base.basic * lv.ratio('basic', '150701', 0),

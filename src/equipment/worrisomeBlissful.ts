@@ -1,5 +1,4 @@
 import type { UnitId } from '../engine/events'
-import { countsAsFollowUp } from '../kits/followUps'
 import type { LightConeModule } from './equipment'
 
 /**
@@ -34,7 +33,7 @@ export const WorrisomeBlissful: LightConeModule = {
     const done = new Set<UnitId>()
 
     bus.on('actionStarted', (action) => {
-      if (action.actor !== me || !countsAsFollowUp(battle, action)) return
+      if (action.actor !== me || !action.followUp) return
       following += 1
       reached.clear()
       done.clear()
@@ -56,7 +55,7 @@ export const WorrisomeBlissful: LightConeModule = {
     bus.on(
       'actionUsed',
       (action) => {
-        if (action.actor === me && countsAsFollowUp(battle, action)) following = Math.max(0, following - 1)
+        if (action.actor === me && action.followUp) following = Math.max(0, following - 1)
       },
       { priority: 100 },
     )

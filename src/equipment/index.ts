@@ -104,6 +104,28 @@ import { SailingTowardsASecondLife } from './sailingTowardsASecondLife'
 import { FiresmithOfLavaForging } from './firesmithOfLavaForging'
 import { ChampionOfStreetwiseBoxing } from './championOfStreetwiseBoxing'
 import { FlyIntoAPinkTomorrow } from './flyIntoAPinkTomorrow'
+import { ReforgedRemembrance } from './reforgedRemembrance'
+import { EyesOfThePrey } from './eyesOfThePrey'
+import { TheEdaciousHeretic } from './theEdaciousHeretic'
+import { EarthlyEscapade } from './earthlyEscapade'
+import { KnightOfPurityPalace } from './knightOfPurityPalace'
+import { BaptismOfPureThought } from './baptismOfPureThought'
+import { ShadowedByNight } from './shadowedByNight'
+import { InherentlyUnjustDestiny } from './inherentlyUnjustDestiny'
+import { MomentOfVictory } from './momentOfVictory'
+import { PastSelfInTheMirror } from './pastSelfInTheMirror'
+import { PlanetaryRendezvous } from './planetaryRendezvous'
+import { WastelanderOfBanditryDesert } from './wastelanderOfBanditryDesert'
+import { AnInstantBeforeAGaze } from './anInstantBeforeAGaze'
+import { OnTheFallOfAnAeon } from './onTheFallOfAnAeon'
+import { ScentAloneStaysTrue } from './scentAloneStaysTrue'
+import { WhatIsReal } from './whatIsReal'
+import { CruisingInTheStellarSea } from './cruisingInTheStellarSea'
+import { LandausChoice } from './landausChoice'
+import { DanceAtSunset } from './danceAtSunset'
+import { SomethingIrreplaceable } from './somethingIrreplaceable'
+import { IVentureForthToHunt } from './iVentureForthToHunt'
+import { WorrisomeBlissful } from './worrisomeBlissful'
 
 export * from './equipment'
 export { TheFinaleOfALie, ReforgedInHellfire, AStarThatLightsTheNight, ToEvernightsStars, CityOfConvergingStars, DuranDynastyOfRunningWolves, ArcadiaOfWovenDreams, AsNavigatorIseeSeesIt, FallenStarAnchorage, DivineQueryingMasterSmith }
@@ -111,6 +133,7 @@ export { WhenSheDecidedToSee, EverGloriousMagicalGirl, DivinerOfDistantReach, Da
 export { SummerRidesTheSurf, UponTheFirstEchoOfAha, GodsMomentOfJoy, ColorsForTomorrow, PasserbyOfWanderingCloud, DreamlitActor, ElationBrimmingWithBlessings, FlameOfBloodBlazeMyPath, TimeWovenIntoGold, HeroOfTriumphantSong, NeverForgetHerFlame, ThiefOfShootingMeteor, NinjutsuInscriptionDazzlingEvilbreaker, TaliaKingdomOfBanditry, WhereaboutsShouldDreamsRest, IronCavalryAgainstTheScourge, ForgeOfTheKalpagniLantern, LongRoadLeadsHome }
 export { IAmAsYouBehold, CosmicLifeSciencesInstitute, FlickeringStars, TheHellWhereIdealsBurn, AThanklessCoronation, YetHopeIsPriceless, BandOfSizzlingThunder, HunterOfGlacialForest, IndeliblePromise, FlowingNightglow, TheWindSoaringValorous, PenaconyLandOfTheDreams, MemoriesOfThePast, SprightlyVonwacq, SigoniaTheUnclaimedDesolation }
 export { SailingTowardsASecondLife, FiresmithOfLavaForging, ChampionOfStreetwiseBoxing, FlyIntoAPinkTomorrow }
+export { ReforgedRemembrance, EyesOfThePrey, TheEdaciousHeretic, EarthlyEscapade, KnightOfPurityPalace, BaptismOfPureThought, ShadowedByNight, InherentlyUnjustDestiny, MomentOfVictory, PastSelfInTheMirror, PlanetaryRendezvous, WastelanderOfBanditryDesert, AnInstantBeforeAGaze, OnTheFallOfAnAeon, ScentAloneStaysTrue, WhatIsReal, CruisingInTheStellarSea, LandausChoice, DanceAtSunset, SomethingIrreplaceable, IVentureForthToHunt, WorrisomeBlissful }
 export { ThoseManySprings, PrisonerInDeepConfinement }
 export { AlongThePassingShore, DanceDanceDance, EternalCalculus, PioneerDiverOfDeadWaters, TodayIsAnotherPeacefulDay }
 export { GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories, ResolutionShinesAsPearlsOfSweat }
@@ -174,4 +197,5 @@ export const EQUIPMENT = createRegistry([AlongThePassingShore, DanceDanceDance, 
   HeroOfTriumphantSong, NeverForgetHerFlame, ThiefOfShootingMeteor, NinjutsuInscriptionDazzlingEvilbreaker, TaliaKingdomOfBanditry, WhereaboutsShouldDreamsRest, IronCavalryAgainstTheScourge, ForgeOfTheKalpagniLantern, LongRoadLeadsHome,
   IAmAsYouBehold, CosmicLifeSciencesInstitute, FlickeringStars, TheHellWhereIdealsBurn, AThanklessCoronation, YetHopeIsPriceless, BandOfSizzlingThunder, HunterOfGlacialForest, IndeliblePromise, FlowingNightglow, TheWindSoaringValorous, PenaconyLandOfTheDreams, MemoriesOfThePast, SprightlyVonwacq, SigoniaTheUnclaimedDesolation,
   SailingTowardsASecondLife, FiresmithOfLavaForging, ChampionOfStreetwiseBoxing, FlyIntoAPinkTomorrow,
+  ReforgedRemembrance, EyesOfThePrey, TheEdaciousHeretic, EarthlyEscapade, KnightOfPurityPalace, BaptismOfPureThought, ShadowedByNight, InherentlyUnjustDestiny, MomentOfVictory, PastSelfInTheMirror, PlanetaryRendezvous, WastelanderOfBanditryDesert, AnInstantBeforeAGaze, OnTheFallOfAnAeon, ScentAloneStaysTrue, WhatIsReal, CruisingInTheStellarSea, LandausChoice, DanceAtSunset, SomethingIrreplaceable, IVentureForthToHunt, WorrisomeBlissful,
 ])

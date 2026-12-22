@@ -243,7 +243,8 @@ describe('Topaz: Numby', () => {
   })
 
   it('an Ultimate of Feixiao counts as a Follow-Up', () => {
-    const t = setup({ allyId: '1220' })
+    const t = setup()
+    t.battle.countAsFollowUp(({ actor, kind }) => actor === 'ally' && kind === 'ultimate')
     const start = t.numbyAv()
     t.act('ult')
     expect(t.numbyAv()).toBeCloseTo(start - HALF, 6)

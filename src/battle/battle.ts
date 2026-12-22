@@ -159,6 +159,9 @@ export interface SummonSpec {
  */
 export const UNTARGETABLE_MEMOSPRITES: Set<string> = new Set(['netherwing', 'demiurge'])
 
+/** Whether an action counts as launching a Follow-Up ATK (`Battle.countAsFollowUp`). */
+export type FollowUpRule = (action: Pick<EngineEvents['actionUsed'], 'actor' | 'owner' | 'summon' | 'action' | 'kind'>) => boolean
+
 /**
  * A memosprite (DESIGN.md, K6, second kind): a party member with its own HP and aggro, and, when it has SPD, a unit on the
  * timeline. Its turn is run by the owner's kit through `takeTurn`, never by the policy. What it deals is priced as the owner's
@@ -402,6 +405,7 @@ export class Battle {
   private readonly damageByCycle: number[]
   private readonly damageByMember: Record<string, number> = {}
   private readonly actionLog: EngineEvents['actionUsed'][] = []
+  private readonly followUpRules: FollowUpRule[] = []
   private readonly downed: string[] = []
   private readonly downedAt: { member: string, at: number, cycle: number }[] = []
   private readonly damageByAbility: Record<string, Record<string, number>> = {}
@@ -763,6 +767,15 @@ export class Battle {
   }
 
   /**
+   * "... is considered as launching a Follow-Up ATK": a kit says which actions, its own or its team's, count as one besides those of
+   * kind 'followUp'. Asked once per action, before it starts; the answer is `followUp` on `actionStarted` and `actionUsed`. This is
+   * about launching one. That the DAMAGE counts as Follow-Up DMG is the kernel's side (the ability's damage tags).
+   */
+  countAsFollowUp(rule: FollowUpRule): void {
+    this.followUpRules.push(rule)
+  }
+
+  /**
    * Wraps one Basic ATK, Skill, Ultimate or follow-up. Everything the body does counts as that one
    * action; `actionStarted` is emitted before it and `actionUsed` when it has fully resolved. Nothing happens, `actionPrevented`
    * aside, when the actor has departed (`Party.setDeparted`): the body is not run.
@@ -796,8 +809,9 @@ export class Battle {
     const acting = outer === undefined && outerReaction === undefined ? this.summonActing : undefined
     const summon = acting !== undefined && (actor === acting.id || actor === acting.owner) ? acting.id : undefined
     const who = { actor, ...(owner !== undefined && { owner }), ...(summon !== undefined && { summon }) }
+    const followUp = kind === 'followUp' || this.followUpRules.some((rule) => rule({ ...who, action, kind }))
     try {
-      this.timeline.bus.emit('actionStarted', { ...who, action, kind })
+      this.timeline.bus.emit('actionStarted', { ...who, action, kind, followUp })
       body()
       // "After ... attacks": once per action, however many attack calls it made, and part of the action.
       for (const [attacker, enemies] of mine.brokenToughness) {
@@ -820,6 +834,7 @@ export class Battle {
       ...who,
       action,
       kind,
+      followUp,
       serial: mine.serial,
       at: mine.at,
       cycle: mine.cycle,

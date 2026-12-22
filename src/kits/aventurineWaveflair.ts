@@ -40,8 +40,6 @@ import type { Kit, KitInstance } from './kit'
  * adds +15% / +25% team SPD on the timeline and 1 / 2 more Fervor and Punchline per teammate attack (script 151329's params).
  *
  * NOT MODELLED
- * - "Considered as launching a Follow-Up ATK" (solo Elation): the damage gets Fribbels' Follow-Up tag, but the action stays of kind
- *   'elationSkill', so listeners for Follow-Ups do not see it (design question).
  * - The Technique's 100% ATK hit and its toughness (technique damage stays out). Its 2 Fervor and 20 Certified Banger are given.
  * - The Ascension's team SPD on memosprites.
  */
@@ -175,6 +173,8 @@ export const AventurineWaveflair: Kit = {
     }
     const ascended = () => (ahaOnly() ? elation.ascension?.level : undefined)
     const soloTrace = () => lv.major(2) && (others().length === 0 || ascended() !== undefined)
+    // "... when he deals DMG using his Elation Skill, it is considered as launching a Follow-Up ATK."
+    battle.countAsFollowUp(({ actor, kind }) => actor === me && kind === 'elationSkill' && soloTrace())
     const fullyUpgraded = () => e >= 6 && elationUses >= E6_USES
 
     elation.setBangerTurns(me, BANGER_TURNS)
@@ -234,7 +234,7 @@ export const AventurineWaveflair: Kit = {
       }
 
       const byCharacter = action.owner === undefined && (action.kind === 'basic' || action.kind === 'skill' || action.kind === 'ultimate')
-      if (lv.major(3) && (byCharacter || (action.kind === 'followUp' && attacked)) && cdTriggers < B3_MAX_TRIGGERS) {
+      if (lv.major(3) && (byCharacter || (action.followUp && attacked)) && cdTriggers < B3_MAX_TRIGGERS) {
         cdTriggers++
         for (const m of battle.members) {
           if (party.get(m.key).downed) continue

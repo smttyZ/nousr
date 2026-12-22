@@ -115,7 +115,7 @@ describe('Forge of the Kalpagni Lantern', () => {
 describe('Iron Cavalry Against the Scourge', () => {
   it('gives Super Break DMG 10% DEF ignore from 150% Break Effect, with 4 pieces, once an action has started', () => {
     const t = setup()
-    const started = () => t.battle.timeline.bus.emit('actionStarted', { actor: me, action: 'x', kind: 'basic' })
+    const started = () => t.battle.timeline.bus.emit('actionStarted', { actor: me, action: 'x', kind: 'basic', followUp: false })
     let be = 1.5
     t.battle.combatStats = () => ({ ...ZERO_STATS, BE: be })
     const four = IronCavalryAgainstTheScourge.create(t.battle, equipmentState(t), 4)

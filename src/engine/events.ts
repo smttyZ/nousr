@@ -94,7 +94,7 @@ export interface EngineEvents {
    * An action (`actionUsed`) is about to start. For what applies "when X uses its Skill / launches a Follow-Up ATK" and so already
    * holds for that action's own damage (the game's `OnBeforeSkillUse` and `OnBeforeAttack`). What it hit is not known yet.
    */
-  actionStarted: Pick<EngineEvents['actionUsed'], 'actor' | 'owner' | 'summon' | 'action' | 'kind'>
+  actionStarted: Pick<EngineEvents['actionUsed'], 'actor' | 'owner' | 'summon' | 'action' | 'kind' | 'followUp'>
   /** An ally that has left the field (`Party.setDeparted`) would have acted now: its action did not happen. */
   actionPrevented: Pick<EngineEvents['actionUsed'], 'actor' | 'action' | 'kind'>
   /**
@@ -130,6 +130,12 @@ export interface EngineEvents {
      * enemy acts). It is an action so that listeners see its debuffs, but it is not a Follow-Up ATK and no action count has it.
      */
     kind: 'basic' | 'skill' | 'ultimate' | 'followUp' | 'elationSkill' | 'trigger'
+    /**
+     * Whether the game counts it as launching a Follow-Up ATK: every action of kind 'followUp', and those a kit's text also calls
+     * one ("is considered as launching a Follow-Up ATK", `Battle.countAsFollowUp`: Feixiao's Ultimate). A listener for "after a
+     * Follow-Up ATK" reads this, not `kind`.
+     */
+    followUp: boolean
     serial: number
     /** Action value when the action started (`timeline.now`). */
     at: number

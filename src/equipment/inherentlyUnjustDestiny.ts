@@ -36,10 +36,10 @@ export const InherentlyUnjustDestiny: LightConeModule = {
       if (source === me) timeline.modifiers.apply({ id: cd, target: me, source: me, duration: { turns: TURNS, tick: 'turnEnd' } })
     })
     timeline.bus.on('actionStarted', (action) => {
-      if (action.actor === me && action.kind === 'followUp') followingUp = true
+      if (action.actor === me && action.followUp) followingUp = true
     })
     timeline.bus.on('actionUsed', (action) => {
-      if (action.actor === me && action.kind === 'followUp') followingUp = false
+      if (action.actor === me && action.followUp) followingUp = false
     }, { priority: 20 })
     timeline.bus.on('damageDealt', (hit) => {
       if (!followingUp || hit.attacker !== me || !(hit.chance > 0)) return

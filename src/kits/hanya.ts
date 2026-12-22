@@ -27,8 +27,8 @@ import type { AttackerState, Kit, KitInstance, TeammateState } from './kit'
  * - Traces: Scrivener (B1): whoever triggers a recovery gets ATK +10% for 1 turn. Reanimated (B3): she gets 2 energy per recovery.
  * - E2: after the Skill, her SPD +20% for 1 turn. E3: Skill +2, Basic ATK +1. E4: the Ultimate lasts 1 turn longer. E5: Ultimate
  *   +2, Talent +2. E6: the Talent's DMG +10%.
- * - Technique (only with techniques on, one enemy only): Burden on the enemy at the start of battle. Its damage is out, as for the
- *   other kits.
+ * - Technique: Burden on an enemy at the start of battle, on the primary one. The game picks a random enemy, so with several this
+ *   is the best case (as Topaz's first Proof of Debt).
  *
  * IN-GAME CHECK: whether the Skill that applies (or re-applies) Burden counts towards it (read as no: the text says Burden is
  * applied after the DMG; the script listens "after skill use", which may include it).
@@ -38,7 +38,7 @@ import type { AttackerState, Kit, KitInstance, TeammateState } from './kit'
  * NOT MODELLED:
  * - Netherworld (B2): a recovery when a Burdened enemy is defeated, and E1's action advance when her Ultimate's target defeats
  *   an enemy. Enemies never die.
- * - The technique's damage, and, with more than one enemy, its Burden on a random enemy: the run stops (set her technique off).
+ * - The technique's damage.
  * - An ally's ATK boost and her SPD reach its memosprite as far as the owner's buffs do.
  */
 
@@ -281,14 +281,7 @@ export const Hanya: Kit = {
       },
 
       onBattleStart: ({ techniques }) => {
-        if (!techniques) return
-        if (battle.enemies.ids.length > 1) {
-          throw new Error(
-            "NOT MODELLED: Hanya's technique puts Burden on a random enemy, and the simulator has one Burden on one enemy. " +
-              'With more than one enemy, set her "technique" to false.',
-          )
-        }
-        applyBurden(battle.primary)
+        if (techniques) applyBurden(battle.primary)
       },
     }
   },

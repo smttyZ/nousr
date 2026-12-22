@@ -162,7 +162,7 @@ describe('Saber: Talent', () => {
   it('an ally Basic ATK gives nothing, and neither does a summon', () => {
     const t = setup()
     t.use('a', 'basic')
-    t.battle.timeline.bus.emit('actionStarted', { actor: 'a', kind: 'ultimate', action: 'x', summon: 'thing' })
+    t.battle.timeline.bus.emit('actionStarted', { actor: 'a', kind: 'ultimate', followUp: false, action: 'x', summon: 'thing' })
     expect(t.q('core_resonance')).toBe(1)
     expect(t.conditionals().talentDmgBuff).toBe(false)
   })

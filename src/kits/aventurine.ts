@@ -231,7 +231,7 @@ export const Aventurine: Kit = {
     timeline.bus.on('actionStarted', () => { depth++ })
     timeline.bus.on('actionUsed', () => { depth-- }, { priority: 10 })
     timeline.bus.on('actionUsed', (action) => {
-      if (!lv.major(3) || downed() || action.kind !== 'followUp' || action.summon !== undefined) return
+      if (!lv.major(3) || downed() || !action.followUp || action.summon !== undefined) return
       if (action.actor === me || action.owner === me || !wagered(action.actor) || action.enemiesHit.length === 0) return
       if (bingoCount >= BINGO_LIMIT) return
       bingoCount++

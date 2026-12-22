@@ -800,7 +800,7 @@ describe('actionStarted, summons and repeating an action', () => {
     b.timeline.bus.on('actionStarted', (e) => order.push(`started ${JSON.stringify(e)}`))
     b.timeline.bus.on('actionUsed', () => order.push('used'))
     b.performAction('a', 'x', 'skill', () => order.push('body'))
-    expect(order).toEqual(['started {"actor":"a","action":"x","kind":"skill"}', 'body', 'used'])
+    expect(order).toEqual(['started {"actor":"a","action":"x","kind":"skill","followUp":false}', 'body', 'used'])
   })
 
   it("marks what a summon does on its turn, not the reactions to it nor its owner's own actions", () => {

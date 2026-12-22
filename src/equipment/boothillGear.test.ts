@@ -103,7 +103,7 @@ describe('Firesmith of Lava-Forging', () => {
   it('a teammate\'s attack does not use it up', () => {
     const t = run([])
     use(t.battle, 'ultimate')
-    t.battle.timeline.bus.emit('actionUsed', { actor: 'other', action: 'basic', kind: 'basic', serial: 9, at: 0, cycle: 1, damage: 0, skillPointsBefore: 0, skillPointsAfter: 0, enemiesHit: [t.battle.primary], hitChance: {}, expectedEnemiesHit: 1, debuffed: [], debuffChance: {} })
+    t.battle.timeline.bus.emit('actionUsed', { actor: 'other', action: 'basic', kind: 'basic', followUp: false, serial: 9, at: 0, cycle: 1, damage: 0, skillPointsBefore: 0, skillPointsAfter: 0, enemiesHit: [t.battle.primary], hitChance: {}, expectedEnemiesHit: 1, debuffed: [], debuffChance: {} })
     use(t.battle, 'basic')
     expect(t.seen).toEqual([false, true])
   })

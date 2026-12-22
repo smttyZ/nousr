@@ -2,7 +2,6 @@ import type { Battle, HitPart, Member } from '../battle/battle'
 import type { EngineEvents, UnitId } from '../engine/events'
 import type { InjectedBuff } from '../kernel/types'
 import { levelBuff, levelsOf } from '../levels/levels'
-import { countsAsFollowUp } from './followUps'
 import type { Kit, KitInstance } from './kit'
 
 /**
@@ -140,12 +139,15 @@ export const Topaz: Kit = {
       }
     }
 
+    // The Skill, and with Overdraft the Basic ATK, "is considered as launching a Follow-Up ATK".
+    battle.countAsFollowUp(({ actor, kind }) => actor === me && (kind === 'skill' || (kind === 'basic' && lv.major(1))))
+
     // Numby advances. The flags are read when the action starts: its own attack may use up Windfall Bonanza.
     timeline.bus.on(
       'actionStarted',
       (action) => {
         windfallAt.push(windfall > 0)
-        if (action.actor !== me && countsAsFollowUp(battle, action)) othersFollowing += 1
+        if (action.actor !== me && action.followUp) othersFollowing += 1
       },
       { priority: 50 },
     )
@@ -153,7 +155,7 @@ export const Topaz: Kit = {
       'actionUsed',
       (action: EngineEvents['actionUsed']) => {
         const wasWindfall = windfallAt.pop() ?? false
-        const followUp = countsAsFollowUp(battle, action)
+        const followUp = action.followUp
         const other = action.actor !== me && followUp
         if (other) othersFollowing -= 1
         if (action.kind === 'trigger' || downed()) return

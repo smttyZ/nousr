@@ -190,7 +190,7 @@ describe('Firefly through the real kernel', () => {
   it('Iron Cavalry adds the 10% DEF ignore to Super Break DMG', () => {
     const t = battleOf(0)
     const set = IronCavalryAgainstTheScourge.create(t.battle, t.battle.member(me), 4)
-    t.battle.timeline.bus.emit('actionStarted', { actor: me, action: 'x', kind: 'basic' })
+    t.battle.timeline.bus.emit('actionStarted', { actor: me, action: 'x', kind: 'basic', followUp: false })
     const at = (extra: Partial<DamageRequest>) => kernel.actionDamage({ ...request(0, { combustion: true, broken: true }), superBreak: true, ...extra }).hits
     const [plain, ours] = [at({}), at(set.attackerState!('enemy1'))]
     expect(ours[SUPER_BREAK_ABILITY]![0]!.damage / plain[SUPER_BREAK_ABILITY]![0]!.damage).toBeGreaterThan(1.04)

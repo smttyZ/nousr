@@ -2,7 +2,6 @@ import type { Battle, HitPart, Member } from '../battle/battle'
 import type { UnitId } from '../engine/events'
 import type { InjectedBuff } from '../kernel/types'
 import { levelBuff, levelsOf } from '../levels/levels'
-import { countsAsFollowUp } from './followUps'
 import type { Kit, KitInstance } from './kit'
 
 /**
@@ -141,6 +140,9 @@ export const Feixiao: Kit = {
       })
     }
 
+    // Formshift: her Ultimate "is considered as a Follow-Up ATK".
+    if (lv.major(2)) battle.countAsFollowUp(({ actor, kind }) => actor === me && kind === 'ultimate')
+
     // Counting ally attacks toward Flying Aureus, then the Talent. Counting comes first (the script counts before the attack).
     timeline.bus.on(
       'actionUsed',
@@ -149,7 +151,7 @@ export const Feixiao: Kit = {
         if (!battle.isAlly(action.actor)) return
         const mine = (action.owner ?? action.actor) === me
         if (mine && action.kind === 'ultimate') return
-        if (e >= 2 && e2Left > 0 && countsAsFollowUp(battle, action)) {
+        if (e >= 2 && e2Left > 0 && action.followUp) {
           e2Left -= 1
           addCount(2)
         } else addCount(1)

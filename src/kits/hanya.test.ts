@@ -329,12 +329,14 @@ describe('Hanya: E2 and technique', () => {
     expect(e0.battle.timeline.spd('hanya')).toBe(160)
   })
 
-  it('technique: Burden at the start with one enemy, refused with more, nothing when off', () => {
+  it('technique: Burden on the primary enemy at the start, nothing when off', () => {
     const one = setup({ enemyCount: 1 })
     one.kit.onBattleStart!({ techniques: true })
     expect(one.read('burden_active')).toBe(true)
     expect(one.dealt).toHaveLength(0)
-    expect(() => setup().kit.onBattleStart!({ techniques: true })).toThrow(/NOT MODELLED/)
+    const three = setup()
+    three.kit.onBattleStart!({ techniques: true })
+    expect(three.read('burden_active')).toBe(true)
     const off = setup()
     off.kit.onBattleStart!({ techniques: false })
     expect(off.read('burden_active')).toBe(false)

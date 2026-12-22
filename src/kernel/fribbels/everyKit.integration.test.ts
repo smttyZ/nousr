@@ -16,8 +16,8 @@ import { FribbelsKernel } from './fribbelsKernel'
 /** A light cone every registry has. Its passive is for one Path; what matters here is the kit. */
 const LIGHT_CONE = { id: '21018', superimposition: 1 }
 
-const team = (character: string, version: number, target: string | undefined) => {
-  const aim = target !== undefined ? { target } : {}
+const team = (character: string, version: number, target: string | undefined, aims: { skill: boolean, ultimate: boolean }) => {
+  const at = (on: boolean) => (on && target !== undefined ? { target } : {})
   const others = [{ key: 'fuxuan', character: '1208' }, { key: 'dhpt', character: '1414' }].filter((m) => m.character !== character)
   return {
     format: 'nousr-scenario', version: 1, game_version: '4.7', name: character,
@@ -30,8 +30,8 @@ const team = (character: string, version: number, target: string | undefined) =>
         ...others.map((m) => ({ ...m, eidolon: 0, light_cone: LIGHT_CONE, relics: 'standard' })),
       ],
       policy: [
-        { unit: 'me', use: 'ultimate', ...aim },
-        { unit: 'me', use: 'skill', ...aim, when: [{ what: 'team.skill_points', min: 1 }] },
+        { unit: 'me', use: 'ultimate', ...at(aims.ultimate) },
+        { unit: 'me', use: 'skill', ...at(aims.skill), when: [{ what: 'team.skill_points', min: 1 }] },
         { unit: 'me', use: 'basic' },
         ...others.flatMap((m) => [{ unit: m.key, use: 'ultimate' }, { unit: m.key, use: 'basic' }]),
       ],
@@ -42,19 +42,23 @@ const team = (character: string, version: number, target: string | undefined) =>
 describe('every registered character runs from scenario to result', { timeout: 60_000 }, () => {
   const kernel = new FribbelsKernel()
   it.each([...KITS.values()].map(({ name, kit }) => [name, kit] as const))('%s', (_name, kit) => {
-    const run = (target?: string) => {
-      const content = team(kit.characterId, kit.abilityVersions?.[0] ?? 0, target)
+    const ally = kit.characterId === '1208' ? 'dhpt' : 'fuxuan'
+    const run = (skill: boolean, ultimate: boolean) => {
+      const content = team(kit.characterId, kit.abilityVersions?.[0] ?? 0, ally, { skill, ultimate })
       const scenario = parseScenario(content)
       return { content, scenario, runs: runScenario(scenario, { kernel }) }
     }
-    let answer: ReturnType<typeof run>
-    try {
-      answer = run()
-    } catch (error) {
-      // A support's Skill or Ultimate needs an ally to aim at.
-      if (!/target|ally/i.test((error as Error).message)) throw error
-      answer = run(kit.characterId === '1208' ? 'dhpt' : 'fuxuan')
+    // A support's Skill, its Ultimate or both need an ally to aim at.
+    let answer: ReturnType<typeof run> | undefined
+    for (const [skill, ultimate] of [[false, false], [true, false], [false, true], [true, true]] as const) {
+      try {
+        answer = run(skill, ultimate)
+        break
+      } catch (error) {
+        if ((skill && ultimate) || !/target|ally/i.test((error as Error).message)) throw error
+      }
     }
+    if (answer === undefined) throw new Error('no aim worked')
     const { runs } = answer
     const generator = { nousr: '0.0.0', nousr_commit: '0'.repeat(40), kernel: KERNEL_ID }
     const result = buildResult({ ...answer, scenarioSha256: '0'.repeat(64), generator })

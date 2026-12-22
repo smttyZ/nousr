@@ -25,7 +25,7 @@ export const CityOfConvergingStars: SetModule = {
     const { timeline } = battle
 
     timeline.bus.on('actionStarted', (action) => {
-      if (action.actor !== me || action.kind !== 'followUp') return
+      if (action.actor !== me || !action.followUp) return
       timeline.modifiers.apply({ id: ATK_BUFF, target: me, source: me, duration: { turns: TURNS, tick: 'turnEnd' } })
     })
 

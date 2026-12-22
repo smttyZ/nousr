@@ -65,7 +65,8 @@ describe('Worrisome, Blissful', () => {
   })
 
   it("counts Topaz's Basic ATK as a Follow-Up", () => {
-    const battle = setup('1112')
+    const battle = setup()
+    battle.countAsFollowUp(({ actor, kind }) => actor === 'a' && kind === 'basic')
     const [, mid] = enemies(battle)
     attack(battle, 'a', 'basic', { shape: 'single' })
     expect(tame(battle, mid)).toBe(1)

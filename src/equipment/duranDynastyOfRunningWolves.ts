@@ -26,7 +26,7 @@ export const DuranDynastyOfRunningWolves: SetModule = {
     const stacks = () => timeline.modifiers.get(me, MERIT)?.stacks ?? 0
 
     timeline.bus.on('actionStarted', (action) => {
-      if (action.kind !== 'followUp' || !battle.isAlly(action.actor)) return
+      if (!action.followUp || !battle.isAlly(action.actor)) return
       timeline.modifiers.apply({ id: MERIT, target: me, source: me, stacks: Math.min(MAX_MERIT, stacks() + 1) })
     })
 

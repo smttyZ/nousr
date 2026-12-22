@@ -89,7 +89,7 @@ describe('level tables: internal consistency', () => {
 
   it('memosprite abilities exist exactly for the Remembrance characters of the roster', () => {
     const memo = files.filter((f) => read(f).abilities.memo_skill).map((f) => read(f).character)
-    expect(memo).toEqual(['1407', '1409', '1415', '1512'])
+    expect(memo).toEqual(['1407', '1409', '1413', '1415', '1512'])
   })
 })
 

@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1508",
+  "ability_version": 0,
+  "name": "Rin Tohsaka",
+  "notes": "DRAFT. Source: Fribbels RinTohsaka scoring.simulation() in vendor/hsr-optimizer/src/lib/conditionals/character/1500/RinTohsaka.ts, and tools/gamedata/lc-text.mjs --set 108 / 324. Every GUESS is a choice Fribbels does not make; none was checked with a damage comparison.",
+  "relic_sets": {
+    "four_piece": { "set_id": "108", "name": "Genius of Brilliant Stars" },
+    "notes": "First-listed relic set in Fribbels' simulation: Genius of Brilliant Stars 4-piece."
+  },
+  "ornament_set": {
+    "set_id": "324",
+    "name": "Tengoku@Livestream",
+    "notes": "First-listed ornament in Fribbels' simulation: Tengoku@Livestream. Her Enhanced Skill consumes 3 or more Skill Points on most turns."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Quantum DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate / CRIT DMG / ATK%, Feet ATK% / SPD, Sphere ATK% / Quantum DMG, Rope ATK%. GUESS: Body CRIT Rate (CRIT DMG is high from traces, Tengoku and the Talent). GUESS: Feet SPD (Elegant Conduct's ATK +150% lowers what ATK% boots add). GUESS: Sphere Quantum DMG."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS: no out-of-combat target. SPD boots give 102 + 25.032 + 4.6 = 131.6, and Ladylike Poise's +20% of base SPD (20.4) puts her above 133.34 whenever it is up."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 12, "CRIT Rate": 10, "ATK%": 2 },
+    "priority": ["CRIT DMG", "CRIT Rate", "ATK%", "ATK"],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS split by hand: CRIT Rate to its cap of 10 with a CRIT Rate body (5 base + 18 light cone at S1 + 32.4 body + (10 distributed + 2 fixed rolls) x 2.916 = 90.4%), CRIT DMG 12, the other 2 to ATK%."
+  }
+}

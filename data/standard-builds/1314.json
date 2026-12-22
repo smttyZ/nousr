@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1314",
+  "ability_version": 0,
+  "name": "Jade",
+  "notes": "DRAFT. Source: Fribbels Jade scoring.simulation() in vendor/hsr-optimizer/src/lib/conditionals/character/1300/Jade.ts (parts, substats, set lists). Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "115",
+      "name": "The Ashblazing Grand Duke"
+    },
+    "notes": "First-listed relic set in simulation.relicSets: The Ashblazing Grand Duke 4-piece (Follow-Up DMG, ATK per Follow-Up hit)."
+  },
+  "ornament_set": {
+    "set_id": "315",
+    "name": "Duran, Dynasty of Running Wolves",
+    "notes": "First-listed ornament in simulation.ornamentSets."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "ATK%",
+    "Planar Sphere": "Quantum DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet ATK%/SPD, Sphere ATK%/Quantum, Rope ATK%. GUESS: Body CRIT Rate (Pawned Asset alone gives up to 120% CRIT DMG). GUESS: Feet ATK% (first listed; her scoring gives SPD weight 0). GUESS: Sphere Quantum DMG Boost."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS: no target. Fribbels states none and gives SPD scoring weight 0; her Follow-Ups come from attacks, mostly the Debt Collector's."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT Rate": 10,
+      "CRIT DMG": 10,
+      "ATK%": 4
+    },
+    "priority": [
+      "CRIT Rate",
+      "CRIT DMG",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS: the split. CRIT Rate is at its cap of 10 (CRIT Rate body); not optimised against the kernel."
+  }
+}

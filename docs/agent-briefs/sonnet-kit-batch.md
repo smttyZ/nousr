@@ -51,6 +51,8 @@ then restore the file, and put the exact import and entry lines in your report. 
   - Skill Points: listen to `skillPointsChanged`; raise the limit with `battle.raiseMaxSkillPoints`; pass `by` when you gain or spend.
   - Elation: `battle.elation` (`src/battle/elation.ts`). Give the kit an `elationSkill`, read an Elation Skill's count from
     `use.punchline` and everything else's from `certifiedBanger(unit)`.
+  - Super Break DMG: `battle.superBreak.grant` with the percentage. Keep Fribbels' own switch for it off. Give multi-hit attacks
+    `toughnessHits` (the split is in the ability script): hits after the one that breaks count.
 - "When X uses its Skill / launches a Follow-Up ATK": `actionStarted`, so that same action already has the buff (`OnBeforeSkillUse`,
   `OnBeforeAttack`). "After X uses": `actionUsed`. Energy above the cap is announced as `energyOverflowed`.
 - A debuff that reduces DEF goes in the list in `src/equipment/defDownStates.ts`; report that you added it.

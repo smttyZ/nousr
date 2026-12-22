@@ -191,6 +191,9 @@ export interface InjectedBuff {
 /** The kernel's ability kind for the hits a request's `extraHits` name, in the order the request lists them. */
 export const EXTRA_ABILITY = 'EXTRA'
 
+/** The kernel's ability kind for the hit a request's `superBreak` asks for. */
+export const SUPER_BREAK_ABILITY = 'SUPER_BREAK'
+
 /** The element of an extra hit when it is not the attacker's own. Fribbels' own element names. */
 export type ExtraHitElement = 'Physical' | 'Fire' | 'Ice' | 'Lightning' | 'Wind' | 'Quantum' | 'Imaginary'
 
@@ -231,6 +234,11 @@ export interface DamageRequest {
    * only here are different requests. Priced as the attacker's, returned as `hits.EXTRA` (and `damage.EXTRA`).
    */
   extraHits?: ExtraHit[]
+  /**
+   * Also price the attacker's Super Break DMG: one hit, for 30 toughness in the profile's units (Fribbels' 10) at 100%, returned as
+   * `hits.SUPER_BREAK`. The battle asks for it (src/battle/superBreak.ts) and multiplies.
+   */
+  superBreak?: true
 }
 
 export interface CombatStats {

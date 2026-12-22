@@ -175,7 +175,8 @@ describe('toughness reduction', () => {
     // 6 hits of 10 spread over 3 enemies: 20 each in expectation.
     const bounce = setup({ enemyCount: 3, parts: () => [{ shape: 'bounce', scaling: 1, hits: 6, hit: 0, toughness: 10 }] })
     bounce.attack()
-    expect(bounce.battle.enemies.ids.map((id) => bounce.battle.enemies.toughness(id))).toEqual([460, 460, 460])
+    // Taken off hit by hit, so to within rounding.
+    for (const id of bounce.battle.enemies.ids) expect(bounce.battle.enemies.toughness(id)).toBeCloseTo(460, 9)
   })
 })
 

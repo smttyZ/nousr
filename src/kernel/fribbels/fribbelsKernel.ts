@@ -48,7 +48,7 @@ import type {
   KernelUnit,
   ScenarioKernel,
 } from '../types'
-import { EXTRA_ABILITY, isScannedBuild } from '../types'
+import { EXTRA_ABILITY, SUPER_BREAK_ABILITY, isScannedBuild } from '../types'
 import { scannedRelicsByPart, scanSourceInfo } from './scannedRelics'
 
 let metadataReady = false
@@ -147,7 +147,7 @@ export class FribbelsKernel implements ScenarioKernel {
     if (enemy.weaknessBroken !== undefined) form.enemyWeaknessBroken = enemy.weaknessBroken
 
     const { x, actionDamage, context, extra } = simulate(
-      form, request.build, request.injectedBuffs, request.extraHits, request.attacker.characterId, [request.attacker, ...request.teammates],
+      form, request.build, request.injectedBuffs, request.extraHits, request.attacker.characterId, [request.attacker, ...request.teammates], request.superBreak,
     )
 
     // x is a buffer Fribbels reuses on the next run, so copy the numbers out now.
@@ -170,7 +170,7 @@ export class FribbelsKernel implements ScenarioKernel {
     for (const [ability, value] of Object.entries(actionDamage ?? {})) {
       damage[ability] = value ?? 0
     }
-    const extraHitObjects = new Set<Hit>(extra.hits)
+    const extraHitObjects = new Set<Hit>(extra.superBreak ? [...extra.hits, extra.superBreak] : extra.hits)
 
     // Every hit of every default action. Fribbels evaluates each hit on its own and stores the number
     // in a register (simulateBuild.ts: x.setHitRegisterValue); read them here. Two default actions of
@@ -192,6 +192,13 @@ export class FribbelsKernel implements ScenarioKernel {
         return { damage: x.getHitRegisterValue(hit.registerIndex), ...(scaling !== undefined && { scaling }) }
       })
       damage[EXTRA_ABILITY] = hits[EXTRA_ABILITY].reduce((sum, hit) => sum + hit.damage, 0)
+    }
+    if (extra.superBreak) {
+      if (x.a[StatKey.SUPER_BREAK_MODIFIER] !== 0) {
+        throw new Error("Fribbels' own Super Break switch is on for this request: a kit must keep it off and use `battle.superBreak`, or the damage counts twice")
+      }
+      damage[SUPER_BREAK_ABILITY] = x.getHitRegisterValue(extra.superBreak.registerIndex)
+      hits[SUPER_BREAK_ABILITY] = [{ damage: damage[SUPER_BREAK_ABILITY] }]
     }
     return { damage, hits, stats }
   }
@@ -256,10 +263,11 @@ function simulate(
   extraHits?: readonly ExtraHit[],
   characterId?: string,
   units: readonly KernelUnit[] = [],
+  superBreak = false,
 ) {
   const extra: ExtraHitSlot = { hits: [] }
-  const context = withTraceOverrides(units, () => extraHits !== undefined && extraHits.length > 0
-    ? withExtraHits(characterId!, extraHits, extra, () => generateContext(form))
+  const context = withTraceOverrides(units, () => superBreak || (extraHits !== undefined && extraHits.length > 0)
+    ? withExtraHits(characterId!, extraHits ?? [], extra, () => generateContext(form), superBreak)
     : generateContext(form))
   injectBuffs(context, injectedBuffs ?? [])
   if (isScannedBuild(build)) {
@@ -296,6 +304,14 @@ function withTraceOverrides<T>(units: readonly KernelUnit[], run: () => T): T {
 /** The extra hits as Fribbels hit objects, in the request's order, once `generateContext` has built them. */
 interface ExtraHitSlot {
   hits: Hit[]
+  /** The Super Break hit, when the request asks for it. */
+  superBreak?: Hit
+}
+
+/** A Super Break hit of 10 toughness (Fribbels' unit) at 100%. The toughness is `fixed`: the battle's has Break Efficiency in it already. */
+function superBreakHit(element: ElementTag): Hit {
+  const hit = HitDefinitionBuilder.standardSuperBreak(element).recorded(false).build() as Hit
+  return Object.assign(hit, { extraSuperBreakModifier: 1, referenceHit: { toughnessDmg: 0, fixedToughnessDmg: 10 } })
 }
 
 const EXTRA_HIT_ELEMENTS: Record<string, ElementTag> = {
@@ -321,7 +337,7 @@ const EXTRA_HIT_ELEMENTS: Record<string, ElementTag> = {
  * the damage should not get (its action-level buffs are Break's). The hit is `recorded(false)`, so the host action's own
  * total in `damage` does not change, and the adapter takes it out of the host's hit list and reports it as ability EXTRA.
  */
-function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], slot: ExtraHitSlot, run: () => T): T {
+function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], slot: ExtraHitSlot, run: () => T, superBreak: boolean): T {
   const ids = new Set<string>()
   for (const hit of extraHits) {
     const name = `Extra hit "${hit.id}"`
@@ -361,6 +377,10 @@ function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], s
         action.hits!.push(hit)
         slot.hits.push(hit)
       }
+      if (superBreak) {
+        slot.superBreak = superBreakHit(element)
+        action.hits!.push(slot.superBreak)
+      }
     },
   })
   characterOptionMapping[characterId as CharacterId] = (eidolon, withContent, ex) => {
@@ -370,7 +390,7 @@ function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], s
   }
   try {
     const result = run()
-    if (slot.hits.length !== extraHits.length) {
+    if (slot.hits.length !== extraHits.length || superBreak !== (slot.superBreak !== undefined)) {
       throw new Error(`Extra hits were not added to the attacker's default actions (added ${slot.hits.length} of ${extraHits.length})`)
     }
     return result

@@ -6,6 +6,7 @@ import type { Modifier, ModifierSpec } from '../engine/modifiers'
 import { CHANCE_EPSILON } from '../engine/modifiers'
 import { Timeline } from '../engine/timeline'
 import type { EnemyProfile } from '../enemy/profile'
+import { SUPER_BREAK_ABILITY } from '../kernel/types'
 import type { CombatStats, DamageKernel, DamageRequest, DamageResult, ExtraHit, HitResult, InjectedBuff, KernelBuild, KernelTeammate, KernelUnit } from '../kernel/types'
 import type { Kit, KitInstance } from '../kits/kit'
 import type { LevelView } from '../levels/levels'
@@ -13,6 +14,7 @@ import type { RunWarning } from '../run/warnings'
 import type { Condition, Element, Rule } from '../scenario/types'
 import { Dots } from './dots'
 import { AHA, Elation } from './elation'
+import { SuperBreak } from './superBreak'
 import { BREAK_BASE_DELAY, ENTANGLEMENT_DELAY, Enemies, IMPRISONMENT_DELAY, IMPRISONMENT_SLOW } from './enemies'
 import { BASE_AGGRO, Party, removeDownedFromTimeline } from './party'
 
@@ -255,6 +257,11 @@ export type HitPart = HitShape & {
    * target, b every enemy and c the adjacent ones. Left out: 0. Before Weakness Break Efficiency.
    */
   toughness?: number
+  /**
+   * How `toughness` is split over the part's hits, in order, as shares that add up to 1 ([0.3, 0.3, 0.4]). It matters only for Super
+   * Break DMG: when a hit breaks the enemy, the later ones count. Left out: one hit (a bounce: its `hits`, evenly).
+   */
+  toughnessHits?: readonly number[]
   /** Blast only: toughness the adjacent enemies lose (c in the in-game list). Left out: 0. */
   adjacentToughness?: number
   /**
@@ -361,6 +368,8 @@ interface ActionInProgress {
   miss: Map<UnitId, number>
   /** Per enemy, the probability that NO debuff has landed on it so far in the action (K22). Absent: none applied. */
   debuffMiss: Map<UnitId, number>
+  /** Per attacker and enemy, the toughness taken off while the enemy was already broken (Super Break). */
+  brokenToughness: Map<string, Map<UnitId, number>>
 }
 
 export class Battle {
@@ -369,6 +378,8 @@ export class Battle {
   readonly enemies: Enemies
   /** Damage over time, from every kit and light cone (src/battle/dots.ts). */
   readonly dots = new Dots(this)
+  /** Super Break DMG, for every kit that grants it (src/battle/superBreak.ts). */
+  readonly superBreak = new SuperBreak(this)
   /** The Elation path's shared rules (src/battle/elation.ts). */
   readonly elation = new Elation(this)
   readonly members: Member[]
@@ -761,6 +772,7 @@ export class Battle {
       debuffed: new Set(),
       miss: new Map(),
       debuffMiss: new Map(),
+      brokenToughness: new Map(),
     }
     const outerReaction = this.reactingTo
     this.current = mine
@@ -770,6 +782,10 @@ export class Battle {
     try {
       this.timeline.bus.emit('actionStarted', { actor, ...(owner !== undefined && { owner }), action, kind })
       body()
+      // "After ... attacks": once per action, however many attack calls it made, and part of the action.
+      for (const [attacker, enemies] of mine.brokenToughness) {
+        for (const [enemy, amount] of enemies) this.superBreak.resolve({ attacker, actor, enemy }, amount)
+      }
     } finally {
       this.current = outer
       this.reactingTo = outerReaction
@@ -1010,6 +1026,8 @@ export class Battle {
     }
 
     const toughness = this.toughnessByEnemy(attacker, spec.parts)
+    const actor = this.current?.actor ?? attacker.key
+    const brokenToughness = new Map<UnitId, number>()
 
     let total = 0
     for (const enemy of ids) {
@@ -1047,48 +1065,67 @@ export class Battle {
         }
         this.recordDamage(attacker, enemy, spec.ability, scaling, damage, 1 - missChance(enemy))
       }
-      if (base !== undefined && base > 0) {
+      if (base !== undefined) {
         // Weakness Break Efficiency raises what the attack removes (K7). Toughness vulnerability is not modelled.
-        const removed = base * (1 + (result.stats.breakEfficiency ?? 0))
-        if (this.enemies.reduceToughness(enemy, removed)) total += this.weaknessBreak(attacker, enemy)
+        const efficiency = 1 + (result.stats.breakEfficiency ?? 0)
+        for (const amount of base) {
+          const removed = amount * efficiency
+          if (this.superBreak.counts({ attacker: attacker.key, actor, enemy })) {
+            brokenToughness.set(enemy, (brokenToughness.get(enemy) ?? 0) + removed)
+          }
+          if (this.enemies.reduceToughness(enemy, removed)) total += this.weaknessBreak(attacker, enemy)
+        }
       }
     }
-    this.timeline.bus.emit('attackResolved', { attacker: spec.attacker, ability: spec.ability, parts: spec.parts })
+    if (this.current) {
+      const tally = this.current.brokenToughness.get(attacker.key) ?? new Map<UnitId, number>()
+      for (const [enemy, amount] of brokenToughness) tally.set(enemy, (tally.get(enemy) ?? 0) + amount)
+      this.current.brokenToughness.set(attacker.key, tally)
+    } else {
+      for (const [enemy, amount] of brokenToughness) total += this.superBreak.resolve({ attacker: attacker.key, actor, enemy }, amount)
+    }
+    this.timeline.bus.emit('attackResolved', { attacker: spec.attacker, ability: spec.ability, parts: spec.parts, ...(brokenToughness.size > 0 && { brokenToughness: Object.fromEntries(brokenToughness) }) })
     return total
   }
 
   /**
-   * Per enemy, the base toughness (internal units, before Weakness Break Efficiency) the attack's parts remove.
+   * Per enemy, the base toughness (internal units, before Weakness Break Efficiency) the attack's parts remove, hit by hit.
    * A part removes toughness only from an enemy weak to the attacker's element, unless it ignores weakness;
    * with `weaknesses: 'all'` every element is a weakness (S5). An enemy no part touches has no entry.
    */
-  private toughnessByEnemy(attacker: Member, parts: readonly HitPart[]): Map<UnitId, number> {
-    const out = new Map<UnitId, number>()
+  private toughnessByEnemy(attacker: Member, parts: readonly HitPart[]): Map<UnitId, number[]> {
+    const out = new Map<UnitId, number[]>()
     const { weaknesses } = this.setup
     const ids = this.enemies.ids
-    const add = (enemy: UnitId, amount: number | undefined) => {
+    const add = (enemy: UnitId, amount: number | undefined, shares: readonly number[]) => {
       if (amount === undefined) return
       if (!(amount >= 0)) throw new Error(`${attacker.key} has a part with negative toughness ${amount}`)
-      out.set(enemy, (out.get(enemy) ?? 0) + amount)
+      const hits = out.get(enemy) ?? []
+      for (const share of shares) if (amount * share > 0) hits.push(amount * share)
+      out.set(enemy, hits)
     }
     for (const part of parts) {
+      const shares = part.toughnessHits ?? (part.shape === 'bounce' ? Array.from({ length: part.hits }, () => 1 / part.hits) : [1])
+      if (!shares.every((share) => share >= 0) || Math.abs(shares.reduce((a, b) => a + b, 0) - 1) > 1e-6) {
+        throw new Error(`${attacker.key} has a part whose toughnessHits [${shares.join(', ')}] do not add up to 1`)
+      }
       const weak = part.ignoresWeakness === true || weaknesses === 'all' || weaknesses.includes(attacker.kit.element)
       if (!weak) continue
       switch (part.shape) {
         case 'single':
-          add(part.target ?? this.primary, part.toughness)
+          add(part.target ?? this.primary, part.toughness, shares)
           break
         case 'blast': {
           const target = part.target ?? this.primary
-          add(target, part.toughness)
-          for (const neighbour of this.adjacentEnemies(target)) add(neighbour, part.adjacentToughness)
+          add(target, part.toughness, shares)
+          for (const neighbour of this.adjacentEnemies(target)) add(neighbour, part.adjacentToughness, shares)
           break
         }
         case 'aoe':
-          for (const enemy of ids) add(enemy, part.toughness)
+          for (const enemy of ids) add(enemy, part.toughness, shares)
           break
         case 'bounce':
-          for (const enemy of ids) add(enemy, part.toughness === undefined ? undefined : (part.toughness * part.hits) / ids.length)
+          for (const enemy of ids) add(enemy, part.toughness === undefined ? undefined : (part.toughness * part.hits) / ids.length, shares)
           break
       }
     }
@@ -1141,6 +1178,17 @@ export class Battle {
     if (spec.amount === 0) return 0
     this.recordDamage(attacker, spec.enemy, spec.label, 0, spec.amount, 1, spec.kind)
     return spec.amount
+  }
+
+  /**
+   * Books Super Break DMG: `units` times the kernel's price for `SUPER_BREAK_UNIT` toughness at 100%, for this attacker against this
+   * enemy as they are now. Called by `SuperBreak.deal`, which kits use.
+   */
+  dealSuperBreak(attackerKey: string, enemy: UnitId, units: number): number {
+    const attacker = this.member(attackerKey)
+    const damage = this.hitsOf(attacker, SUPER_BREAK_ABILITY, this.kernelResult(attacker, enemy))[0]!.damage * units
+    this.recordDamage(attacker, enemy, SUPER_BREAK_ABILITY, 0, damage, 1)
+    return damage
   }
 
   /**
@@ -1538,6 +1586,7 @@ export class Battle {
       ...(gear.setConditionals && { setConditionals: gear.setConditionals }),
       ...(injectedBuffs.length > 0 && { injectedBuffs }),
       ...(extraHits.length > 0 && { extraHits }),
+      ...(this.superBreak.active && { superBreak: true as const }),
       enemy: {
         count: enemyCount,
         level: profile.level,

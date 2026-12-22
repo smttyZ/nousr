@@ -157,7 +157,13 @@ export interface EngineEvents {
    * `damageDealt` is one event per enemy with the parts summed, so it cannot say how many hits an attack had; a
    * listener that counts hits (The Ashblazing Grand Duke) reads the parts here. Do not mutate them.
    */
-  attackResolved: { attacker: UnitId, ability: string, parts: readonly HitPart[] }
+  attackResolved: {
+    attacker: UnitId
+    ability: string
+    parts: readonly HitPart[]
+    /** Per enemy, the toughness this attack call took off while the enemy was already broken (what Super Break DMG counts). Absent: none. */
+    brokenToughness?: Record<UnitId, number>
+  }
   /** One enemy's damage from one part of an attack. `scaling` is the ATK multiple that produced it. */
   damageDealt: {
     attacker: UnitId

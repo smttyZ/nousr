@@ -533,7 +533,17 @@ Branch `castorice-team` (not pushed). `main` has everything through PR #3 (Jing 
   3. **Elation** (`src/battle/elation.ts`, `battle.elation`): Punchline, Aha and its SPD, Aha Instants (regular and fixed), Certified
      Banger, Elation Skills, ascension. Read from the game's own script (`StageAbility_Elation.json`), except Aha's SPD numbers, which
      are players' measurements. No Elation kit is registered yet. In-game check 55.
-  4. **Super Break:** next.
+  4. **Super Break** (`src/battle/superBreak.ts`, `battle.superBreak`): a kit grants a percentage; the battle counts the toughness and
+     deals the damage after the attack, at Fribbels' price. From the game's script: a hit counts only if the enemy was broken before
+     it, so the hit that breaks does not, and later hits of the same attack do. A part says how its toughness is split over its hits
+     (`toughnessHits`); left out, it is one hit.
+- **Four kits (2026-12-22, same branch):** Mortenax Blade, Ashveil and Evernight are registered; **Himeko • Nova** is written and tested but
+  not registered: her allies can spend their turn on her Assist Skill, and no policy rule can say that yet (open, **[Design · big]**;
+  recommended: a kit can lend an action to its teammates). Their standard builds are drafts, mostly GUESS. In-game checks 56 to 68.
+  - Engine: `actionStarted` (a buff that already holds for the action that grants it), `energyOverflowed`, and an action keeps its owner
+    when the memosprite leaves during it.
+  - The scripts of light cones and relic sets (`ability-script.mjs --lc / --set`) corrected 3 of the 10 new items.
+  - Known gap: Weakness Break Efficiency that only memosprites get (Evernight's E4) reaches Evey but not teammates' memosprites.
 - **The kernel adapter refuses a stack count outside Fribbels' slider range** (2026-12-22). Fribbels clamps it without a word, so a kit
   bug showed up as slightly wrong damage. Punchline, Certified Banger and the party Max HP that Tribbie reads are the exception:
   the game does not cap them, so their slider maximum is taken off.

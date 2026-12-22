@@ -236,6 +236,29 @@ Short procedures. Same idea: write down what you see.
 55. **Elation: does Punchline gained during an Aha Instant survive it?** Use a team where an Elation Skill or an attack inside the
     Instant gives Punchline, and read the counter just after Aha's turn. The sim: no, only the +1 per Elation character is left.
     **Result:**
+56. **Mortenax Blade: does his first Ultimate (Fornax Ex Corpore) refill his energy to full?** Watch the bar right
+    after it. The sim: yes, from the game's script; the text does not say it. **Result:**
+57. **Mortenax Blade's Balefire Bind and Acheron:** in his Zone, does an ally's debuffing attack give Acheron 1
+    Slashed Dream or 2? The sim: 2 (the ally's debuff, and the Bind after it). **Result:**
+58. **Mortenax Blade: does Charge stay when the Zone ends?** The sim: yes. **Result:**
+59. **Balefire Bind, his Taunt and Purgatory (Reforged in Hellfire): when do they count down?** The sim: at the end of
+    the enemy's turn. **Result:**
+60. **Ashveil: does a summon's or memosprite's attack on the Bait make her follow up?** For example Lightning-Lord.
+    The sim: yes. **Result:**
+61. **Ashveil E2:** use the enhanced Follow-Up at 18 Gluttony and read the stacks after. The sim: 9. **Result:**
+62. **The Finale of a Lie: does the 4th Follow-Up restart the 3 turns while the buff is still up?** The sim: yes.
+    **Result:**
+63. **Evernight: when Evey uses Dream, Dissolving, as Dew, does losing her HP give 2 more Memoria?** Read the counter
+    just after. The sim: yes, it starts again at 2. **Result:**
+64. **Evernight E6: how is 30% of the Memoria rounded?** The sim: not rounded. **Result:**
+65. **Arcadia of Woven Dreams: does Netherwing count as an ally on the field?** The sim: yes. **Result:**
+66. **Himeko • Nova: is the Assist Skill use one for the whole team, or one per ally?** Use her Skill, then have two
+    allies try it in a row. The sim: one for the team. **Result:**
+67. **Himeko • Nova: which companions give Verdict and which Decimation?** The sim: Trailblazer, Dan Heng and Sunday
+    give Verdict; March 7th, Welt, Himeko and Evernight give Decimation (from a guide, the text names none).
+    **Result:**
+68. **Himeko • Nova: when are her CRIT DMG and RES PEN from the Talent active?** Look at her CRIT DMG before her first
+    Assist Skill and some turns after. The sim: from the first Assist Skill on, for good. **Result:**
 
 ---
 

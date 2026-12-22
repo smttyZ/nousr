@@ -40,6 +40,10 @@ Columns:
 | 2026-11-16 | Sonnet | Ability and trace levels from the scan (K15); 11 kits level-aware | 472k* | 9* | 3.5* | Clean so far (lead merged, 2,093 pass) | 9 run, all caught | *figures after resuming from a usage limit; earlier part not shown |
 | 2026-12-22 | Sonnet 5.6 | Write: Pela kit + Resolution Shines As Pearls of Sweat | 380k | 52 | 14.0 | Clean (lead read the logic) | 24 run, all caught; lead ran 5 more, all caught | Pilot of `sonnet-kit-pilot.md`. Lead's error: gave it unpinned game data |
 | 2026-12-22 | Sonnet 5.6 | Write: Jiaoqiu kit + Those Many Springs + Prisoner set | 387k | 55 | 19.9 | No wrong numbers; 1 test gap (Ashen Roast's expiry phase), fixed by the lead | 24 run, 23 caught, 1 redundant; lead ran 8 more, 7 caught | Same brief and same data error. One kernel-adapter line to price DoT hits |
+| 2026-12-22 | Sonnet 5.6 | Write: Ashveil kit + The Finale of a Lie, City of Converging Stars, Duran | 371k | 45 | 17.5 | 3 gear items one action late (script not read), fixed by the lead | 36 run, 35 caught, then 36; lead ran 5 more, all caught | Batch brief, 4 agents at once on 2 cores |
+| 2026-12-22 | Sonnet 5.6 | Write: Himeko • Nova kit + A Star That Lights the Night, As Navigator, Fallen Star Anchorage | 201k | 57 | 25.0 | Clean; 1 test gap found by the lead | 30 run, 29 caught, 1 equivalent; lead ran 3 more, 2 caught | Batch brief, 4 agents at once on 2 cores |
+| 2026-12-22 | Sonnet 5.6 | Write: Evernight kit + To Evernight's Stars, Arcadia | 365k | 102 | 25.0 | Light cone's DMG not tied to Noctis, fixed by the lead | 32 run, 31 caught, 1 equivalent; lead ran 5 more, all caught | Batch brief, 4 agents at once on 2 cores |
+| 2026-12-22 | Sonnet 5.6 | Write: Mortenax Blade kit + Reforged in Hellfire, Divine-Querying Master Smith | 270k | 81 | 27.4 | Clean; energy store left out for lack of a hook, added by the lead | 33 run, 33 caught; lead ran 6 more, 4 caught | Batch brief, 4 agents at once on 2 cores |
 
 ## Side sessions
 

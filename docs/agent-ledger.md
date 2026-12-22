@@ -38,6 +38,8 @@ Columns:
 | 2026-11-16 | Sonnet | Contributor docs: CONTRIBUTING, AGENTS, public CLAUDE.md, templates | 115k | 19 | 2.6 | Clean; its copy started from main, not the sprint branch (README conflict, resolved by lead) | — | Docs only |
 | 2026-11-16 | Sonnet | 7 relic/planar set modules for scanned gear | 302k | 108 | 23.2 | Clean so far (lead merged, 2,033 pass); infers "Ultimate on an ally" heuristically | all 8 files mutated, all caught | Its copy started from main |
 | 2026-11-16 | Sonnet | Ability and trace levels from the scan (K15); 11 kits level-aware | 472k* | 9* | 3.5* | Clean so far (lead merged, 2,093 pass) | 9 run, all caught | *figures after resuming from a usage limit; earlier part not shown |
+| 2026-12-22 | Sonnet 5.6 | Write: Pela kit + Resolution Shines As Pearls of Sweat | 380k | 52 | 14.0 | Clean (lead read the logic) | 24 run, all caught; lead ran 5 more, all caught | Pilot of `sonnet-kit-pilot.md`. Lead's error: gave it unpinned game data |
+| 2026-12-22 | Sonnet 5.6 | Write: Jiaoqiu kit + Those Many Springs + Prisoner set | 387k | 55 | 19.9 | No wrong numbers; 1 test gap (Ashen Roast's expiry phase), fixed by the lead | 24 run, 23 caught, 1 redundant; lead ran 8 more, 7 caught | Same brief and same data error. One kernel-adapter line to price DoT hits |
 
 ## Side sessions
 

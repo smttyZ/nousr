@@ -1,4 +1,6 @@
 import { AlongThePassingShore } from './alongThePassingShore'
+import { ThoseManySprings } from './thoseManySprings'
+import { PrisonerInDeepConfinement } from './prisonerInDeepConfinement'
 import { DanceDanceDance } from './danceDanceDance'
 import { createRegistry, setWithoutBehaviour } from './equipment'
 import { EternalCalculus } from './eternalCalculus'
@@ -41,6 +43,7 @@ import { FleetOfTheAgeless } from './fleetOfTheAgeless'
 import { PanCosmicCommercialEnterprise } from './panCosmicCommercialEnterprise'
 
 export * from './equipment'
+export { ThoseManySprings, PrisonerInDeepConfinement }
 export { AlongThePassingShore, DanceDanceDance, EternalCalculus, PioneerDiverOfDeadWaters, TodayIsAnotherPeacefulDay }
 export { GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories, ResolutionShinesAsPearlsOfSweat }
 export { MemorysCurtainNeverFalls, PastAndFuture, TrendOfTheUniversalMarket }
@@ -94,4 +97,5 @@ export const EQUIPMENT = createRegistry([AlongThePassingShore, DanceDanceDance, 
   MakeFarewellsMoreBeautiful, TheStorysNextPage, ThisLoveForever, TheGreatCosmicEnterprise,
   TheAshblazingGrandDuke, RutilantArena, TheWondrousBananAmusementPark, ScholarLostInErudition, GeniusOfBrilliantStars, WarriorGoddessOfSunAndThunder, BrokenKeel, SacerdosRelivedOrdeal, SelfEnshroudedRecluse, LushakaTheSunkenSeas, BoneCollectionsSereneDemesne, PoetOfMourningCollapse, GiantTreeOfRaptBrooding, WorldRemakingDeliverer, AmphoreusTheEternalLand,
   GuardOfWutheringSnow, EagleOfTwilightLine, LongevousDisciple, MessengerTraversingHackerspace, WatchmakerMasterOfDreamMachinations, FleetOfTheAgeless, PanCosmicCommercialEnterprise,
+  ThoseManySprings, PrisonerInDeepConfinement,
 ])

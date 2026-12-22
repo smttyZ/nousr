@@ -64,6 +64,9 @@ Use a reviewed kit as the model: `src/kits/castorice.ts` and `src/kits/castorice
    switches (conditionals) the kernel reads and how it prices each hit (hit indexes such as BASIC 0, SKILL 0/1).
    Your kit supplies the live value of each switch; the kernel does the maths. Note every place where the game text
    and Fribbels differ, and which one the kit follows.
+   Then add the character to `ROSTER` in `tools/gamedata/level-tables.mjs` and in `src/levels/levelTables.test.ts`, and run
+   `node tools/gamedata/level-tables.mjs` to write `data/levels/<id>.json`. Use the game data commit the other tables name
+   (`node tools/gamedata/fetch.mjs <commit>`). The tests that count kits and standard builds need the new number too.
 3. **Write `src/kits/<name>.ts`** with the same structure as Castorice's:
    - A header comment that names the sources (the game id and `kit-text.mjs` command, the Fribbels file), lists each
      ability with what the kit does, and explains each modelling reading.

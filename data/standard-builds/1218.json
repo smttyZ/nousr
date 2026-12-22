@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1218",
+  "ability_version": 0,
+  "name": "Jiaoqiu",
+  "notes": "DRAFT, MOSTLY GUESS. Fribbels has no scoring.simulation() for Jiaoqiu: only substat weights, main-stat options and optimizer presets (vendor/hsr-optimizer/src/lib/conditionals/character/1200/Jiaoqiu.ts, scoring()). Every GUESS is a choice Fribbels does not make. Intended light cone: Those Many Springs (23029), Fribbels' default.",
+  "relic_sets": {
+    "four_piece": { "set_id": "116", "name": "Prisoner in Deep Confinement" },
+    "notes": "GUESS. Fribbels lists no sets; its only hint is the PRISONER_SET preset (an optimizer conditional, not a recommendation). His Ashen Roast is a DoT, so the 4-piece ignores 6% DEF on a roasted enemy."
+  },
+  "ornament_set": {
+    "set_id": "303",
+    "name": "Pan-Cosmic Commercial Enterprise",
+    "notes": "GUESS. +10% Effect Hit Rate and ATK from EHR; he has EHR in abundance."
+  },
+  "main_stats": {
+    "Body": "Effect Hit Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Fire DMG Boost",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "Body EHR and Feet SPD are Fribbels' only options. GUESS: Sphere Fire DMG (Fribbels lists none). GUESS: Rope Energy Regeneration Rate over ATK% (Fribbels lists both); Ultimate uptime keeps the Zone up."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint 20000/150, two turns in the first cycle, as for the other supports. Faster builds are common for Acheron teams; Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": { "SPD": 1, "ATK%": 12, "ATK": 5, "CRIT Rate": 3, "CRIT DMG": 3 },
+    "priority": ["ATK%", "ATK", "CRIT Rate", "CRIT DMG", "Effect Hit Rate"],
+    "notes": "GUESS, all of it. Most of his damage is the DoT, which scales on ATK and cannot crit. Effect Hit Rate needs no rolls: traces 28% + body 43% + light cone 60% + ornament 10% is past Hearth Kindle's 140% cap."
+  }
+}

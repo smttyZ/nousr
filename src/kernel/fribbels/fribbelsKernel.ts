@@ -214,8 +214,8 @@ function hitOutput(hit: Hit): HitResult['output'] {
 
 /**
  * The multiple of ATK, HP and DEF Fribbels multiplies this hit by (damageCalculator.ts,
- * calculateInitialDamage), with the tick coefficient Additional DMG hits carry. Only the Crit and
- * Additional damage functions are priced this way. A hit that adds a Break Effect or Elation term to
+ * calculateInitialDamage), with the tick coefficient Additional DMG and DoT hits carry. Only the Crit,
+ * Additional and DoT damage functions are priced this way. A hit that adds a Break Effect or Elation term to
  * its ATK multiple, or that is not damage, has no plain multiple: undefined.
  */
 function hitScaling(hit: Hit): number | undefined {
@@ -223,7 +223,8 @@ function hitScaling(hit: Hit): number | undefined {
   let tick = 1
   if (hit.damageFunctionType === DamageFunctionType.Crit) {
     if (hit.beScaling != null || hit.elationAtkScaling != null) return undefined
-  } else if (hit.damageFunctionType === DamageFunctionType.Additional) {
+  } else if (hit.damageFunctionType === DamageFunctionType.Additional || hit.damageFunctionType === DamageFunctionType.Dot) {
+    // A DoT hit (Jiaoqiu's Ashen Roast) is a plain multiple too (DotDamageFunction); its effect chance factor stays in `damage`.
     tick = hit.tickCoefficient ?? 1
   } else if (hit.damageFunctionType === DamageFunctionType.HealTally) {
     // Damage = a referenced heal hit's value x healTallyScaling x the damage multipliers (Fribbels'

@@ -407,6 +407,12 @@ export class Battle {
   private readonly damageByAbility: Record<string, Record<string, number>> = {}
   private readonly tieRecords = new Map<string, TieRecord>()
   private readonly summonMap = new Map<UnitId, SummonSpec>()
+  /** The summon whose turn it is. */
+  private summonActing: SummonSpec | undefined
+  /** The Basic ATK, Skill or other action the policy has a member use now, for `repeatAction`. */
+  private using: { unit: string, action: string, target: UnitId | undefined } | undefined
+  /** The member whose Skill Point costs are waived, during `repeatAction`. */
+  private free: string | undefined
   /** Cyrene's effect per ally (`cyreneEffect`, `setCyreneEffect`). */
   private readonly cyreneEffects = new Map<string, { active: boolean, source: string }>()
   private readonly memospriteMap = new Map<UnitId, MemospriteSpec>()
@@ -512,6 +518,7 @@ export class Battle {
 
   /** The team consumes `n` Skill Points. `by` as for `gainSkillPoints`. */
   spendSkillPoints(n: number, by: UnitId | undefined = this.current?.actor): void {
+    if (this.free !== undefined && by === this.free) return
     const before = this.skillPointCount
     if (n > before + 1e-9) throw new Error(`Tried to spend ${n} skill points with ${before}`)
     this.skillPointCount = Math.max(0, before - n)
@@ -687,12 +694,12 @@ export class Battle {
   }
 
   /**
-   * Where the extra hit `id` (an `ExtraHit` a teammate's `teammateState` gives `attacker`, K23) stands in the kernel's
-   * 'EXTRA' hit list for `attacker`, for a part's `hit`. Stops with an error when no teammate gives that hit now.
+   * Where the extra hit `id` (an `ExtraHit` from `attacker`'s own `attackerState`, or one a teammate's `teammateState` gives it, K23)
+   * stands in the kernel's 'EXTRA' hit list for `attacker`, for a part's `hit`. Stops with an error when nothing gives that hit now.
    */
   extraHitIndex(attacker: string, id: string, enemy: UnitId = this.primary): number {
     const index = this.collectExtraHits(this.member(attacker), enemy).findIndex((hit) => hit.id === id)
-    if (index < 0) throw new Error(`No extra hit "${id}" for ${attacker}: no teammate's teammateState gives it in the current state`)
+    if (index < 0) throw new Error(`No extra hit "${id}" for ${attacker}: neither its own attackerState nor a teammate's teammateState gives it in the current state`)
     return index
   }
 
@@ -779,8 +786,12 @@ export class Battle {
     this.reactingTo = undefined
     // Read before the body: a memosprite can leave during its own action (Evey's Dew).
     const owner = this.memospriteMap.get(actor)?.owner
+    // The summon's own action, not a reaction to it by someone else.
+    const acting = outer === undefined && outerReaction === undefined ? this.summonActing : undefined
+    const summon = acting !== undefined && (actor === acting.id || actor === acting.owner) ? acting.id : undefined
+    const who = { actor, ...(owner !== undefined && { owner }), ...(summon !== undefined && { summon }) }
     try {
-      this.timeline.bus.emit('actionStarted', { actor, ...(owner !== undefined && { owner }), action, kind })
+      this.timeline.bus.emit('actionStarted', { ...who, action, kind })
       body()
       // "After ... attacks": once per action, however many attack calls it made, and part of the action.
       for (const [attacker, enemies] of mine.brokenToughness) {
@@ -800,8 +811,7 @@ export class Battle {
     const debuffChance: Record<UnitId, number> = {}
     for (const enemy of mine.debuffed) debuffChance[enemy] = Math.min(1, Math.max(0, 1 - (mine.debuffMiss.get(enemy) ?? 1)))
     const event = {
-      actor,
-      ...(owner !== undefined && { owner }),
+      ...who,
       action,
       kind,
       serial: mine.serial,
@@ -1372,7 +1382,12 @@ export class Battle {
     if (summon) {
       // The owner's kit runs it; no policy rule is read for a summon.
       this.ultimateWindow()
-      if (this.summonMap.has(summon.id)) summon.takeTurn(turn)
+      this.summonActing = summon
+      try {
+        if (this.summonMap.has(summon.id)) summon.takeTurn(turn)
+      } finally {
+        this.summonActing = undefined
+      }
       this.ultimateWindow()
       return
     }
@@ -1393,8 +1408,31 @@ export class Battle {
           `${this.skillPointCount} skill points). Add an unconditional fallback such as a basic attack.`,
       )
     }
-    member.instance.actions[rule.use]!.use(rule.target)
+    this.using = { unit: member.key, action: rule.use, target: rule.target }
+    try {
+      member.instance.actions[rule.use]!.use(rule.target)
+    } finally {
+      this.using = undefined
+    }
     this.ultimateWindow()
+  }
+
+  /**
+   * Has `unit` use the action it is using on its turn once more, on the same target and at no Skill Point cost (Cerydra's Coup de Main,
+   * from `actionStarted`: the copy comes before the original). It is the kit's own action, so its damage, energy and everything that
+   * reacts to it come with it. The caller must not answer the copy's own `actionStarted`. Returns false when `unit` is not using an
+   * action of its turn (a technique, a follow-up), which cannot be repeated.
+   */
+  repeatAction(unit: string): boolean {
+    const { using, free } = this
+    if (using === undefined || using.unit !== unit) return false
+    this.free = unit
+    try {
+      this.member(unit).instance.actions[using.action]!.use(using.target)
+    } finally {
+      this.free = free
+    }
+    return true
   }
 
   private ultimateWindow(): void {
@@ -1554,6 +1592,7 @@ export class Battle {
       // 'self' buff changes only that teammate, so it does not reach the attacker's damage. Extra hits (K23) are the
       // teammates' gifts to the attacker, merged in the same pass.
       injectedBuffs.push(...(state.injectedBuffs ?? []))
+      extraHits.push(...(state.extraHits ?? []))
       teammates = this.members
         .filter((m) => m !== attacker)
         .map((m) => {
@@ -1606,14 +1645,15 @@ export class Battle {
     return result
   }
 
-  /** The extra hits the teammates give `attacker` against `enemy` now, in the order a request lists them (K23). */
+  /** The extra hits `attacker` has against `enemy` now, its own and then those the teammates give it, in the order a request lists them (K23). */
   private collectExtraHits(attacker: Member, enemy: UnitId): ExtraHit[] {
     if (this.collectingState) {
-      throw new Error("Battle.extraHitIndex was called while the battle was collecting a kit's teammateState: ask it from an action instead")
+      throw new Error("Battle.extraHitIndex was called while the battle was collecting a kit's attackerState or teammateState: ask it from an action instead")
     }
     this.collectingState = true
     const extraHits: ExtraHit[] = []
     try {
+      extraHits.push(...(attacker.instance.attackerState(enemy).extraHits ?? []))
       for (const m of this.members) if (m !== attacker) extraHits.push(...(m.instance.teammateState(attacker, enemy).extraHits ?? []))
     } finally {
       this.collectingState = false
@@ -1625,7 +1665,7 @@ export class Battle {
   private checkExtraHits(attacker: Member, extraHits: readonly ExtraHit[]): void {
     const seen = new Set<string>()
     for (const hit of extraHits) {
-      if (seen.has(hit.id)) throw new Error(`Two teammates give ${attacker.key} an extra hit with the id "${hit.id}": ids must be unique`)
+      if (seen.has(hit.id)) throw new Error(`${attacker.key} has two extra hits with the id "${hit.id}": ids must be unique`)
       seen.add(hit.id)
     }
   }

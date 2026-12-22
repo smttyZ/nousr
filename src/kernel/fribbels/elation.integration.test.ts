@@ -58,4 +58,53 @@ describe('Elation DMG through the Fribbels adapter', () => {
     expect(more('ELATION', 0.4) - 1).toBeCloseTo(2 * (more('ELATION', 0.2) - 1), 6)
     expect(more('ELATION', 0.2)).toBeGreaterThan(1.05)
   })
+
+  it('reports the Elation of the attacker', () => {
+    const at = (value: number) => kernel.actionDamage(request({ skillZoneActive: false }, [{ stat: 'ELATION', value, target: 'self', label: 'test' }])).stats.ELATION!
+    expect(at(0.3) - at(0)).toBeCloseTo(0.3, 9)
+  })
+
+  it("gives a hit that scales with ATK and Elation the multiple it comes to (Sparxie's Ultimate: 60% of her Elation + 50%)", () => {
+    const at = (value: number) => {
+      const r = request({}, [{ stat: 'ELATION', value, target: 'self', label: 'test' }])
+      const answer = kernel.actionDamage({ ...r, attacker: { characterId: '1501', lightConeId: '20000', eidolon: 0, superimposition: 1 } })
+      return { hit: answer.hits.ULT![0]!, elation: answer.stats.ELATION! }
+    }
+    const [low, high] = [at(0), at(0.5)]
+    for (const { hit, elation } of [low, high]) expect(hit.scaling).toBeCloseTo(0.6 * elation + 0.5, 9)
+    expect(high.elation).toBeGreaterThan(low.elation)
+    // The price per 100% stays the same: the multiple is all that moved.
+    expect(high.hit.damage / high.hit.scaling!).toBeCloseTo(low.hit.damage / low.hit.scaling!, 6)
+  })
+
+  describe("an Elation hit a teammate gives (Yao Guang's Great Boon on Pearl's Basic ATK)", () => {
+    const pearl = (yaoGuang: ConditionalValues, extra: Partial<DamageRequest> = {}): DamageRequest => {
+      const base = request({})
+      return {
+        ...base,
+        attacker: { characterId: '1503', lightConeId: '20000', eidolon: 0, superimposition: 1 },
+        teammates: [{ characterId: '1502', lightConeId: '20000', eidolon: 0, superimposition: 1, characterConditionals: { skillZoneActive: false, consumesSkillPoints: false, teammateCertifiedBangerStacks: 40, ...yaoGuang } }],
+        ...extra,
+      }
+    }
+    // Her Elation above the attacker's (3), and below it (0): the higher of the two counts.
+    for (const minElation of [0, 3]) {
+      it(`is Fribbels' own number with her Elation at ${minElation}`, () => {
+        const own = kernel.actionDamage(pearl({ certifiedBanger: true, teammateElationValue: minElation }))
+        const without = kernel.actionDamage(pearl({ certifiedBanger: false, teammateElationValue: minElation }))
+        const added = own.hits.BASIC!.slice(without.hits.BASIC!.length)
+        expect(added).toHaveLength(1)
+        const mine = kernel.actionDamage(
+          pearl({ certifiedBanger: false, teammateElationValue: minElation }, { extraHits: [{ id: 'boon', damageType: 'ELATION', multiple: added[0]!.scaling!, punchline: 40, minElation }] }),
+        )
+        expect(mine.hits.EXTRA![0]!.scaling).toBeCloseTo(added[0]!.scaling!, 12)
+        expect(mine.hits.EXTRA![0]!.damage).toBeCloseTo(added[0]!.damage, 4)
+      })
+    }
+
+    it('refuses a bad number', () => {
+      const bad = (fields: object) => () => kernel.actionDamage(pearl({}, { extraHits: [{ id: 'boon', damageType: 'ELATION', multiple: 1, punchline: 40, ...fields }] }))
+      for (const field of ['multiple', 'punchline', 'minElation']) expect(bad({ [field]: -1 })).toThrow(`${field} must be 0 or more`)
+    })
+  })
 })

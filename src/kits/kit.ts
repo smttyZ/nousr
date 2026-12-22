@@ -60,6 +60,11 @@ export interface AttackerState {
    * `'self'` or `'team'` target both reach the attacker here.
    */
   injectedBuffs?: InjectedBuff[]
+  /**
+   * Additional DMG of this character's own that Fribbels has no hit for (Cerydra's Talent). Deal it like a teammate's
+   * (`TeammateState.extraHits`): ability 'EXTRA', with `battle.extraHitIndex`.
+   */
+  extraHits?: ExtraHit[]
 }
 
 /** What the damage kernel needs to know about this character when a teammate attacks. */

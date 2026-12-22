@@ -165,6 +165,7 @@ export class FribbelsKernel implements ScenarioKernel {
       OHB: x.a[StatKey.OHB]!,
       // Weakness Break Efficiency as a fraction, which the runner multiplies an attack's toughness damage by (K7).
       breakEfficiency: x.a[StatKey.BREAK_EFFICIENCY_BOOST]!,
+      ELATION: x.a[StatKey.ELATION]!,
     }
     const damage: Record<string, number> = {}
     for (const [ability, value] of Object.entries(actionDamage ?? {})) {
@@ -181,14 +182,14 @@ export class FribbelsKernel implements ScenarioKernel {
       for (const hit of action.hits ?? []) {
         // An extra hit rides on a host action of Fribbels' (see `extraHitModifier`) and is reported as ability EXTRA below.
         if (extraHitObjects.has(hit)) continue
-        const scaling = hitScaling(hit)
+        const scaling = hitScaling(hit, stats)
         const output = hitOutput(hit)
         list.push({ damage: x.getHitRegisterValue(hit.registerIndex), ...(output !== undefined && { output }), ...(scaling !== undefined && { scaling }) })
       }
     }
     if (extra.hits.length > 0) {
       hits[EXTRA_ABILITY] = extra.hits.map((hit) => {
-        const scaling = hitScaling(hit)
+        const scaling = hitScaling(hit, stats)
         return { damage: x.getHitRegisterValue(hit.registerIndex), ...(scaling !== undefined && { scaling }) }
       })
       damage[EXTRA_ABILITY] = hits[EXTRA_ABILITY].reduce((sum, hit) => sum + hit.damage, 0)
@@ -225,14 +226,17 @@ function hitOutput(hit: Hit): HitResult['output'] {
 /**
  * The multiple of ATK, HP and DEF Fribbels multiplies this hit by (damageCalculator.ts,
  * calculateInitialDamage), with the tick coefficient Additional DMG and DoT hits carry. Only the Crit,
- * Additional and DoT damage functions are priced this way. A hit that adds a Break Effect or Elation term to
- * its ATK multiple, or that is not damage, has no plain multiple: undefined.
+ * Additional and DoT damage functions are priced this way. A hit that adds a share of Break Effect or Elation to its ATK
+ * multiple (Sparxie's Ultimate: 60% of her Elation + 50%) has the multiple it comes to now; a kit works out the same one from
+ * `Battle.combatStats`. A hit that is not damage has none: undefined.
  */
-function hitScaling(hit: Hit): number | undefined {
+function hitScaling(hit: Hit, stats: CombatStats): number | undefined {
   if (hit.outputTag !== OutputTag.DAMAGE) return undefined
   let tick = 1
+  let fromStats = 0
   if (hit.damageFunctionType === DamageFunctionType.Crit) {
-    if (hit.beScaling != null || hit.elationAtkScaling != null) return undefined
+    if (hit.beScaling != null) fromStats += hit.beScaling * Math.min(hit.beCap ?? Infinity, stats.BE)
+    if (hit.elationAtkScaling != null) fromStats += hit.elationAtkScaling * stats.ELATION!
   } else if (hit.damageFunctionType === DamageFunctionType.Additional || hit.damageFunctionType === DamageFunctionType.Dot) {
     // A DoT hit (Jiaoqiu's Ashen Roast) is a plain multiple too (DotDamageFunction); its effect chance factor stays in `damage`.
     tick = hit.tickCoefficient ?? 1
@@ -247,7 +251,7 @@ function hitScaling(hit: Hit): number | undefined {
   } else {
     return undefined
   }
-  return ((hit.atkScaling ?? 0) + (hit.hpScaling ?? 0) + (hit.defScaling ?? 0)) * tick
+  return ((hit.atkScaling ?? 0) + fromStats + (hit.hpScaling ?? 0) + (hit.defScaling ?? 0)) * tick
 }
 
 /**
@@ -343,7 +347,13 @@ function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], s
     const name = `Extra hit "${hit.id}"`
     if (ids.has(hit.id)) throw new Error(`${name}: the id is used twice in one request`)
     ids.add(hit.id)
-    if (hit.damageType !== 'ADDITIONAL') throw new Error(`${name}: damage type must be 'ADDITIONAL', got ${String(hit.damageType)}`)
+    if (hit.damageType === 'ELATION') {
+      for (const [field, value] of [['multiple', hit.multiple], ['punchline', hit.punchline], ['minElation', hit.minElation ?? 0]] as const) {
+        if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) throw new Error(`${name}: ${field} must be 0 or more, got ${String(value)}`)
+      }
+      continue
+    }
+    if (hit.damageType !== 'ADDITIONAL') throw new Error(`${name}: damage type must be 'ADDITIONAL' or 'ELATION', got ${String((hit as ExtraHit).damageType)}`)
     if (hit.scalingStat !== 'ATK' && hit.scalingStat !== 'HP' && hit.scalingStat !== 'DEF') {
       throw new Error(`${name}: scaling stat must be 'ATK', 'HP' or 'DEF', got ${String(hit.scalingStat)}`)
     }
@@ -367,6 +377,19 @@ function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], s
       if (action.actionIndex !== hostIndex) return
       const element = ElementTag[context.element as keyof typeof ElementTag]
       for (const extraHit of extraHits) {
+        if (extraHit.damageType === 'ELATION') {
+          const hit = HitDefinitionBuilder.elation()
+            .damageType(DamageTag.ELATION)
+            .damageElement(element)
+            .elationScaling(extraHit.multiple)
+            .punchlineStacks(extraHit.punchline)
+            .recorded(false)
+            .build() as Hit
+          if (extraHit.minElation !== undefined) (hit as ElationHit).minElationOverride = extraHit.minElation
+          action.hits!.push(hit)
+          slot.hits.push(hit)
+          continue
+        }
         const builder = HitDefinitionBuilder.standardAdditional()
           .damageElement(extraHit.element !== undefined ? EXTRA_HIT_ELEMENTS[extraHit.element]! : element)
           .recorded(false)
@@ -587,9 +610,10 @@ type SliderRanges = ReadonlyMap<string, { min: number; max: number }>
 
 /**
  * Amounts the game does not cap, whose slider maximum in Fribbels is only the length of the slider in its UI: Punchline (100 or 200,
- * depending on the character; a fixed Aha Instant at Aeon ★ Aha's E6 alone counts 100) and the party's Max HP for Tribbie (50,000).
+ * depending on the character; a fixed Aha Instant at Aeon ★ Aha's E6 alone counts 100), Yao Guang's Elation (200%) and the party's
+ * Max HP for Tribbie (50,000).
  */
-const UNCAPPED_SLIDERS = new Set(['alliesMaxHp', 'punchlineStacks', 'certifiedBangerStacks', 'teammateCertifiedBangerStacks', 'highestAllyPartyTrick'])
+const UNCAPPED_SLIDERS = new Set(['alliesMaxHp', 'punchlineStacks', 'certifiedBangerStacks', 'teammateCertifiedBangerStacks', 'teammateElationValue', 'highestAllyPartyTrick'])
 
 /** Takes the maximum off those sliders in every character's controller. Process-wide, once, like the registries it changes. */
 function liftUncappedSliders(): void {

@@ -146,15 +146,15 @@ describe('an Aha Instant', () => {
     expect(ends).toEqual([{ punchline: 12, extra: false, participants: ['b', 'a'], dealt: 2000 }])
   })
 
-  it('puts an order of Infinity last, and lets it read what the Instant has dealt so far', () => {
+  it('puts a `last` one last whatever its Participant ID, and lets it read what the Instant has dealt so far', () => {
     const log: Array<[string, ElationSkillUse, number | undefined]> = []
     const dealt: number[] = []
-    const last = elated(Infinity, log)
+    const last = elated(0, log)
     const reader: Kit = {
       ...last,
       create: (battle, self) => {
         const instance = last.create(battle, self)
-        return { ...instance, elationSkill: { order: Infinity, use: (use) => { dealt.push(use.dealt()); instance.elationSkill!.use(use); dealt.push(use.dealt()) } } }
+        return { ...instance, elationSkill: { order: 0, last: true, use: (use) => { dealt.push(use.dealt()); instance.elationSkill!.use(use); dealt.push(use.dealt()) } } }
       },
     }
     const t = setup([['aeon', reader, 100], ['a', elated(5, log, (battle) => {
@@ -263,5 +263,76 @@ describe('Aha on the timeline', () => {
     expect(inOrder()).toBe(true)
     elation.advanceAha(0.2)
     expect(battle.timeline.gauge(AHA)).toBeCloseTo(8000, 9)
+  })
+})
+
+describe('what a kit can change about an Instant', () => {
+  it('a natural Instant follows the live count: Punchline gained in it counts for the Elation Skills after it, and is consumed', () => {
+    const log: Array<[string, ElationSkillUse, number | undefined]> = []
+    const gains = elated(1, log, (battle) => battle.elation.gainPunchline(10, 'a'))
+    const t = setup([['a', gains, 100], ['b', elated(2, log), 100]])
+    t.elation.start()
+    t.elation.gainPunchline(28)
+    t.ahaTurn()
+    // 2 at the start and 28: the first Skill counts 30, the second 40. Certified Banger is worth 40.
+    expect(log.map(([key, use, accounted]) => [key, use.punchline, accounted])).toEqual([['a', 30, 30], ['b', 40, 40]])
+    expect([t.starts.at(-1)!.punchline, t.ends.at(-1)!.punchline]).toEqual([30, 40])
+    expect(t.elation.certifiedBanger('b')).toBe(20 + 40)
+    expect(t.elation.punchline).toBe(2)
+  })
+
+  it('a fixed one keeps its amount, says who gave it, and leaves what is gained in it', () => {
+    const log: Array<[string, ElationSkillUse, number | undefined]> = []
+    const gains = elated(1, log, (battle) => battle.elation.gainPunchline(10, 'a'))
+    const t = setup([['a', gains, 100], ['b', elated(2, log), 100]])
+    t.elation.start()
+    t.elation.grantFixedInstant({ punchline: 20, by: 'b' })
+    t.ahaTurn(true)
+    expect(log.map(([, use]) => use.punchline)).toEqual([20, 20])
+    expect(t.starts.at(-1)).toEqual({ punchline: 20, extra: true, by: 'b' })
+    expect(t.ends.at(-1)).toMatchObject({ punchline: 20, extra: true, by: 'b' })
+    expect(t.elation.punchline).toBe(2 + 10 + 2)
+    t.elation.grantFixedInstant({ punchline: 20 })
+    t.ahaTurn(true)
+    expect('by' in t.starts.at(-1)!).toBe(false)
+  })
+
+  it("a character's Certified Banger can last longer, whoever gives it", () => {
+    const t = setup([['a', elated(1, []), 100], ['b', elated(2, []), 100]])
+    t.elation.setBangerTurns('a', 3)
+    t.elation.start()
+    const end = (unit: string, serial: number) => t.battle.timeline.modifiers.tick({ unit, serial, index: serial, at: 0, cycle: 1 }, 'turnEnd')
+    for (const serial of [1, 2]) for (const unit of ['a', 'b']) end(unit, serial)
+    expect([t.elation.certifiedBanger('a'), t.elation.certifiedBanger('b')]).toEqual([20, 0])
+    end('a', 3)
+    expect(t.elation.certifiedBanger('a')).toBe(0)
+    for (const turns of [0, 1.5]) expect(() => t.elation.setBangerTurns('a', turns)).toThrow('whole number of turns')
+  })
+
+  it("a kit can take part of someone else's Certified Banger before it lands", () => {
+    const t = setup([['a', elated(1, []), 100], ['b', elated(2, []), 100]])
+    t.elation.shareCertifiedBanger('b.half', (unit, points) => {
+      if (unit !== 'a') return points
+      t.elation.gainCertifiedBanger('b', points / 2)
+      return points / 2
+    })
+    const gained: number[] = []
+    t.battle.timeline.bus.on('certifiedBangerGained', (e) => e.unit === 'a' && gained.push(e.points))
+    t.elation.start()
+    expect([t.elation.certifiedBanger('a'), t.elation.certifiedBanger('b')]).toEqual([10, 30])
+    expect(gained).toEqual([10])
+    expect(() => t.elation.shareCertifiedBanger('b.half', (_, points) => points)).toThrow('already defined')
+    t.elation.shareCertifiedBanger('bad', (_, points) => points + 1)
+    expect(() => t.elation.gainCertifiedBanger('b', 5)).toThrow('must keep between 0 and 5')
+  })
+
+  it('tells a Certified Banger from other modifiers, for a kit that reacts to one ending', () => {
+    const t = setup([['a', elated(1, []), 100]])
+    const ended: number[] = []
+    t.battle.timeline.bus.on('modifierRemoved', ({ modifier }) => t.elation.isCertifiedBanger(modifier) && ended.push(modifier.stacks))
+    t.elation.start()
+    t.battle.timeline.modifiers.apply({ id: 'other', target: 'a', source: 'a', duration: { turns: 1, tick: 'turnEnd' } })
+    for (const serial of [1, 2]) t.battle.timeline.modifiers.tick({ unit: 'a', serial, index: serial, at: 0, cycle: 1 }, 'turnEnd')
+    expect(ended).toEqual([20])
   })
 })

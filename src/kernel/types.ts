@@ -203,7 +203,24 @@ export type ExtraHitElement = 'Physical' | 'Fire' | 'Ice' | 'Lightning' | 'Wind'
  * stat, CRIT, element and buffs, including hit-level buffs aimed at Additional DMG) and returns it in
  * `DamageResult.hits.EXTRA`, at the position it has in the request's list.
  */
-export interface ExtraHit {
+export type ExtraHit = AdditionalExtraHit | ElationExtraHit
+
+/**
+ * A hit of Elation DMG that a teammate gives the attacker (Yao Guang's Great Boon on every ally attack), priced as the attacker's: its
+ * element, CRIT, merrymake and Elation, or `minElation` when that is higher. Returned in `DamageResult.hits.EXTRA` like the others.
+ */
+export interface ElationExtraHit {
+  id: string
+  damageType: 'ELATION'
+  /** 1.0 is 100% Elation DMG. */
+  multiple: number
+  /** The Punchline (or Certified Banger) taken into account. */
+  punchline: number
+  /** The Elation used when the attacker's own is lower, as a fraction. */
+  minElation?: number
+}
+
+export interface AdditionalExtraHit {
   /** Names the hit in messages and for `Battle.extraHitIndex`. Unique within one request. */
   id: string
   damageType: 'ADDITIONAL'
@@ -259,6 +276,8 @@ export interface CombatStats {
    * `StatKey.BREAK_EFFICIENCY_BOOST`, and `FribbelsKernel` copies it into `stats`.
    */
   breakEfficiency?: number
+  /** Elation, as a fraction. Optional so a fake kernel in a test may leave it out. */
+  ELATION?: number
 }
 
 /**

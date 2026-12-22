@@ -94,7 +94,7 @@ export interface EngineEvents {
    * An action (`actionUsed`) is about to start. For what applies "when X uses its Skill / launches a Follow-Up ATK" and so already
    * holds for that action's own damage (the game's `OnBeforeSkillUse` and `OnBeforeAttack`). What it hit is not known yet.
    */
-  actionStarted: Pick<EngineEvents['actionUsed'], 'actor' | 'owner' | 'action' | 'kind'>
+  actionStarted: Pick<EngineEvents['actionUsed'], 'actor' | 'owner' | 'summon' | 'action' | 'kind'>
   /**
    * An ally finished a Basic ATK, Skill, Ultimate or follow-up. `debuffed` lists the enemies it put a
    * debuff on. `serial` numbers actions from 1.
@@ -117,6 +117,11 @@ export interface EngineEvents {
      * (`damageDealt.attacker` is the owner); `actor` is the memosprite so the log shows who acted.
      */
     owner?: UnitId
+    /**
+     * Set when an untargetable summon did this on its own turn (Lightning-Lord, the Souldragon), which the log books under its owner.
+     * The game's scripts leave these out of "after an ally attacks" (`RemoveBattleEvent`), so a listener for that skips them.
+     */
+    summon?: UnitId
     action: string
     /**
      * 'trigger' is something an ally's effect does on its own that is not an attack (Jiaoqiu's Zone adding a stack when an
@@ -191,10 +196,16 @@ export interface EngineEvents {
   /** The team's Punchline moved. `by` is the character who gained it; absent for the rules' own changes. */
   punchlineChanged: { before: number, after: number, by?: UnitId }
   certifiedBangerGained: { unit: UnitId, points: number }
-  /** An Aha Instant starts, with the Punchline it takes into account. `extra`: an extra turn with a fixed amount, which consumes none. */
-  ahaInstantStart: { punchline: number, extra: boolean }
-  /** It has ended: Certified Banger given, Punchline consumed and the next ones gained. `dealt` is the non-True DMG allies dealt in it. */
-  ahaInstantEnd: { punchline: number, extra: boolean, participants: readonly UnitId[], dealt: number }
+  /**
+   * An Aha Instant starts. `punchline` is the count now: a natural one follows the live count from here, an `extra` one (an extra turn
+   * with a fixed amount, which consumes none) keeps it. `by`: who gave the extra turn; absent for the period's.
+   */
+  ahaInstantStart: { punchline: number, extra: boolean, by?: UnitId }
+  /**
+   * It has ended: Certified Banger given, Punchline consumed and the next ones gained. `punchline` is the count at its end (what the
+   * Certified Banger is worth), `dealt` the non-True DMG allies dealt in it.
+   */
+  ahaInstantEnd: { punchline: number, extra: boolean, by?: UnitId, participants: readonly UnitId[], dealt: number }
   /** The path ascended to this level, or stopped (0). */
   ascensionChanged: { level: 0 | 1 | 2 }
 

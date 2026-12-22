@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { Sets, Stats } from '../../../vendor/hsr-optimizer/src/lib/constants/constants'
 import { EXTRA_ABILITY } from '../types'
-import type { DamageRequest, ExtraHit, KernelBuild, KernelUnit } from '../types'
+import type { DamageRequest, AdditionalExtraHit, ExtraHit, KernelBuild, KernelUnit } from '../types'
 import { FribbelsKernel } from './fribbelsKernel'
 
 /**
@@ -49,7 +49,7 @@ const pela = (basicAtkBuff: boolean): KernelUnit => ({
 })
 const dhpt: KernelUnit = { characterId: '1414', lightConeId: '24002', eidolon: 0, superimposition: 5 }
 
-const atkHit = (id: string, multiple: number, extra: Partial<ExtraHit> = {}): ExtraHit => ({ id, damageType: 'ADDITIONAL', scalingStat: 'ATK', multiple, ...extra })
+const atkHit = (id: string, multiple: number, extra: Partial<AdditionalExtraHit> = {}): ExtraHit => ({ id, damageType: 'ADDITIONAL', scalingStat: 'ATK', multiple, ...extra })
 
 let kernel: FribbelsKernel
 beforeAll(() => {

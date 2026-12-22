@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "8007",
+  "ability_version": 0,
+  "name": "Trailblazer (Remembrance)",
+  "notes": "DRAFT. Source: the supportSimulation metadata in vendor/hsr-optimizer/src/lib/conditionals/character/8000/TrailblazerRemembrance.ts (parts, substats, relicSets, ornamentSets; default light cone 22006 Fly Into a Pink Tomorrow). Every GUESS is a choice Fribbels does not make. Written 2026-12-22 for Smitty to review. 8008, the other Trailblazer, has the same build.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "127",
+      "name": "World-Remaking Deliverer"
+    },
+    "notes": "GUESS: Fribbels' SECOND listed set. Its first, Hero of Triumphant Song, is refused at 4 pieces by this repository's module (src/equipment/heroOfTriumphantSong.ts only accepts wearers whose memosprite actions are all attacks; Mem's Support is not one)."
+  },
+  "ornament_set": {
+    "set_id": "310",
+    "name": "Broken Keel",
+    "notes": "First-listed ornament in Fribbels: +10% Effect RES; at 30% or more, all allies +10% CRIT DMG. The 10%, the 2 fixed rolls and 4 distributed Effect RES rolls clear 30%."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "Fribbels options: Body CRIT DMG, Feet SPD, Sphere HP%/DEF%, Rope Energy Regeneration Rate. GUESS: Sphere HP% (first-listed)."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint: 20000/150 = 133.33 SPD, so 133.34 gives 2 turns in the first 150 AV cycle. Fribbels lists SPD in its substats with no stated target."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 10,
+      "SPD": 1,
+      "Effect RES": 4,
+      "HP%": 5,
+      "DEF%": 4
+    },
+    "priority": [
+      "CRIT DMG",
+      "Effect RES",
+      "HP%",
+      "DEF%"
+    ],
+    "notes": "GUESS, not computed with the kernel. Fribbels substats: CRIT DMG, SPD, Effect RES, HP%, DEF%. CRIT DMG to its cap (Mem's aura and damage both scale on it); SPD: 1 roll reaches 133.34; Effect RES: 4 rolls for Broken Keel's 30%; the other 9 split between HP% and DEF%."
+  }
+}

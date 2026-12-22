@@ -17,6 +17,10 @@ import type { Kit, KitInstance } from './kit'
  *   Interest first reaches 10 he only uses Basic ATK; from then on only the Skill, for the rest of the battle. Each action of
  *   another ally (a turn, extra turns and memosprite turns included; not a summon's, not an Ultimate or Follow-Up ATK) gives 1
  *   Interest, each worth SPD +10% of base. The script has no cap on Interest.
+ * - Talent "I Grant You Permission To Strike" (with Saber, 1014, on the team): every attack of his or hers adds 1 to a tally.
+ *   When an action ends with 8 or more, both use the Joint Follow-Up ATK: 400% (440%) of his ATK and 600% (660%) of hers to all
+ *   enemies, he gains 3 Interest, she gets a fixed 120 energy, and her next Ultimate deals 200% (216%) damage. The tally
+ *   restarts at 0, and the joint attack itself does not count.
  * - B1: his Ultimate +2 Interest; another ally's Ultimate +2 Interest and a fixed 30% of the energy it consumed. B2: CRIT DMG
  *   +25% per Interest ever gained, 6 stacks, kept. B3: while he is on the field allies ATK and CRIT DMG +20%, +1% per point of
  *   Max Energy above 140, up to +100% more (Fribbels).
@@ -28,6 +32,7 @@ import type { Kit, KitInstance } from './kit'
  * Text, script and Fribbels:
  * - E6 RES PEN: the text says "ally characters" and the script leaves memosprites out (`RemoveServant`); Fribbels gives it to
  *   the whole team. Followed the text: it is taken off a memosprite's abilities.
+ * - Joint attack: the text and the level table give Saber 600%, Fribbels gives her 400%. Followed the text.
  * - The Skill takes no Skill Point (the text names none; skill row BPNeed -1; Fribbels `skillPointsUsed(0)`).
  *
  * How energy consumed by a teammate is measured: energy at the start of its Ultimate, plus what it gained during it, minus
@@ -40,9 +45,10 @@ import type { Kit, KitInstance } from './kit'
  * IN-GAME CHECK: which phase counts down King's Acknowledgement and King's Burden. Read as the end of his turns.
  * IN-GAME CHECK: whether King's Burden / Golden Rule react to an Ultimate of a departed teammate. Such an Ultimate cannot happen.
  *
+ * IN-GAME CHECK: the joint attack's row (150905) lists +10 energy, which its text does not name. Given to him, as for other
+ *   Follow-Up ATKs.
+ *
  * NOT MODELLED:
- * - The Joint Follow-Up ATK with Saber (1014) (talent "I Grant You Permission To Strike"): there is no Saber kit. The kit refuses
- *   a team with her. The script only starts it when she is in the team.
  * - The Technique's 200% ATK hit on entering combat.
  * - Being Charmed (the Skill row 150909).
  * - B3 and Cosmic Life Sciences read Max Energy from the character's data, not from a cap another effect raised.
@@ -78,6 +84,12 @@ const TOUGHNESS_SKILL = 60
 const TOUGHNESS_SKILL_ADJACENT = 30
 const TOUGHNESS_ULT = 120
 const TOUGHNESS_BOUNCE = 6
+const TOUGHNESS_JOINT = 60
+
+const JOINT_TALLY = 8
+const JOINT_ENERGY = 10
+const JOINT_INTEREST = 3
+const JOINT_SABER_ENERGY = 120
 const BASIC_SPLIT = [0.3, 0.3, 0.4]
 const SKILL_SPLIT = [0.1, 0.1, 0.2, 0.2, 0.4]
 
@@ -94,6 +106,10 @@ export function gilgameshScalings(eidolon: number) {
     skillAdjacent: eidolon >= 3 ? 1.54 : 1.4,
     ult: eidolon >= 5 ? 4.4 : 4.0,
     bounce: eidolon >= 5 ? 1.1 : 1.0,
+    joint: eidolon >= 5 ? 4.4 : 4.0,
+    jointSaber: eidolon >= 5 ? 6.6 : 6.0,
+    /** What her next Ultimate's damage becomes. */
+    saberUlt: eidolon >= 5 ? 2.16 : 2.0,
   }
 }
 
@@ -110,9 +126,7 @@ export const Gilgamesh: Kit = {
     const me = self.key
     const e = self.eidolon
     const lv = levelsOf(self)
-    if (battle.members.some((m) => m.kit.characterId === SABER)) {
-      throw new Error("Gilgamesh with Saber: the Joint Follow-Up ATK is not modelled, so this team cannot be simulated")
-    }
+    const saber = battle.members.find((m) => m.kit.characterId === SABER)?.key
     const base = gilgameshScalings(e)
     const s = {
       basic: base.basic * lv.ratio('basic', '150901', 0),
@@ -120,6 +134,11 @@ export const Gilgamesh: Kit = {
       skillAdjacent: base.skillAdjacent * lv.ratio('skill', '150902', 1) + (e >= 2 ? E2_ADJACENT : 0),
       ult: base.ult * lv.ratio('ult', '150903', 0),
       bounce: base.bounce * lv.ratio('ult', '150903', 1) + (e >= 6 ? E6_BOUNCE : 0),
+    }
+    const joint = {
+      his: base.joint * lv.ratio('talent', '150905', 0),
+      hers: base.jointSaber * lv.ratio('talent', '150905', 1),
+      saberUlt: base.saberUlt * lv.ratio('talent', '150905', 5),
     }
     const defDelta = lv.delta('skill', '150902', 4)
     const burdenDelta = lv.delta('talent', '150904', 2)
@@ -130,6 +149,10 @@ export const Gilgamesh: Kit = {
     let gainedTotal = 0
     let piqued = false
     let golden = 0
+    /** Attacks of his and Saber's since the last joint attack. */
+    let tally = 0
+    /** Saber's next Ultimate has the joint attack's boost. */
+    let saberBoost = false
     /** Teammates in their Ultimate: the energy they held before it and what they gained since. */
     const ultimates = new Map<UnitId, { before: number, gained: number }>()
 
@@ -237,6 +260,31 @@ export const Gilgamesh: Kit = {
       })
     }
 
+    if (saber !== undefined) {
+      const jointAttack = () =>
+        battle.performAction(me, 'joint_attack', 'followUp', () => {
+          party.gainEnergy(me, JOINT_ENERGY)
+          battle.attack({
+            attacker: me,
+            ability: 'UNIQUE',
+            parts: [{ shape: 'aoe', scaling: joint.his, hit: 0, toughness: TOUGHNESS_JOINT }],
+          })
+          battle.attack({ attacker: saber, ability: 'UNIQUE', parts: [{ shape: 'aoe', scaling: joint.hers, hit: 0 }] })
+          // Its own two attacks do not count.
+          tally = 0
+          gainInterest(JOINT_INTEREST)
+          party.gainEnergy(saber, JOINT_SABER_ENERGY, { fixed: true })
+          saberBoost = true
+        })
+      timeline.bus.on('attackResolved', ({ attacker }) => {
+        if (attacker === me || attacker === saber) tally += 1
+      })
+      timeline.bus.on('actionUsed', ({ actor, kind }) => {
+        if (actor === saber && kind === 'ultimate') saberBoost = false
+        if (tally >= JOINT_TALLY && !downed() && !party.get(saber).downed) jointAttack()
+      })
+    }
+
     const conditionals = () => ({
       a6TeamBuff: lv.major(3) && !downed(),
       kingsAcknowledgement: holds(ids.acknowledgement) && !downed(),
@@ -257,6 +305,7 @@ export const Gilgamesh: Kit = {
         kings_acknowledgement: () => holds(ids.acknowledgement),
         kings_burden: () => holds(ids.burden),
         golden_rule: () => golden,
+        attack_tally: () => tally,
       },
 
       attackerState: () => ({
@@ -281,6 +330,11 @@ export const Gilgamesh: Kit = {
           for (const abilityKind of ['MEMO_SKILL', 'MEMO_TALENT']) {
             injected.push({ stat: 'RES_PEN', value: -E6_RES_PEN, target: 'team', abilityKind, label: 'Gilgamesh E6 is for characters only' })
           }
+        }
+        if (saberBoost && attacker.key === saber) {
+          injected.push({
+            stat: 'FINAL_DMG', value: joint.saberUlt - 1, target: 'team', damageType: 'ULT', label: 'Gilgamesh and Saber, Joint Follow-Up ATK',
+          })
         }
         return { characterConditionals: state, injectedBuffs: injected }
       },

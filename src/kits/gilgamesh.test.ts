@@ -122,10 +122,10 @@ function setup(options: Options = {}) {
 
 describe('Gilgamesh: values from the in-game text', () => {
   it('E0, E3 (Skill and Basic), E5 (Ultimate)', () => {
-    const e0 = { basic: 1, skill: 2.8, skillAdjacent: 1.4, ult: 4, bounce: 1 }
+    const e0 = { basic: 1, skill: 2.8, skillAdjacent: 1.4, ult: 4, bounce: 1, joint: 4, jointSaber: 6, saberUlt: 2 }
     expect(gilgameshScalings(0)).toEqual(e0)
     expect(gilgameshScalings(3)).toEqual({ ...e0, basic: 1.1, skill: 3.08, skillAdjacent: 1.54 })
-    expect(gilgameshScalings(5)).toEqual({ ...gilgameshScalings(3), ult: 4.4, bounce: 1.1 })
+    expect(gilgameshScalings(5)).toEqual({ ...gilgameshScalings(3), ult: 4.4, bounce: 1.1, joint: 4.4, jointSaber: 6.6, saberUlt: 2.16 })
   })
   it('energy 360, Destruction, Lightning', () => {
     expect(Gilgamesh).toMatchObject({ characterId: '1509', maxEnergy: 360, path: 'Destruction', element: 'Lightning' })
@@ -431,12 +431,76 @@ describe('Gilgamesh: ability levels', () => {
   })
 })
 
-describe('Gilgamesh with Saber', () => {
-  it('refuses the team', () => {
-    expect(() => setup({}) && new Battle({
-      members: [member('gil', Gilgamesh), member('saber', allyKit(100, '1014'))],
-      policy: [], profile, enemyCount: 1, weaknesses: 'all', cycles: 1, start: { energy: 0, skillPoints: 3, techniques: false }, kernel,
-    })).toThrow(/Saber/)
+describe('Gilgamesh with Saber: "I Grant You Permission To Strike"', () => {
+  const withSaber = (eidolon = 0) => {
+    const unique: DamageKernel = {
+      actionDamage: () => fakeResult({ BASIC: [{ damage: 1000, scaling: 1 }], ULT: [{ damage: 1000, scaling: 1 }], SKILL: [{ damage: 1000, scaling: 1 }], UNIQUE: [{ damage: 1000, scaling: 1 }] }),
+    }
+    const t = setup({
+      eidolon,
+      kernel: unique,
+      members: [member('gil', Gilgamesh, eidolon), member('saber', allyKit(360, '1014')), member('ally', allyKit(100))],
+    })
+    const saber = t.battle.member('saber').instance.actions
+    const attacks: string[] = []
+    t.battle.timeline.bus.on('actionUsed', ({ actor, action }) => attacks.push(`${actor}.${action}`))
+    const boost = () => t.instance.teammateState(t.battle.member('saber'), 'enemy2').injectedBuffs!.filter((b) => b.stat === 'FINAL_DMG')
+    return { ...t, saber, attacks, boost }
+  }
+
+  it('the 8th attack of the two sets it off: 400% and 600% to all, 3 Interest, 120 energy for her, and the tally restarts', () => {
+    const t = withSaber()
+    for (let i = 0; i < 4; i++) t.use('basic')
+    for (let i = 0; i < 3; i++) t.saber.basic!.use()
+    // Others do not count.
+    t.battle.member('ally').instance.actions.basic!.use()
+    expect([t.q('attack_tally'), t.attacks.includes('gil.joint_attack')]).toEqual([7, false])
+    t.battle.party.setEnergy('gil', 0)
+    const from = t.dealt.length
+    t.saber.basic!.use()
+    const joint = t.dealt.slice(from).filter((d) => d.ability === 'UNIQUE')
+    const by = (who: string) => joint.filter((d) => d.attacker === who).map((d) => [d.enemy, Math.round(d.damage)])
+    expect(by('gil')).toEqual([['enemy1', 4000], ['enemy2', 4000], ['enemy3', 4000]])
+    expect(by('saber')).toEqual([['enemy1', 6000], ['enemy2', 6000], ['enemy3', 6000]])
+    expect([t.q('attack_tally'), t.q('interest'), t.me().energy, t.battle.party.get('saber').energy]).toEqual([0, 3, 10, 120])
+    expect(t.attacks.filter((a) => a === 'gil.joint_attack')).toHaveLength(1)
+  })
+
+  it('E5: 440%, 660%, and her Ultimate 216%', () => {
+    expect(gilgameshScalings(5)).toMatchObject({ joint: 4.4, jointSaber: 6.6, saberUlt: 2.16 })
+    const t = withSaber(5)
+    for (let i = 0; i < 8; i++) t.use('basic')
+    expect(t.boost().map((b) => [b.damageType, Number(b.value.toFixed(9))])).toEqual([['ULT', 1.16]])
+  })
+
+  it('her next Ultimate deals 200%, once, and only hers', () => {
+    const t = withSaber()
+    expect(t.boost()).toEqual([])
+    for (let i = 0; i < 8; i++) t.saber.basic!.use()
+    expect(t.boost().map((b) => [b.damageType, b.value])).toEqual([['ULT', 1]])
+    expect(t.teamState().injectedBuffs).toEqual([])
+    t.saber.basic!.use()
+    expect(t.boost()).toHaveLength(1)
+    t.saber.ultimate!.use()
+    expect(t.boost()).toEqual([])
+  })
+
+  it('does not happen with either of them downed', () => {
+    for (const who of ['gil', 'saber']) {
+      const t = withSaber()
+      for (let i = 0; i < 7; i++) t.saber.basic!.use()
+      t.battle.party.takeDamage(who, 1e9, 'test')
+      expect(t.battle.party.get(who).downed).toBe(true)
+      t.battle.attack({ attacker: 'saber', ability: 'BASIC', parts: [{ shape: 'single', scaling: 1, hit: 0 }] })
+      t.battle.member('ally').instance.actions.basic!.use()
+      expect(t.attacks).not.toContain('gil.joint_attack')
+    }
+  })
+
+  it('without her there is no tally', () => {
+    const t = setup()
+    for (let i = 0; i < 9; i++) t.use('basic')
+    expect(t.q('attack_tally')).toBe(0)
   })
 })
 

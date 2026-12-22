@@ -17,6 +17,7 @@ const ROSTER: [string, number][] = [
   ['1308', 0], ['1204', 0], ['1006', 1], ['1004', 1], ['1414', 0], ['1208', 0], ['1313', 0],
   ['1403', 0], ['1512', 0], ['1407', 0], ['1415', 0], ['1409', 0], ['1401', 0], ['1405', 0], ['1106', 0], ['1218', 0],
   ['1510', 0], ['1507', 0], ['1504', 0], ['1413', 0], ['1412', 0], ['1410', 0], ['1408', 0], ['1406', 0],
+  ['1501', 0], ['1502', 0], ['1503', 0], ['1505', 0], ['1506', 0], ['1511', 0], ['1513', 0], ['8009', 0],
 ]
 const fileFor = (id: string, version: number) => `${id}${version ? `_v${version}` : ''}.json`
 
@@ -134,7 +135,7 @@ describe('level tables: minor traces against Fribbels game data', () => {
   const STAT: Record<string, string> = {
     AttackAddedRatio: 'ATK%', DefenceAddedRatio: 'DEF%', HPAddedRatio: 'HP%', SpeedDelta: 'SPD',
     CriticalChanceBase: 'CRIT Rate', CriticalDamageBase: 'CRIT DMG', StatusResistanceBase: 'Effect RES',
-    StatusProbabilityBase: 'Effect Hit Rate', BreakDamageAddedRatioBase: 'Break Effect',
+    StatusProbabilityBase: 'Effect Hit Rate', BreakDamageAddedRatioBase: 'Break Effect', ElationDamageAddedRatioBase: 'Elation',
     ThunderAddedRatio: 'Lightning DMG Boost', IceAddedRatio: 'Ice DMG Boost', WindAddedRatio: 'Wind DMG Boost',
     QuantumAddedRatio: 'Quantum DMG Boost', FireAddedRatio: 'Fire DMG Boost', PhysicalAddedRatio: 'Physical DMG Boost',
     ImaginaryAddedRatio: 'Imaginary DMG Boost',

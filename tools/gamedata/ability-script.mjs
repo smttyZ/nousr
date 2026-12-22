@@ -1,6 +1,9 @@
 // Prints what the game's own ability scripts say about a character: how each hit is labelled, and which event
 // each effect listens for. The second source for a kit, after the in-game text (kit-text.mjs), when the text is ambiguous.
 // Usage: node tools/gamedata/ability-script.mjs <characterId> [--version 1] [--json]      e.g. 1218 for Jiaoqiu
+//        node tools/gamedata/ability-script.mjs --lc <lightConeId> | --set <setId>          e.g. --lc 23056, --set 315
+//        A light cone or set is printed whole, with the noise taken out: its script is short, and the event an effect hangs on
+//        (OnBeforeAttack, OnAfterSkillUse ...) is what the text leaves open. OnBefore... already holds for that same action.
 //        --version 1 reads the buffed ("Nova Flare") script. --json prints the script file's path instead, to read it whole.
 // Needs AvatarConfig in .gamedata/. The script is downloaded from the commit named in .gamedata/SOURCE.txt.
 //
@@ -11,7 +14,11 @@ import { basename } from 'node:path'
 import { parseArgs } from 'node:util'
 import { DEFAULT_DIR } from './lib.mjs'
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { version: { type: 'string', default: '0' }, json: { type: 'boolean', default: false } } })
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { version: { type: 'string', default: '0' }, json: { type: 'boolean', default: false }, lc: { type: 'string' }, set: { type: 'string' } } })
+if (values.lc || values.set) {
+  await printEquipment(values.lc ? `Ability${values.lc}` : `Ability5${values.set}`)
+  process.exit(0)
+}
 const id = Number(positionals[0])
 if (!id) throw new Error('usage: node tools/gamedata/ability-script.mjs <characterId> [--version 1] [--json]')
 
@@ -83,4 +90,48 @@ for (const [name, modifier] of modifiers) {
     const list = steps(callback.CallbackConfig)
     if (list.length > 0) console.log(`- ${callback.Event}: ${list.join(' > ')}`)
   }
+}
+
+/** Downloads one script file of the pinned commit into .gamedata/ability/, once. Returns its text, or undefined when there is none. */
+async function equipmentScript(path) {
+  const file = `${DEFAULT_DIR}/ability/${basename(path)}`
+  if (!existsSync(file)) {
+    const ref = readFileSync(`${DEFAULT_DIR}/SOURCE.txt`, 'utf8').split(' ')[0]
+    const response = await fetch(`https://raw.githubusercontent.com/DimbreathBot/TurnBasedGameData/${ref}/Config/ConfigAbility/${path}`)
+    if (response.status === 404) return undefined
+    if (!response.ok) throw new Error(`${response.status} for ${path}`)
+    mkdirSync(`${DEFAULT_DIR}/ability`, { recursive: true })
+    writeFileSync(`${file}.part`, await response.text())
+    renameSync(`${file}.part`, file)
+  }
+  return readFileSync(file, 'utf8')
+}
+
+/** Prints every ability whose name starts with `name`. Equipment is split over one file per game version (Equip30 is 3.0). */
+async function printEquipment(name) {
+  const files = ['EquipmemtAbility', 'RelicAbility', ...Array.from({ length: 20 }, (_, i) => `Equip${30 + i}`)]
+  let found = false
+  for (const file of files) {
+    const text = await equipmentScript(`Equip/${file}.json`)
+    if (text === undefined || !text.includes(name)) continue
+    for (const ability of JSON.parse(text).AbilityList ?? []) {
+      if (!ability.Name?.startsWith(name)) continue
+      found = true
+      console.log(`# ${ability.Name}  (${file}.json)\n${JSON.stringify(plainScript(ability), null, 1).replace(/["{}[\],]/g, '').replace(/\n\s*(?=\n)/g, '')}`)
+    }
+  }
+  if (!found) throw new Error(`no script named ${name}`)
+}
+
+/** A script with fixed values, target aliases and type names written short, and formulas as (formula). */
+function plainScript(node) {
+  if (Array.isArray(node)) return node.map(plainScript)
+  if (typeof node === 'string') return node.replace('RPG.GameCore.', '')
+  if (node === null || typeof node !== 'object') return node
+  if (node.IsDynamic === false && node.FixedValue) return node.FixedValue.Value
+  if (node.IsDynamic === true) return '(formula)'
+  if (node.$type?.endsWith('TargetAlias')) return `@${node.Alias}`
+  const keys = Object.keys(node)
+  if (keys.length === 1 && keys[0] === 'Value') return node.Value
+  return Object.fromEntries(keys.filter((k) => k !== 'DynamicValues').map((k) => [k === '$type' ? 'do' : k, plainScript(node[k])]))
 }

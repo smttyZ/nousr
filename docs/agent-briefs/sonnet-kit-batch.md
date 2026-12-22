@@ -3,10 +3,13 @@
 Model: Sonnet, one agent per kit, each in its own copy of the repo. Replaces `sonnet-kit-pilot.md`; the changes come from that pilot.
 
 ## Setup
-- Work only inside the copy you are given. Node 24: `export PATH=/opt/node24/bin:$PATH NODE_USE_ENV_PROXY=1`. Everything is installed.
+- Work only inside the copy you are given. Everything is installed.
+- Put temporary files and mutation scripts in `.scratch/` inside your copy (git-ignored), never in a shared temp folder: in the first
+  batch one agent ran another's mutation script. Give every mutation run a timeout (90 s); a mutation can loop for ever.
 - `.gamedata/` holds the pinned 4.7 tables and your character's ability script. Do not run `fetch.mjs` or `level-tables.mjs`:
   `data/levels/<id>.json` already exists.
-- The machine is small and shared. Run only your own test files and `npm run typecheck`. The lead runs the full suite and the build.
+- The machine is shared. While you work, run only your own test files and `npm run typecheck`. Run the full suite (`npm test`) once, at
+  the end; the only failures allowed are the standard-build counts (each new build adds 1) and the list of registered kits.
 
 ## Read first
 CLAUDE.md, CONTRIBUTING.md ("How to add a kit", "How to add a light cone"), DESIGN.md's known approximations and decisions, then
@@ -14,8 +17,10 @@ CLAUDE.md, CONTRIBUTING.md ("How to add a kit", "How to add a light cone"), DESI
 
 ## Sources, in order
 1. In-game text: `node tools/gamedata/kit-text.mjs <id>`, `lc-text.mjs <id>`, `lc-text.mjs --set <id>`.
-2. Ability script, where the text is ambiguous: `node tools/gamedata/ability-script.mjs <id>` (`--json` prints the file's path). Settle
-   what it can before writing an IN-GAME CHECK, and quote the event or label that settles it.
+2. The game's script, where the text is ambiguous: `node tools/gamedata/ability-script.mjs <id>` (`--json` prints the file's path), and
+   `--lc <id>` / `--set <id>` for equipment. Settle what it can before writing an IN-GAME CHECK, and quote the event or label that
+   settles it. Read it for every light cone and set you write: in the first batch 3 of 10 were built one action late or without a
+   condition, and the script had the answer each time.
 3. Fribbels' conditional file, for which switches the kernel reads and how it prices each hit.
 
 ## Deliver
@@ -46,6 +51,9 @@ then restore the file, and put the exact import and entry lines in your report. 
   - Skill Points: listen to `skillPointsChanged`; raise the limit with `battle.raiseMaxSkillPoints`; pass `by` when you gain or spend.
   - Elation: `battle.elation` (`src/battle/elation.ts`). Give the kit an `elationSkill`, read an Elation Skill's count from
     `use.punchline` and everything else's from `certifiedBanger(unit)`.
+- "When X uses its Skill / launches a Follow-Up ATK": `actionStarted`, so that same action already has the buff (`OnBeforeSkillUse`,
+  `OnBeforeAttack`). "After X uses": `actionUsed`. Energy above the cap is announced as `energyOverflowed`.
+- A debuff that reduces DEF goes in the list in `src/equipment/defDownStates.ts`; report that you added it.
 - The kernel throws when a conditional is outside its slider's range. That is a stack cap your kit missed, not something to clamp.
 - Pin every duration's countdown phase (turn start or turn end) with a test. The pilot missed one.
 

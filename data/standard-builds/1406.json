@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1406",
+  "ability_version": 0,
+  "name": "Cipher",
+  "notes": "DRAFT. Source: Fribbels Cipher scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1400/Cipher.ts). Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "117", "name": "Pioneer Diver of Dead Waters" },
+    "notes": "GUESS: the first-listed relic set (Fribbels also lists Genius of Brilliant Stars). Not compared through the kernel."
+  },
+  "ornament_set": {
+    "set_id": "306",
+    "name": "Inert Salsotto",
+    "notes": "GUESS: the first-listed ornament. Duran, Dynasty of Running Wolves and Firmament Frontline: Glamoth are the other listed ones; not compared."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "SPD",
+    "Planar Sphere": "Quantum DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet ATK%/SPD, Sphere ATK%/Quantum DMG, Rope ATK%. GUESS: Body CRIT DMG (Empyrean Strides gives CRIT Rate +50% at 170 SPD). GUESS: Feet SPD, for the 170 threshold. GUESS: Quantum sphere."
+  },
+  "spd_target": {
+    "value": 170,
+    "reason": "Kit and light cone threshold: Empyrean Strides and Lies Dance on the Breeze both step at 170 SPD (kit-text 1406, lc-text 23043). GUESS to build for 170 rather than 140. 106 base + 14 traces + 25.032 boots + 4.6 fixed rolls + 19.08 (the light cone at S1) = 168.712, so one distributed roll."
+  },
+  "distributed": {
+    "rolls": { "SPD": 1, "CRIT Rate": 10, "CRIT DMG": 10, "ATK%": 3 },
+    "priority": ["CRIT Rate", "CRIT DMG", "ATK%", "ATK", "Effect Hit Rate"],
+    "notes": "Fribbels substat list: ATK%, CRIT Rate, CRIT DMG, ATK, Effect Hit Rate. GUESS: the split. CRIT DMG to its cap, CRIT Rate to about 100% with Empyrean Strides and Salsotto, the rest ATK%. Debuffs always land in the sim, so no Effect Hit Rate."
+  }
+}

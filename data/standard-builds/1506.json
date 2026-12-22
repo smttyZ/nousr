@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1506",
+  "ability_version": 0,
+  "name": "Silver Wolf LV.999",
+  "notes": "DRAFT for Smitty to review. Source: scoring.simulation() and scoring.parts in vendor/hsr-optimizer/src/lib/conditionals/character/1500/SilverWolfLv999.ts. Every choice Fribbels does not make is marked GUESS. The two sets are another agent's modules (129 Ever-Glorious Magical Girl, 325 Punklorde Stage Zero): until they are registered, a run has their stats only and none of their effects. Light cone meant: Welcome to the Cosmic City (23057).",
+  "relic_sets": {
+    "four_piece": { "set_id": "129", "name": "Ever-Glorious Magical Girl" },
+    "notes": "Fribbels simulation relicSets: the only entry."
+  },
+  "ornament_set": {
+    "set_id": "325",
+    "name": "Punklorde Stage Zero",
+    "notes": "Fribbels simulation ornamentSets: listed first, before the general 2-piece ornaments it also tries."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "HP%",
+    "notes": "Feet SPD, Sphere HP% and Rope HP% are the only options Fribbels' simulation lists. GUESS: Body CRIT DMG (Fribbels lists CRIT Rate and CRIT DMG). Reason: her Hidden MMR gives up to 100% CRIT Rate in a fight and only the rest becomes CRIT DMG."
+  },
+  "spd_target": {
+    "value": 160,
+    "reason": "Fribbels simulation hardBreakpoints SPD 160, the start of her SPD to Elation trace. Already met by boots, Welcome to the Cosmic City and the fixed rolls (168.4 at S1), so no distributed SPD."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT Rate": 12,
+      "CRIT DMG": 10,
+      "HP%": 2
+    },
+    "priority": ["CRIT Rate", "CRIT DMG", "HP%", "DEF%"],
+    "notes": "Fribbels simulation substats: CRIT DMG, CRIT Rate, SPD, DEF%, HP%, with no split. GUESS: the whole split. CRIT first; CRIT DMG is held to 10 by the Body main stat; the last 2 go to HP% over DEF% and over SPD (each SPD above 160 also gives 2% Elation, which this split does not weigh: not computed)."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1410",
+  "ability_version": 0,
+  "name": "Hysilens",
+  "notes": "DRAFT. Source: Fribbels Hysilens scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1400/Hysilens.ts). Intended light cone: Why Does the Ocean Sing (23047), Fribbels' default. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "116", "name": "Prisoner in Deep Confinement" },
+    "notes": "Fribbels' first listed relic set."
+  },
+  "ornament_set": {
+    "set_id": "322",
+    "name": "Revelry by the Sea",
+    "notes": "Fribbels' first listed ornament."
+  },
+  "main_stats": {
+    "Body": "Effect Hit Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "ATK%",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels: Body EHR or ATK%, Feet ATK% or SPD, Sphere ATK% or Physical DMG, Rope ATK%. GUESS: Body EHR (needed for the 120% breakpoint), Feet SPD, Sphere ATK% (towards Revelry's ATK thresholds)."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint 20000/150, two turns in the first cycle. Base 102, traces +14 and the SPD boots already give 141.0 (145.6 with the 2 fixed SPD rolls), so no distributed roll is needed for it. Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": { "CRIT Rate": 1, "Effect Hit Rate": 5, "ATK%": 8, "ATK": 10 },
+    "priority": ["ATK", "ATK%", "Effect Hit Rate", "CRIT Rate", "CRIT DMG"],
+    "notes": "Effect Hit Rate: Fribbels' hard breakpoint 120% (traces 10 + light cone S1 40 + body 43.2 + 7 rolls of 3.888 = 120.4%). ATK% and ATK to their caps. The 7 Effect Hit Rate rolls are the 2 fixed ones and 5 distributed. GUESS: the last roll on CRIT Rate, which only her direct hits use."
+  }
+}

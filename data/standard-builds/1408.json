@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1408",
+  "ability_version": 0,
+  "name": "Phainon",
+  "notes": "DRAFT for Smitty to review. Source: Fribbels Phainon simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1400/Phainon.ts). Main stats and rolls were ranked with the Fribbels kernel on one state: Khaslana, Thus Burns the Dawn S1 with Blazing Sun, Wavestrider ATK on, talent CRIT DMG on, ATK stack 2, no teammates, 3 enemies; score = 4 Stardeath + 1 enhanced Basic. Teammate CRIT buffs would move the CRIT Rate / CRIT DMG balance. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "126", "name": "Wavestrider Captain" },
+    "notes": "First-listed relic set in Fribbels: Wavestrider Captain 4-piece (CRIT DMG +16%; ATK +48% for 1 turn after being targeted twice by allies, on using the Ultimate)."
+  },
+  "ornament_set": {
+    "set_id": "309",
+    "name": "Rutilant Arena",
+    "notes": "First-listed ornament in Fribbels: Rutilant Arena (CRIT Rate +8%; Basic ATK and Skill DMG +20% at 70% CRIT Rate)."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "ATK%",
+    "Planar Sphere": "Physical DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG/ATK%, Feet ATK%/SPD, Sphere ATK%/Physical DMG, Rope ATK%. Ranked (best of each, share of the winner): Body CRIT Rate + Physical 1.000, CRIT DMG + Physical 0.932, CRIT Rate + ATK% sphere 0.899, ATK% + Physical 0.877. GUESS: Feet ATK% and not SPD (first-listed; Khaslana's turns use base SPD only, so SPD boots help only outside the transformation, which the ranking does not measure)."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS: none. Khaslana's extra turns run at a share of base SPD, which boots and substats do not change (data: kit-text.mjs 1408, Ultimate). Fribbels lists no SPD breakpoint."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 12, "CRIT Rate": 10, "ATK%": 2 },
+    "priority": ["CRIT DMG", "CRIT Rate", "ATK%", "ATK"],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. Split from the kernel ranking above (CRIT Rate 10 is the cap with CRIT Rate on the Body)."
+  }
+}

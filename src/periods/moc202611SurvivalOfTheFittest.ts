@@ -10,28 +10,26 @@ import type { PeriodModule } from './period'
  *    immediately gains 1 extra turn with a fixed 20 Punchlines taken into account. This turn does not
  *    consume Punchlines."
  *
- * Punchlines and Aha belong to the Elation path, which is not modelled. The rule only matters to a team
- * with an Elation-path character (Punchlines are what Elation damage scales with), so:
- *
- * - A team with no Elation-path character: the module does nothing. The result is the same as with
- *   `period: null`.
- * - A team with an Elation-path character: the run stops with an error naming the member, because the
- *   period would change that character's result and the simulator cannot say how.
- *
- * The Elation check is on the kit's `path`. Fribbels writes the path as 'Elation' too.
+ * The rules of both are in `src/battle/elation.ts`. A team with no Elation character has no Punchline to gain and no Aha, so the
+ * module does nothing for it and the result is the same as with `period: null`.
  */
 export const MOC_2026_11_SURVIVAL_OF_THE_FITTEST = 'moc-2026-11-survival-of-the-fittest'
+
+/** Punchline the team gains when an ally uses its Ultimate. */
+const ULTIMATE_PUNCHLINE = 5
+/** The fixed Punchline of the extra turn Aha gets at the start of each cycle. */
+const CYCLE_PUNCHLINE = 20
 
 export const SurvivalOfTheFittest: PeriodModule = {
   id: MOC_2026_11_SURVIVAL_OF_THE_FITTEST,
   name: 'Survival of the Fittest',
-  check: (members) =>
-    members
-      .filter((m) => m.kit.path === 'Elation')
-      .map((m) => `member "${m.key}" (character ${m.kit.characterId}): Elation's Punchlines and Aha are not modelled yet; this period would change the result`),
   create(battle: Battle): void {
-    const problems = SurvivalOfTheFittest.check!(battle.members)
-    if (problems.length > 0) throw new Error(`Period "${MOC_2026_11_SURVIVAL_OF_THE_FITTEST}": ${problems.join('; ')}`)
-    // Nothing else to do: with no Elation-path ally there are no Punchlines to gain, and Aha's turn does not touch the team.
+    const { bus } = battle.timeline
+    bus.on('actionUsed', (action) => {
+      if (battle.elation.active && action.kind === 'ultimate') battle.elation.gainPunchline(ULTIMATE_PUNCHLINE, action.owner ?? action.actor)
+    })
+    bus.on('cycleStart', () => {
+      if (battle.elation.active) battle.elation.grantFixedInstant({ punchline: CYCLE_PUNCHLINE })
+    })
   },
 }

@@ -276,10 +276,10 @@ the known ones, and the module's `check` runs while each team is planned. `Battl
 *To add a period:* write `src/periods/<name>.ts` exporting a `PeriodModule`, add it to the list in
 `src/periods/index.ts`, and set `battle.period` in the scenario to its ID. Nothing else changes.
 
-*`moc-2026-11-survival-of-the-fittest`:* its rule is about Punchlines and Aha, which are the Elation path's
-mechanic and not modelled. A team with no Elation-path character (kit `path` is `'Elation'`, the same word
-Fribbels uses) runs exactly as with `period: null`; a team with one stops with an error naming the member.
-The in-game text is in the module's header.
+*`moc-2026-11-survival-of-the-fittest`:* its rule is about Punchlines and Aha, the Elation path's mechanic
+(`src/battle/elation.ts`): 5 Punchline per ally Ultimate, and an extra Aha turn with a fixed 20 at the start of each
+cycle. A team with no Elation-path character (kit `path` is `'Elation'`, the same word Fribbels uses) runs exactly as
+with `period: null`. The in-game text is in the module's header.
 
 ## Enemy profiles
 
@@ -351,7 +351,7 @@ For step 7, the current period's rule text (Game8, read 2026-11-11): an ally gai
 their Ultimate; at the start of each cycle Aha takes an extra turn counted at a fixed 20 Punchlines, which
 does not consume Punchlines. Runs 2026-11-02 to 2026-12-14.
 
-**Settled by Smitty 2026-11-16** (in-game text: "When an ally target uses their Ultimate, they gain 5 Punchlines. At the start of each Cycle, Aha immediately gains 1 extra turn with a fixed 20 Punchlines taken into account. This turn does not consume Punchlines."): Punchlines and Aha's turn are the Elation path's mechanic (the period's banner is Aha with three Elation characters). For teams with no Elation character the period changes nothing, so the module is a documented no-op for them; a team with an Elation character stops with an error naming it until Elation is modelled.
+**Settled by Smitty 2026-11-16** (in-game text: "When an ally target uses their Ultimate, they gain 5 Punchlines. At the start of each Cycle, Aha immediately gains 1 extra turn with a fixed 20 Punchlines taken into account. This turn does not consume Punchlines."): Punchlines and Aha's turn are the Elation path's mechanic (the period's banner is Aha with three Elation characters). For teams with no Elation character the period changes nothing, so the module does nothing for them. A team with an Elation character was refused until Elation was modelled (2026-12-22).
 
 ## Step 6 notes (2026-11-12, in progress)
 
@@ -522,8 +522,21 @@ Branch `castorice-team` (not pushed). `main` has everything through PR #3 (Jing 
   - Decided by Smitty, 2026-12-22: the game's ability scripts are the second source for kits, after the in-game text
     (`tools/gamedata/ability-script.mjs`), and an effect that sets itself off without being an attack is an action of kind `trigger`,
     left out of the action counts.
-  - Open for Smitty: **[Design · small]** how an effect knows a debuff is a DoT (a list in `src/equipment/dotStates.ts` today, or a
-    flag on `applyDebuff`). In-game checks 46 to 54.
+  - In-game checks 46 to 54.
+- **Shared mechanics (2026-12-22, branch `kits-newest-1`; Smitty: build what several kits share once, in this order).** Kits use
+  these instead of keeping their own copy:
+  1. **Skill Points** (`src/battle/battle.ts`): every change announces `skillPointsChanged` (who, how many, how many were lost to the
+     limit), and a kit raises the limit with `raiseMaxSkillPoints`.
+  2. **Damage over time** (`src/battle/dots.ts`, `battle.dots`): a kit defines its DoT once, and the module ticks it at the enemy's turn
+     start, detonates a share of it (Kafka), adds extra ticks and answers "does this enemy have a DoT". Weakness-break DoT is still
+     out (K7b).
+  3. **Elation** (`src/battle/elation.ts`, `battle.elation`): Punchline, Aha and its SPD, Aha Instants (regular and fixed), Certified
+     Banger, Elation Skills, ascension. Read from the game's own script (`StageAbility_Elation.json`), except Aha's SPD numbers, which
+     are players' measurements. No Elation kit is registered yet. In-game check 55.
+  4. **Super Break:** next.
+- **The kernel adapter refuses a stack count outside Fribbels' slider range** (2026-12-22). Fribbels clamps it without a word, so a kit
+  bug showed up as slightly wrong damage. Punchline, Certified Banger and the party Max HP that Tribbie reads are the exception:
+  the game does not cap them, so their slider maximum is taken off.
 - **Results report and command line built (2026-11-16, branch `cli-results`, K33/K34):** `nousr run | validate | version` (`npm run build`, then `node dist/cli.js`), writing `nousr-result` JSON that follows `schema/result.schema.json` (version 1) and printing the totals, ratios and per-member tables; the action log now carries action value, cycle, damage and Skill Points. The example scenario runs.
 - **Kits registered and reviewed:** Acheron, Tribbie, Jing Yuan, Silver Wolf, Welt, Dan Heng • PT, Sunday, Fu Xuan,
   Robin • Summeretto.

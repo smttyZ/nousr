@@ -1,4 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
+import type { ElationSkill } from '../battle/elation'
 import type { Path } from '../battle/party'
 import type { UnitId } from '../engine/events'
 import type { ConditionalValues, ExtraHit, InjectedBuff } from '../kernel/types'
@@ -96,6 +97,8 @@ export interface KitInstance {
    * `attackerState`: never ask the kernel from here (`Battle.combatStats` included).
    */
   teammateState(attacker: Member, enemy: UnitId): TeammateState
+  /** An Elation character's Elation Skill: used in every Aha Instant, never by the policy (src/battle/elation.ts). */
+  elationSkill?: ElationSkill
   /** Effects at the start of battle. `techniques` is this member's own setting (K31): the member's `technique`, else the scenario's default. */
   onBattleStart?(options: { techniques: boolean }): void
 }

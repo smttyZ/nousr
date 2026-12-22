@@ -233,6 +233,9 @@ Short procedures. Same idea: write down what you see.
     count as 1 or 2? The sim: 1. **Result:**
 54. **Those Many Springs.** After one attack on a fresh enemy with Jiaoqiu, is it Unarmored or already Cornered? Do more attacks
     refresh Cornered's 2 turns? The sim: Cornered, and no. **Result:**
+55. **Elation: does Punchline gained during an Aha Instant survive it?** Use a team where an Elation Skill or an attack inside the
+    Instant gives Punchline, and read the counter just after Aha's turn. The sim: no, only the +1 per Elation character is left.
+    **Result:**
 
 ---
 

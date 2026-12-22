@@ -526,16 +526,18 @@ describe('what cannot be run yet is refused clearly', () => {
       )
     })
 
-    it('a team with an Elation-path member stops the run, naming the member', () => {
+    it("a period's own check stops the run, naming the team and the period", () => {
+      const picky: PeriodModule = { id: 'picky', name: 'Picky', check: (members) => members.map((m) => `member "${m.key}" (${m.kit.path}) is refused`), create: () => {} }
+      const { scenario, options } = setup(period('picky'))
+      expect(() => runScenario(scenario, { ...options, periods: createPeriodRegistry([picky]) })).toThrow(
+        /team "solo", period "picky": member "striker" \(Hunt\) is refused/,
+      )
+    })
+
+    it('Survival of the Fittest takes a team with an Elation-path member', () => {
       const elation: Kit = { ...Striker, path: 'Elation' }
       const { scenario, options } = setup(period('moc-2026-11-survival-of-the-fittest'))
-      const withElation = { ...options, kits: new Map([['9001', { name: 'Striker', kit: elation }]]) }
-      expect(() => runScenario(scenario, withElation)).toThrow(
-        /team "solo", period "moc-2026-11-survival-of-the-fittest": member "striker".*Elation's Punchlines and Aha are not modelled yet; this period would change the result/,
-      )
-      // The same team with no period is fine.
-      const none = setup(period(null))
-      expect(() => runScenario(none.scenario, { ...none.options, kits: withElation.kits })).not.toThrow()
+      expect(() => runScenario(scenario, { ...options, kits: new Map([['9001', { name: 'Striker', kit: elation }]]) })).not.toThrow()
     })
   })
 

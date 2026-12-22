@@ -12,6 +12,7 @@ import type { LevelView } from '../levels/levels'
 import type { RunWarning } from '../run/warnings'
 import type { Condition, Element, Rule } from '../scenario/types'
 import { Dots } from './dots'
+import { AHA, Elation } from './elation'
 import { BREAK_BASE_DELAY, ENTANGLEMENT_DELAY, Enemies, IMPRISONMENT_DELAY, IMPRISONMENT_SLOW } from './enemies'
 import { BASE_AGGRO, Party, removeDownedFromTimeline } from './party'
 
@@ -368,6 +369,8 @@ export class Battle {
   readonly enemies: Enemies
   /** Damage over time, from every kit and light cone (src/battle/dots.ts). */
   readonly dots = new Dots(this)
+  /** The Elation path's shared rules (src/battle/elation.ts). */
+  readonly elation = new Elation(this)
   readonly members: Member[]
   /** The enemy that single-target and blast attacks aim at: the middle one. */
   readonly primary: UnitId
@@ -1283,6 +1286,7 @@ export class Battle {
   // ---------------------------------------------------------------- running
 
   run(): BattleResult {
+    this.elation.start()
     for (const member of this.members) member.instance.onBattleStart?.({ techniques: member.technique ?? this.setup.start.techniques })
     this.ultimateWindow()
     this.timeline.run({ cycles: this.setup.cycles, takeTurn: (turn) => this.takeTurn(turn) })
@@ -1305,6 +1309,12 @@ export class Battle {
   private takeTurn(turn: TurnInfo): void {
     if (this.enemies.has(turn.unit)) {
       this.enemies.takeTurn(turn)
+      this.ultimateWindow()
+      return
+    }
+    if (turn.unit === AHA) {
+      this.ultimateWindow()
+      this.elation.takeTurn(turn)
       this.ultimateWindow()
       return
     }

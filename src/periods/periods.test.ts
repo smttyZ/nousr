@@ -45,20 +45,63 @@ describe('the period registry', () => {
 })
 
 describe('Survival of the Fittest', () => {
-  it('reports nothing for a team with no Elation-path member', () => {
-    const paths: Kit['path'][] = ['Destruction', 'Hunt', 'Harmony', 'Nihility', 'Preservation', 'Abundance', 'Remembrance', 'Erudition']
-    expect(SurvivalOfTheFittest.check!(setup(paths).members)).toEqual([])
+  /** Runs a battle where each member uses a Basic ATK every turn and, with `ultimate`, m0 also uses its Ultimate on its first turn. */
+  function play(paths: Kit['path'][], options: { period?: boolean, cycles?: number, ultimate?: boolean } = {}) {
+    let ulted = false
+    const acting = (path: Kit['path']): Kit => ({
+      ...kit(path),
+      create: (battle, self) => ({
+        actions: {
+          basic: {
+            kind: 'basic',
+            canUse: () => true,
+            use: () => {
+              if (self.key === 'm0' && options.ultimate && !ulted) {
+                ulted = true
+                battle.performAction(self.key, 'ultimate', 'ultimate', () => {})
+              }
+              battle.performAction(self.key, 'basic', 'basic', () => {})
+            },
+          },
+        },
+        attackerState: () => ({}),
+        teammateState: () => ({}),
+      }),
+    })
+    const { period, ...base } = setup(paths)
+    const battle = new Battle({
+      ...base,
+      members: base.members.map((m, i) => ({ ...m, kit: acting(paths[i]!) })),
+      policy: base.members.map((m) => ({ unit: m.key, use: 'basic', when: [] })),
+      cycles: options.cycles ?? 1,
+      ...(options.period !== false && { period: period! }),
+    })
+    const { bus } = battle.timeline
+    const gains: Array<{ amount: number, by?: string }> = []
+    const instants: Array<{ at: number, punchline: number, extra: boolean }> = []
+    bus.on('punchlineChanged', (e) => gains.push({ amount: e.after - e.before, ...(e.by !== undefined && { by: e.by }) }))
+    bus.on('ahaInstantStart', (e) => instants.push({ at: battle.timeline.now, ...e }))
+    battle.run()
+    return { battle, gains, fixed: instants.filter((i) => i.extra), regular: instants.filter((i) => !i.extra) }
+  }
+
+  it('gives Aha one extra turn with a fixed 20 Punchline at the start of every cycle', () => {
+    const { fixed } = play(['Elation', 'Harmony'], { cycles: 3 })
+    expect(fixed).toEqual([0, 150, 250].map((at) => ({ at, punchline: 20, extra: true })))
+    expect(play(['Elation', 'Harmony'], { cycles: 3, period: false }).fixed).toEqual([])
   })
 
-  it('names every Elation-path member', () => {
-    const problems = SurvivalOfTheFittest.check!(setup(['Hunt', 'Elation', 'Elation']).members)
-    expect(problems).toHaveLength(2)
-    expect(problems[0]).toMatch(/^member "m1".*Elation's Punchlines and Aha are not modelled yet; this period would change the result$/)
-    expect(problems[1]).toMatch(/^member "m2"/)
+  it('gives the team 5 Punchline for each ally Ultimate, whoever uses it, and nothing for other actions', () => {
+    for (const paths of [['Elation', 'Harmony'], ['Harmony', 'Elation']] as Kit['path'][][]) {
+      expect(play(paths, { ultimate: true }).gains.filter((g) => g.by !== undefined)).toEqual([{ amount: 5, by: 'm0' }])
+      expect(play(paths, { ultimate: true, period: false }).gains.filter((g) => g.by !== undefined)).toEqual([])
+      expect(play(paths).gains.filter((g) => g.by !== undefined)).toEqual([])
+    }
   })
 
-  it('a battle built directly with an Elation member throws when the period is attached; without one it is built', () => {
-    expect(() => new Battle(setup(['Hunt', 'Elation']))).toThrow(/member "m1".*not modelled yet/)
-    expect(() => new Battle(setup(['Hunt', 'Harmony']))).not.toThrow()
+  it('does nothing for a team with no Elation character', () => {
+    const paths: Kit['path'][] = ['Destruction', 'Hunt', 'Harmony', 'Nihility']
+    const { battle, gains, fixed } = play(paths, { ultimate: true, cycles: 3 })
+    expect([battle.elation.active, gains, fixed]).toEqual([false, [], []])
   })
 })

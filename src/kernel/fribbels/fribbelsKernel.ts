@@ -13,6 +13,7 @@ import { generateContext } from '../../../vendor/hsr-optimizer/src/lib/optimizat
 import type { ActionModifier } from '../../../vendor/hsr-optimizer/src/lib/optimization/context/calculateActions'
 import { HitDefinitionBuilder } from '../../../vendor/hsr-optimizer/src/lib/conditionals/hitDefinitionBuilder'
 import { characterOptionMapping } from '../../../vendor/hsr-optimizer/src/lib/conditionals/resolver/characterConditionalsResolver'
+import { LightConeConditionalsResolver } from '../../../vendor/hsr-optimizer/src/lib/conditionals/resolver/lightConeConditionalsResolver'
 import { AToHKey, StatKey } from '../../../vendor/hsr-optimizer/src/lib/optimization/engine/config/keys'
 import { Source } from '../../../vendor/hsr-optimizer/src/lib/optimization/buffSource'
 import { DamageTag, ElementTag, TargetTag } from '../../../vendor/hsr-optimizer/src/lib/optimization/engine/config/tag'
@@ -26,7 +27,8 @@ import { useScoringStore } from '../../../vendor/hsr-optimizer/src/lib/stores/sc
 import { getGameMetadata } from '../../../vendor/hsr-optimizer/src/lib/state/gameMetadata'
 import { Metadata } from '../../../vendor/hsr-optimizer/src/lib/state/metadataInitializer'
 import type { CharacterId } from '../../../vendor/hsr-optimizer/src/types/character'
-import type { HealTallyHit, Hit } from '../../../vendor/hsr-optimizer/src/types/hitConditionalTypes'
+import type { CharacterConditionalsController, ContentItem } from '../../../vendor/hsr-optimizer/src/types/conditionals'
+import type { ElationHit, HealTallyHit, Hit } from '../../../vendor/hsr-optimizer/src/types/hitConditionalTypes'
 import type { Form, Teammate } from '../../../vendor/hsr-optimizer/src/types/form'
 import type { LightConeId } from '../../../vendor/hsr-optimizer/src/types/lightCone'
 import type {
@@ -58,6 +60,7 @@ export class FribbelsKernel implements ScenarioKernel {
     // Loads Fribbels' game data and character/light cone registries. Process-wide, so do it once.
     if (!metadataReady) {
       Metadata.initialize()
+      liftUncappedSliders()
       metadataReady = true
     }
   }
@@ -231,6 +234,9 @@ function hitScaling(hit: Hit): number | undefined {
     // HealTallyDamageFunction, damageCalculator.ts ~725-745). Its multiple is healTallyScaling, so damage per
     // unit is the referenced heal value with this hit's multipliers (Hyacine's Little Ica, Rainclouds).
     return (hit as HealTallyHit).healTallyScaling
+  } else if (hit.damageFunctionType === DamageFunctionType.Elation) {
+    // Elation DMG scales with no stat: its multiple is of a constant of the character's level (ElationDamageFunction).
+    return (hit as ElationHit).elationScaling
   } else {
     return undefined
   }
@@ -387,6 +393,8 @@ const INJECTED_STAT_KEYS: Record<InjectedStat, number> = {
   TRUE_DMG: StatKey.TRUE_DMG_MODIFIER,
   FINAL_DMG: StatKey.FINAL_DMG_BOOST,
   BREAK_EFFECT: StatKey.BE,
+  ELATION: StatKey.ELATION,
+  MERRYMAKE: StatKey.MERRYMAKING,
   EFFECT_HIT_RATE: StatKey.EHR,
   ATK_PERCENT: StatKey.ATK_P,
   HP_PERCENT: StatKey.HP_P,
@@ -522,8 +530,9 @@ function unitForm(unit: KernelUnit, asTeammate: boolean): Form {
     unit.ex ?? 0,
   )
   const role = asTeammate ? 'teammate' : 'attacker'
-  overlay(form.characterConditionals, unit.characterConditionals, `character ${unit.characterId} as ${role}`)
-  overlay(form.lightConeConditionals, unit.lightConeConditionals, `light cone ${unit.lightConeId} as ${role}`)
+  const ranges = sliderRanges(unit, asTeammate)
+  overlay(form.characterConditionals, unit.characterConditionals, `character ${unit.characterId} as ${role}`, ranges.character)
+  overlay(form.lightConeConditionals, unit.lightConeConditionals, `light cone ${unit.lightConeId} as ${role}`, ranges.lightCone)
   return form
 }
 
@@ -535,12 +544,76 @@ function teammateForm(teammate: KernelTeammate): Teammate {
   return form
 }
 
-/** Fribbels ignores a conditional it does not know, which would hide a typo as wrong damage. */
-function overlay(defaults: ConditionalValues, overrides: ConditionalValues | undefined, owner: string): void {
+/**
+ * Fribbels ignores a conditional it does not know, which would hide a typo as wrong damage. It also clamps a slider's value to the
+ * slider's range without a word (`generateComboConditionals`, comboInitializers.ts), which would hide a stack count past its cap
+ * the same way. Both are errors here.
+ */
+function overlay(defaults: ConditionalValues, overrides: ConditionalValues | undefined, owner: string, ranges: SliderRanges): void {
   for (const [key, value] of Object.entries(overrides ?? {})) {
     if (!(key in defaults)) {
       throw new Error(`Unknown conditional "${key}" for ${owner}. Known: ${Object.keys(defaults).join(', ') || '(none)'}`)
     }
+    const range = ranges.get(key)
+    // The allowance is for float noise in stacks added up from fractions (expected values).
+    if (range && typeof value === 'number' && !(value >= range.min - 1e-9 && value <= range.max + 1e-9)) {
+      throw new Error(`Conditional "${key}" for ${owner} is ${value}, outside Fribbels' range ${range.min} to ${range.max} (it would clamp it silently)`)
+    }
     defaults[key] = value
   }
+}
+
+type SliderRanges = ReadonlyMap<string, { min: number; max: number }>
+
+/**
+ * Amounts the game does not cap, whose slider maximum in Fribbels is only the length of the slider in its UI: Punchline (100 or 200,
+ * depending on the character; a fixed Aha Instant at Aeon ★ Aha's E6 alone counts 100) and the party's Max HP for Tribbie (50,000).
+ */
+const UNCAPPED_SLIDERS = new Set(['alliesMaxHp', 'punchlineStacks', 'certifiedBangerStacks', 'teammateCertifiedBangerStacks', 'highestAllyPartyTrick'])
+
+/** Takes the maximum off those sliders in every character's controller. Process-wide, once, like the registries it changes. */
+function liftUncappedSliders(): void {
+  const lift = (items: ContentItem[]): ContentItem[] =>
+    items.map((item) => (item.formItem === 'slider' && UNCAPPED_SLIDERS.has(item.id) ? { ...item, max: Infinity } : item))
+  for (const id of Object.keys(characterOptionMapping) as CharacterId[]) {
+    const original = characterOptionMapping[id]
+    characterOptionMapping[id] = (eidolon, withContent, ex) => {
+      const controller = original(eidolon, withContent, ex)
+      const teammateContent = controller.teammateContent
+      return {
+        ...controller,
+        content: () => lift(controller.content()),
+        ...(teammateContent && { teammateContent: () => lift(teammateContent()) }),
+      }
+    }
+  }
+}
+
+const rangeCache = new Map<string, { character: SliderRanges; lightCone: SliderRanges }>()
+
+/** The ranges of a unit's sliders, from the same content lists Fribbels clamps by. */
+function sliderRanges(unit: KernelUnit, asTeammate: boolean): { character: SliderRanges; lightCone: SliderRanges } {
+  const key = [unit.characterId, unit.eidolon, unit.ex ?? 0, unit.lightConeId, unit.superimposition, asTeammate].join('|')
+  const cached = rangeCache.get(key)
+  if (cached) return cached
+  const { characters, lightCones } = getGameMetadata()
+  const { path, element } = characters[unit.characterId as CharacterId]
+  const lightConePath = lightCones[unit.lightConeId as LightConeId].path
+  const ranges = (controller: Pick<CharacterConditionalsController, 'content' | 'teammateContent'>): SliderRanges => {
+    const items = asTeammate ? (controller.teammateContent?.() ?? []) : controller.content()
+    return new Map(items.flatMap((i) => (i.formItem === 'slider' ? [[i.id, { min: i.min ?? -Infinity, max: i.max ?? Infinity }] as const] : [])))
+  }
+  const found = {
+    character: ranges(characterOptionMapping[unit.characterId as CharacterId](unit.eidolon, false, unit.ex ?? 0)),
+    lightCone: ranges(LightConeConditionalsResolver.get({
+      lightCone: unit.lightConeId,
+      lightConeSuperimposition: unit.superimposition,
+      lightConePath,
+      path,
+      element,
+      characterId: unit.characterId as CharacterId,
+    })),
+  }
+  rangeCache.set(key, found)
+  return found
 }

@@ -40,7 +40,7 @@ export interface BuildInput {
 /** MoC cycle 1 lasts 150 action value, each later cycle 100 (DESIGN.md, decision 2). */
 export const windowActionValue = (cycles: number): number => 150 + 100 * (cycles - 1)
 
-const KINDS: Record<string, ActionKind> = { basic: 'basic', skill: 'skill', ultimate: 'ultimate', followUp: 'follow_up', trigger: 'trigger' }
+const KINDS: Record<string, ActionKind> = { basic: 'basic', skill: 'skill', ultimate: 'ultimate', followUp: 'follow_up', elationSkill: 'elation_skill', trigger: 'trigger' }
 
 /** Builds the `nousr-result` object from a scenario run (results-format.md). Pure: no clock, no files. */
 export function buildResult(input: BuildInput): NousrResult {
@@ -186,7 +186,7 @@ function resultRun(run: TeamRun, scenario: Scenario, withLog: boolean): ResultRu
 
 function memberRun(key: string, r: BattleResult): ResultMemberRun {
   const damage = r.damageByMember[key] ?? 0
-  const actions: Record<CountedActionKind, number> = { basic: 0, skill: 0, ultimate: 0, follow_up: 0 }
+  const actions: Record<CountedActionKind, number> = { basic: 0, skill: 0, ultimate: 0, follow_up: 0, elation_skill: 0 }
   // A memosprite's actions count under its owner, as its damage does (K6).
   for (const a of r.actions) {
     const kind = KINDS[a.kind]!

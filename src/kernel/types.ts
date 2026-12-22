@@ -133,6 +133,8 @@ export type InjectedStat =
   | 'TRUE_DMG'
   | 'FINAL_DMG'
   | 'BREAK_EFFECT'
+  | 'ELATION'
+  | 'MERRYMAKE'
   | 'EFFECT_HIT_RATE'
   | 'ATK_PERCENT'
   | 'HP_PERCENT'

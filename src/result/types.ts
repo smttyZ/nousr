@@ -50,7 +50,7 @@ export interface ResultLevels {
   minor_traces: boolean[]
 }
 
-export type ActionKind = 'basic' | 'skill' | 'ultimate' | 'follow_up' | 'trigger'
+export type ActionKind = 'basic' | 'skill' | 'ultimate' | 'follow_up' | 'elation_skill' | 'trigger'
 
 /** The kinds a member's action counts have: a trigger is in the action log only. */
 export type CountedActionKind = Exclude<ActionKind, 'trigger'>

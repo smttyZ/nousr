@@ -39,7 +39,14 @@ then restore the file, and put the exact import and entry lines in your report. 
 - Debuffs always land, base chances below 100% included. Enemies never die and carry no buffs.
 - An effect that sets itself off and is not an attack is an action of kind `trigger`. Only what the text or script calls a Follow-Up
   ATK (`Insert`) is `followUp`. Additional DMG (`Pursued`) is an `additional` part, not an action.
-- A new damage-over-time debuff goes in the list in `src/equipment/dotStates.ts`; report that you changed it.
+- Shared mechanics have one home. Do not keep your own copy of any of them; if yours needs something the module lacks, report it as
+  a design question:
+  - Damage over time: `battle.dots` (`src/battle/dots.ts`). Define the DoT in `create`; it ticks by itself at the enemy's turn start.
+    "Is this enemy under a DoT" is `battle.dots.on` / `chance`; making DoTs deal damage at once is `detonate` / `extra`.
+  - Skill Points: listen to `skillPointsChanged`; raise the limit with `battle.raiseMaxSkillPoints`; pass `by` when you gain or spend.
+  - Elation: `battle.elation` (`src/battle/elation.ts`). Give the kit an `elationSkill`, read an Elation Skill's count from
+    `use.punchline` and everything else's from `certifiedBanger(unit)`.
+- The kernel throws when a conditional is outside its slider's range. That is a stack cap your kit missed, not something to clamp.
 - Pin every duration's countdown phase (turn start or turn end) with a test. The pilot missed one.
 
 ## Report

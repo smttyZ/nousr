@@ -115,7 +115,7 @@ export interface EngineEvents {
      * 'trigger' is something an ally's effect does on its own that is not an attack (Jiaoqiu's Zone adding a stack when an
      * enemy acts). It is an action so that listeners see its debuffs, but it is not a Follow-Up ATK and no action count has it.
      */
-    kind: 'basic' | 'skill' | 'ultimate' | 'followUp' | 'trigger'
+    kind: 'basic' | 'skill' | 'ultimate' | 'followUp' | 'elationSkill' | 'trigger'
     serial: number
     /** Action value when the action started (`timeline.now`). */
     at: number
@@ -173,6 +173,17 @@ export interface EngineEvents {
     at: number
     cycle: number
   }
+
+  // ---- the Elation path (src/battle/elation.ts)
+  /** The team's Punchline moved. `by` is the character who gained it; absent for the rules' own changes. */
+  punchlineChanged: { before: number, after: number, by?: UnitId }
+  certifiedBangerGained: { unit: UnitId, points: number }
+  /** An Aha Instant starts, with the Punchline it takes into account. `extra`: an extra turn with a fixed amount, which consumes none. */
+  ahaInstantStart: { punchline: number, extra: boolean }
+  /** It has ended: Certified Banger given, Punchline consumed and the next ones gained. `dealt` is the non-True DMG allies dealt in it. */
+  ahaInstantEnd: { punchline: number, extra: boolean, participants: readonly UnitId[], dealt: number }
+  /** The path ascended to this level, or stopped (0). */
+  ascensionChanged: { level: 0 | 1 | 2 }
 
   // ---- damage over time (src/battle/dots.ts)
   /**

@@ -148,7 +148,8 @@ describe('Jing Yuan per action, priced as Fribbels prices it (one enemy)', () =>
     }
     expect(perHit(6) / perHit(5)).toBeGreaterThan(1.05)
     expect(perHit(10)).toBeGreaterThan(perHit(6))
-    expect(perHit(30)).toBeGreaterThanOrEqual(perHit(10))
+    // The hit cap is 10 without his Affinitive Eidolon, 30 with it.
+    expect(() => perHit(11)).toThrow('outside Fribbels')
   })
 
   it("E6's Vulnerable stacks follow the order the hits land (3 hits on one enemy: 0, 1, 2 stacks)", () => {

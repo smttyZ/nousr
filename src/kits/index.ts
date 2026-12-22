@@ -6,6 +6,7 @@ import { Hyacine } from './hyacine'
 import { DanHengPT } from './danHengPT'
 import { FuXuan } from './fuXuan'
 import { JingYuan } from './jingYuan'
+import { Jiaoqiu } from './jiaoqiu'
 import { RobinSummeretto } from './robinSummeretto'
 import { SilverWolf } from './silverWolf'
 import { Sunday } from './sunday'
@@ -68,6 +69,8 @@ export const KITS: ReadonlyMap<string, RegisteredKit> = new Map(
     // kit (K28); The Herta aims her Enhanced Skill at the most Interpretation (K30).
     { name: 'The Herta', kit: TheHerta },
     { name: 'Anaxa', kit: Anaxa },
+    // Added 2026-12-22, not yet reviewed. Readings awaiting an in-game check are marked IN-GAME CHECK.
+    { name: 'Jiaoqiu', kit: Jiaoqiu },
   ].map((entry): [string, RegisteredKit] => [entry.kit.characterId, entry]),
 )
 

@@ -346,8 +346,8 @@
         "action": { "type": "string" },
         "kind": { "enum": ["basic", "skill", "ultimate", "follow_up", "elation_skill", "trigger"], "description": "trigger: an effect that sets itself off and is not an attack, e.g. a Zone adding a debuff. Not in the member action counts." },
         "damage": { "$ref": "#/$defs/damage" },
-        "sp_before": { "type": "integer", "minimum": 0 },
-        "sp_after": { "type": "integer", "minimum": 0 },
+        "sp_before": { "type": "number", "minimum": 0, "description": "Team Skill Points before the action. An expected value: a random gift of points (Sparxie, Silver Wolf LV.999) makes it a fraction." },
+        "sp_after": { "type": "number", "minimum": 0, "description": "Team Skill Points after it. An expected value: a random gift of points (Sparxie, Silver Wolf LV.999) makes it a fraction." },
         "expected_enemies_hit": { "type": "number", "minimum": 0 },
         "debuffed": {
           "type": "object",

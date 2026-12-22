@@ -15,6 +15,8 @@ const GAP = '  '
 export const formatInt = (n: number): string => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 export const formatRatio = (r: number | null): string => (r === null ? 'n/a' : r.toFixed(3))
 export const formatShare = (share: number): string => `${(share * 100).toFixed(1)}%`
+/** Skill Points, which a random gift makes a fraction. */
+const points = (n: number): string => String(Math.round(n * 100) / 100)
 const enemies = (n: number): string => `${n} ${n === 1 ? 'enemy' : 'enemies'}`
 
 /**
@@ -144,7 +146,7 @@ function actionLog(result: NousrResult, team: string, count: number): string {
     a.action,
     a.kind,
     formatInt(a.damage),
-    `${a.sp_before} -> ${a.sp_after}`,
+    `${points(a.sp_before)} -> ${points(a.sp_after)}`,
   ])
   const widths = columnWidths([head, ...body])
   const align: Align[] = ['r', 'r', 'r', 'l', 'l', 'l', 'r', 'l']

@@ -50,7 +50,7 @@ then restore the file, and put the exact import and entry lines in your report. 
   a design question:
   - Damage over time: `battle.dots` (`src/battle/dots.ts`). Define the DoT in `create`; it ticks by itself at the enemy's turn start.
     "Is this enemy under a DoT" is `battle.dots.on` / `chance`; making DoTs deal damage at once is `detonate` / `extra`.
-  - Skill Points: listen to `skillPointsChanged`; raise the limit with `battle.raiseMaxSkillPoints`; pass `by` when you gain or spend.
+  - Skill Points: do not gain any in `create` (the start value overwrites it; use `onBattleStart`). Listen to `skillPointsChanged`; raise the limit with `battle.raiseMaxSkillPoints`; pass `by` when you gain or spend.
   - Elation: `battle.elation` (`src/battle/elation.ts`). Give the kit an `elationSkill`, read an Elation Skill's count from
     `use.punchline` and everything else's from `certifiedBanger(unit)`.
   - Super Break DMG: `battle.superBreak.grant` with the percentage. Keep Fribbels' own switch for it off. Give multi-hit attacks
@@ -69,6 +69,14 @@ then restore the file, and put the exact import and entry lines in your report. 
 - "When X uses its Skill / launches a Follow-Up ATK": `actionStarted`, so that same action already has the buff (`OnBeforeSkillUse`,
   `OnBeforeAttack`). "After X uses": `actionUsed`. Energy above the cap is announced as `energyOverflowed`.
 - A debuff that reduces DEF goes in the list in `src/equipment/defDownStates.ts`; report that you added it.
+- "Deals Break DMG equal to X% of its own": `battle.dealBreakDamage`. "Departs" / "cannot take action": `party.setDeparted` with
+  `timeline.suspend`. An action a teammate can use on its turn: `lends`. A light cone or set can inject buffs Fribbels has no switch
+  for, damage-type limited ones included (`injectedBuffs` in its attacker and teammate state), and must when Fribbels applies its own
+  too widely or not at all.
+- A Joint ATK is logged with the action name `joint_attack` (src/kits/aglaea.ts). Weakness Implants are listed in
+  `src/kits/weaknessImplants.ts`: add yours.
+- The battle caches kernel answers: a fake-kernel test must read `attackerState` / `teammateState`, not "the last request".
+- Lines may end in CRLF in an existing file on Windows. Match both, and keep the file's own.
 - When the text, the script and Fribbels disagree, text first, then script. When Fribbels has no switch for something, inject the buff or
   cancel its own; do not leave a known wrong number in.
 - The kernel throws when a conditional is outside its slider's range. That is a stack cap your kit missed, not something to clamp.

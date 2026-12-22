@@ -174,6 +174,22 @@ export interface EngineEvents {
     cycle: number
   }
 
+  // ---- damage over time (src/battle/dots.ts)
+  /**
+   * One instance of DoT hit an enemy. `source` inflicted it and is credited with `damage`; `by` set it off early, for reason
+   * 'detonated' ('extra': an instance an effect added, `by` its owner). `chance` is the chance the DoT was there (K22), already in `damage`.
+   */
+  dotDealt: {
+    enemy: UnitId
+    id: string
+    source: UnitId
+    reason: 'turn' | 'detonated' | 'extra'
+    share: number
+    chance: number
+    damage: number
+    by?: UnitId
+  }
+
   // ---- Skill Points (src/battle/battle.ts)
   /**
    * The team recovered (`amount` above 0) or consumed (below 0) Skill Points. `amount` is what the count really moved by; what a

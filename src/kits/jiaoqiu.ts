@@ -1,7 +1,7 @@
 import { certain } from '../battle/battle'
 import type { Battle, Member } from '../battle/battle'
 import type { UnitId } from '../engine/events'
-import { ASHEN_ROAST } from '../equipment/dotStates'
+import { kernelDot } from '../battle/dots'
 import { levelBuff, levelsOf } from '../levels/levels'
 import type { Kit, KitInstance } from './kit'
 
@@ -25,7 +25,7 @@ import type { Kit, KitInstance } from './kit'
  * - Technique: 1 Ashen Roast on every enemy at the start of battle. Not the Talent, so E1 adds nothing.
  *
  * Ashen Roast is one debuff per enemy (`jiaoqiu.ashen_roast:<key>`), its count in `stacks`; it is also his DoT
- * (`equipment/dotStates.ts`). Every application goes through `Battle.applyDebuff` inside an action, which is what
+ * (`battle/dots.ts`, type burn). Every application goes through `Battle.applyDebuff` inside an action, which is what
  * Acheron's talent listens to. The Zone's trigger happens on an enemy's turn, so it is logged as an action of his own,
  * `zone_ashen_roast` (kind `trigger`, no hits, no damage): Acheron gains from it. The technique is applied outside any
  * action, as Welt's is.
@@ -76,6 +76,8 @@ const ZONE_MAX_TRIGGERS = 6
 const ZONE_TRIGGER_CHANCE = 1
 const E2_DOT = 3.0
 
+/** Ashen Roast's debuff id, before `:<his key>`. */
+export const ASHEN_ROAST = 'jiaoqiu.ashen_roast'
 const ZONE = 'jiaoqiu.zone'
 
 /** Ability multiples and vulnerabilities by eidolon. E3 raises the Skill and Basic ATK, E5 the Ultimate and Talent. */
@@ -149,24 +151,9 @@ export const Jiaoqiu: Kit = {
       })
     }
 
-    // The Burn: at the start of each roasted enemy's turn.
-    timeline.bus.on('turnStart', (turn) => {
-      if (!battle.enemies.has(turn.unit)) return
-      triggered.delete(turn.unit)
-      if (!held(turn.unit)) return
-      battle.attack({
-        attacker: me,
-        ability: 'DOT',
-        parts: [{
-          shape: 'single',
-          target: turn.unit,
-          scaling: dotScaling,
-          hit: 0,
-          additional: true,
-          worldWeight: () => battle.presence(turn.unit, roast),
-        }],
-      })
-    })
+    // The Burn: the battle deals it at the start of each roasted enemy's turn, and whenever something sets DoTs off early.
+    battle.dots.define(roast, { types: ['burn'], deal: kernelDot(battle, me, roast, () => dotScaling) })
+    timeline.bus.on('turnStart', (turn) => triggered.delete(turn.unit))
 
     timeline.bus.on('enemyAttack', ({ enemy }) => {
       if (!timeline.modifiers.has(me, zone) || zoneTriggers >= ZONE_MAX_TRIGGERS || triggered.has(enemy)) return

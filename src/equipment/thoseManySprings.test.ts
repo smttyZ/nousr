@@ -4,11 +4,12 @@ import type { MemberSetup } from '../battle/battle'
 import { loadEnemyProfile } from '../enemy/profile'
 import { fakeResult } from '../kernel/testing'
 import type { Kit } from '../kits/kit'
-import { ASHEN_ROAST } from './dotStates'
 import { PrisonerInDeepConfinement } from './prisonerInDeepConfinement'
 import { CORNERED, ThoseManySprings, UNARMORED } from './thoseManySprings'
 
 /** A wearer with a Basic ATK on the primary (with or without a DoT of the given id) and a follow-up. */
+const DOT = 'test.burn'
+
 const wearerKit = (dot: () => string | undefined): Kit => ({
   characterId: 'w',
   path: 'Nihility',
@@ -59,6 +60,9 @@ function setup(dot?: string) {
       },
     },
   })
+  // DoTs from two sources a kit would define, to put on the enemy by hand.
+  for (const by of ['w', 'a', 'c', 'd']) battle.dots.define(`${DOT}:${by}`, { types: ['burn'] })
+  battle.dots.define('other.shock:b', { types: ['shock'] })
   const use = (name = 'basic') => battle.member('w').instance.actions[name]!.use()
   const has = (id: string) => battle.timeline.modifiers.has('enemy1', `${id}:w`)
   const state = () => battle.member('w').equipmentInstances
@@ -86,7 +90,7 @@ describe('Those Many Springs', () => {
   })
 
   it('upgrades to Cornered when the same attack leaves the wearer\'s DoT; Cornered is not refreshed, then comes again', () => {
-    const t = setup(`${ASHEN_ROAST}:w`)
+    const t = setup(`${DOT}:w`)
     t.use()
     expect([t.has(UNARMORED), t.has(CORNERED)]).toEqual([false, true])
     expect(t.lc()).toEqual({ unarmoredVulnerability: true, corneredVulnerability: true })
@@ -101,7 +105,7 @@ describe('Those Many Springs', () => {
 
   it('another unit\'s DoT does not upgrade it', () => {
     const t = setup()
-    t.battle.timeline.modifiers.apply({ id: `${ASHEN_ROAST}:other`, target: 'enemy1', source: 'other', debuff: true })
+    t.battle.timeline.modifiers.apply({ id: `${DOT}:other`, target: 'enemy1', source: 'other', debuff: true })
     t.use()
     expect([t.has(UNARMORED), t.has(CORNERED)]).toEqual([true, false])
   })
@@ -111,7 +115,7 @@ describe('Those Many Springs', () => {
     t.use('followUp')
     expect(t.has(UNARMORED)).toBe(false)
     t.use()
-    t.setDot(`${ASHEN_ROAST}:w`)
+    t.setDot(`${DOT}:w`)
     t.use('followUp')
     expect([t.has(UNARMORED), t.has(CORNERED)]).toEqual([true, false])
   })
@@ -132,12 +136,12 @@ describe('Prisoner in Deep Confinement', () => {
     expect(count()).toBe(0)
     put('something.else:x')
     expect(count()).toBe(0)
-    put(`${ASHEN_ROAST}:a`)
+    put(`${DOT}:a`)
     expect(count()).toBe(1)
-    put('lightcone.21016.burn:b')
+    put('other.shock:b')
     expect(count()).toBe(2)
-    put(`${ASHEN_ROAST}:c`)
-    put(`${ASHEN_ROAST}:d`)
+    put(`${DOT}:c`)
+    put(`${DOT}:d`)
     expect(count()).toBe(3)
   })
 

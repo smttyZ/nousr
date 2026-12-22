@@ -1,4 +1,3 @@
-import { isDotState } from './dotStates'
 import type { SetModule } from './equipment'
 
 /**
@@ -7,7 +6,7 @@ import type { SetModule } from './equipment'
  * with, at most 3 DoTs.
  *
  * The module supplies Fribbels' count (`PrisonerInDeepConfinement.ts`, `0.06 x value`) per enemy: the DoT states on it,
- * from any source (`dotStates.ts`), capped at 3. Without it Fribbels' default would apply.
+ * from any source (`battle/dots.ts`), capped at 3. Without it Fribbels' default would apply.
  *
  * NOT MODELLED: Weakness Break DoTs (DESIGN.md, K7b), which would count in game.
  */
@@ -24,11 +23,7 @@ export const PrisonerInDeepConfinement: SetModule = {
     if (pieces < 4) return {}
     return {
       attackerState: (enemy) => {
-        const dots = battle.timeline.modifiers
-          .on(enemy)
-          .filter(isDotState)
-          .reduce((sum, m) => sum + battle.presence(enemy, m.id), 0)
-        return { setConditionals: { [NAME]: Math.min(MAX_DOTS, dots) } }
+        return { setConditionals: { [NAME]: Math.min(MAX_DOTS, battle.dots.count(enemy)) } }
       },
     }
   },

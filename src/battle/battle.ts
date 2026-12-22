@@ -11,6 +11,7 @@ import type { Kit, KitInstance } from '../kits/kit'
 import type { LevelView } from '../levels/levels'
 import type { RunWarning } from '../run/warnings'
 import type { Condition, Element, Rule } from '../scenario/types'
+import { Dots } from './dots'
 import { BREAK_BASE_DELAY, ENTANGLEMENT_DELAY, Enemies, IMPRISONMENT_DELAY, IMPRISONMENT_SLOW } from './enemies'
 import { BASE_AGGRO, Party, removeDownedFromTimeline } from './party'
 
@@ -365,6 +366,8 @@ export class Battle {
   readonly timeline = new Timeline()
   readonly party: Party
   readonly enemies: Enemies
+  /** Damage over time, from every kit and light cone (src/battle/dots.ts). */
+  readonly dots = new Dots(this)
   readonly members: Member[]
   /** The enemy that single-target and blast attacks aim at: the middle one. */
   readonly primary: UnitId
@@ -449,6 +452,10 @@ export class Battle {
     // when they are asked for state, never while they are created.
     for (const member of this.members) member.equipmentInstances = createEquipment(this, member)
     for (const member of this.members) member.instance = member.kit.create(this, member)
+    // After the kits, so that what they do at the start of an enemy's turn is in place, and after `Enemies` (the toughness refill).
+    this.timeline.bus.on('turnStart', (turn) => {
+      if (this.enemies.has(turn.unit)) this.dots.tick(turn.unit)
+    })
     // A kit may have raised the Skill Point limit just now, so a start above the usual 5 fits after all.
     this.skillPointCount = Math.min(setup.start.skillPoints, this.maxSkillPoints)
     // The period last: it may look at every kit and equipment module.

@@ -40,6 +40,9 @@ export const TrendOfTheUniversalMarket: LightConeModule = {
     }
     const id = `${KEY}:${me}`
 
+    // A DoT to everything that counts them; its own damage is not modelled (see the header).
+    battle.dots.define(id, { types: ['burn'] })
+
     battle.timeline.bus.on('allyHit', ({ unit, enemy, attack, hits }) => {
       if (unit !== me || !(hits > 0)) return
       const profileAttack = battle.enemies.profile.attacks.find((a) => a.id === attack)

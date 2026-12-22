@@ -1,5 +1,4 @@
 import type { UnitId } from '../engine/events'
-import { isDotState } from './dotStates'
 import type { LightConeModule } from './equipment'
 
 /**
@@ -16,7 +15,7 @@ import type { LightConeModule } from './equipment'
  *   the upgrade then happens at the Unarmored's chance x BASE_CHANCE.
  * - Unarmored goes on each enemy when the wearer's Basic / Skill / Ultimate hits it (after that hit's price), at the chance
  *   the hit landed there, and counts as a debuff of that action. The upgrade is checked when the action ends, so that a DoT
- *   the same attack inflicts (Jiaoqiu's Ashen Roast) counts. Which debuffs are DoTs: `dotStates.ts`.
+ *   the same attack inflicts (Jiaoqiu's Ashen Roast) counts. Which debuffs are DoTs: `battle/dots.ts`.
  * - Cornered replaces Unarmored (one debuff) and is not refreshed while it lasts. Both count the enemy's turns, at turn end.
  *
  * IN-GAME CHECK: whether one attack can inflict Unarmored and upgrade it at once when that attack also inflicts the DoT.
@@ -55,7 +54,7 @@ export const ThoseManySprings: LightConeModule = {
       if (action.actor !== me || action.kind === 'followUp' || action.kind === 'trigger') return
       for (const enemy of action.enemiesHit) {
         const state = timeline.modifiers.get(enemy, unarmored)
-        if (!state || !timeline.modifiers.on(enemy).some((m) => m.source === me && isDotState(m))) continue
+        if (!state || !timeline.modifiers.on(enemy).some((m) => m.source === me && battle.dots.isDot(m))) continue
         const chance = state.chance * BASE_CHANCE
         if (chance >= 1) timeline.modifiers.remove(enemy, unarmored)
         timeline.modifiers.apply({ id: cornered, target: enemy, source: me, debuff: true, chance, duration })

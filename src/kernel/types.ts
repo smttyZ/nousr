@@ -278,6 +278,8 @@ export interface CombatStats {
   breakEfficiency?: number
   /** Elation, as a fraction. Optional so a fake kernel in a test may leave it out. */
   ELATION?: number
+  /** The part of ELATION that came out of someone's Elation (Yao Guang's Zone), which must not be shared on again. As a fraction. */
+  SHARED_ELATION?: number
 }
 
 /**

@@ -217,9 +217,9 @@ export const Hysilens: Kit = {
       giveState(enemy, added)
     }
 
-    timeline.bus.on('actionStarted', ({ actor, kind }) => {
+    timeline.bus.on('actionStarted', ({ summon, kind }) => {
       if (frames.length === 0) pending.clear()
-      frames.push({ eligible: kind !== 'trigger' && !battle.isSummon(actor), attacked: false, given: new Map(), hits: new Map() })
+      frames.push({ eligible: kind !== 'trigger' && summon === undefined, attacked: false, given: new Map(), hits: new Map() })
       readEhr()
     })
     const isAttack = (ability: string) => ability !== 'DOT' && ability !== 'BREAK' && ability !== 'EXTRA'

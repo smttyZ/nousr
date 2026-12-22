@@ -1,4 +1,5 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
+import { PARTICIPANT_IDS } from '../battle/elation'
 import type { UnitId } from '../engine/events'
 import { levelsOf } from '../levels/levels'
 import type { Kit, KitInstance } from './kit'
@@ -22,7 +23,7 @@ import type { Kit, KitInstance } from './kit'
  * - Energy held at the start of battle becomes Certified Banger (uncapped) and counts toward Master Fox, as the script's
  *   `Avatar_Evanescia_00_PassiveSkill01` does. At 50% energy she therefore opens with a Follow-Up (IN-GAME CHECK).
  * - Traces: B1 CRIT Rate +30% (Fribbels); the Ultimate bounces 1 / 2 / 4 more times with 3+ / 2 / 1 enemies; when a teammate with a
- *   Participant ID below hers gains Certified Banger she gains 50% of it. B2: Master Fox's attack first makes every enemy take 12%
+ *   Participant ID below hers gains Certified Banger she takes 50% of it (the script lowers the teammate's gain by as much). B2: Master Fox's attack first makes every enemy take 12%
  *   more DMG for 3 turns (script: applied before the damage, so that attack has it). B3: when a teammate's Certified Banger runs
  *   out she gains 50% of it.
  * - E1: RES PEN +20% (Fribbels); after Master Fox she uses her Elation Skill once; her Elation Skill gives 10 more Certified
@@ -33,21 +34,17 @@ import type { Kit, KitInstance } from './kit'
  *   (240 at level 2), and given back after the Ultimate as fixed energy that gives no Certified Banger; every 480 Certified Banger
  *   she gains raises the next Ultimate's multiples, ATK and Talent Elation, by 75% (150%), not stacking. The DEF ignore (10% / 24%)
  *   is Fribbels', read from Aeon ★ Aha's own conditional, so this kit does not add it.
- * - Participant IDs are not in the pinned tables: 146 and the teammates' come from
- *   https://bittopup.com/article/evanescia-team-aha-teammates-that-feed-her. A teammate counts for B1 when its kit's
- *   `ElationSkill.order` is below 146, so every Elation kit must use the real ID as its order.
+ * - A teammate counts for B1 when its kit's `ElationSkill.order` is below 146. Aeon ★ Aha has no ID in the table (0), so it counts.
  *
  * Readings not settled (IN-GAME CHECK): the E1 Elation Skill takes the team's Punchline into account, as Fribbels does (it could be
  * her Certified Banger); energy from the Skill and Ultimate is gained before their damage.
  *
  * NOT MODELLED:
- * - The teammate keeps the Certified Banger B1 converts. The script also lowers the teammate's gain by the same 50% (a negative
- *   value in its before-gain listener), which the Elation module has no way to express: teammates are overstated.
  * - The Technique's 100% ATK hit and its toughness (technique damage stays out). Its 20 Certified Banger is given.
  * - Overflow stored under the Innate Trace is dropped when the ascension ends (IN-GAME CHECK).
  */
 
-const PARTICIPANT_ID = 146
+const PARTICIPANT_ID = PARTICIPANT_IDS['1505']!
 const MAX_ENERGY = 480
 const ULT_COST = 240
 const BASIC_ENERGY = 20
@@ -61,6 +58,7 @@ const BANGER_TO_ENERGY_CAP = 100
 const TECHNIQUE_BANGER = 20
 const ELATION_BANGER = 5
 const E1_BANGER = 10
+const E6_BANGER_TURNS = 3
 const E6_ENERGY = 120
 const E6_EVERY = 4
 const VULN_TURNS = 3
@@ -82,8 +80,6 @@ const TOUGHNESS_FOX = 30
 const TOUGHNESS_ELATION = 60
 
 const EPSILON = 1e-9
-/** The Elation module's Certified Banger modifiers (src/battle/elation.ts). It announces gains only, so their end is read here. */
-export const BANGER_PREFIX = 'elation.certified_banger#'
 export const VULNERABILITY = 'evanescia.master_fox_vulnerability'
 
 /** Ability multiples by eidolon, at the maximum trace level. */
@@ -152,7 +148,6 @@ export const Evanescia: Kit = {
     let depth = 0
     let running = false
     let flushing = false
-    let extending = false
 
     const downed = () => party.get(me).downed
     const banger = () => elation.certifiedBanger(me)
@@ -176,14 +171,7 @@ export const Evanescia: Kit = {
     })
 
     timeline.bus.on('certifiedBangerGained', ({ unit, points }) => {
-      if (unit !== me) {
-        // Watch All Revels. The order is the Participant ID.
-        const order = battle.isCharacter(unit) ? battle.member(unit).instance.elationSkill?.order : undefined
-        if (!lv.major(1) || order === undefined || !(order < PARTICIPANT_ID)) return
-        gainBanger(points * CONVERT)
-        if (e >= 2) gainBanger(points * CONVERT * E2_REVELS)
-        return
-      }
+      if (unit !== me) return
       if (elation.ascension !== undefined) {
         partyTrick += points
         if (partyTrick >= PARTY_TRICK_STEP - EPSILON) {
@@ -201,26 +189,23 @@ export const Evanescia: Kit = {
       }
     })
 
-    // E6: her Certified Banger lasts a turn longer, whoever gave it (the battle start and Aha Instants included).
-    timeline.bus.on('modifierApplied', ({ modifier }) => {
-      if (e < 6 || extending || modifier.target !== me || !modifier.id.startsWith(BANGER_PREFIX) || !modifier.duration) return
-      extending = true
-      try {
-        timeline.modifiers.apply({
-          id: modifier.id,
-          target: me,
-          source: modifier.source,
-          stacks: modifier.stacks,
-          duration: { ...modifier.duration, turns: modifier.duration.turns + 1 },
-        })
-      } finally {
-        extending = false
-      }
-    })
+    // Watch All Revels: before the teammate gains it, she takes half, and the teammate keeps the rest
+    // (script: OnListenBeforeElationEchoPointBuffAdd, which adds the same amount to the gain as a negative).
+    if (lv.major(1)) {
+      elation.shareCertifiedBanger(`${me}.watch_all_revels`, (unit, points) => {
+        const order = unit !== me && battle.isCharacter(unit) ? battle.member(unit).instance.elationSkill?.order : undefined
+        if (downed() || order === undefined || !(order < PARTICIPANT_ID)) return points
+        const converted = points * CONVERT
+        gainBanger(converted)
+        if (e >= 2) gainBanger(converted * E2_REVELS)
+        return points - converted
+      })
+    }
+    if (e >= 6) elation.setBangerTurns(me, E6_BANGER_TURNS)
 
     // Best All Blooms.
     timeline.bus.on('modifierRemoved', ({ modifier, reason }) => {
-      if (!lv.major(3) || reason === 'unitRemoved' || !modifier.id.startsWith(BANGER_PREFIX)) return
+      if (!lv.major(3) || reason === 'unitRemoved' || !elation.isCertifiedBanger(modifier)) return
       if (modifier.target === me || !battle.isCharacter(modifier.target)) return
       gainBanger(modifier.stacks * CONVERT)
       if (e >= 2) gainBanger(modifier.stacks * CONVERT * E2_BLOOMS)

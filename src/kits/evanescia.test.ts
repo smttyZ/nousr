@@ -263,15 +263,35 @@ describe('Evanescia: teammates', () => {
     for (const [eidolon, gained] of [[0, 50], [2, 75]] as const) {
       const t = setup({ eidolon, mateOrder: 104 })
       const before = t.banger()
+      const mate = t.banger('mate')
       t.battle.elation.gainCertifiedBanger('mate', 100)
       expect(t.banger()).toBe(before + gained)
+      // It is converted: the teammate keeps the other half, whatever E2 adds for her.
+      expect(t.banger('mate')).toBe(mate + 50)
     }
+  })
+
+  it('B1: nothing once she is downed', () => {
+    const t = setup({ mateOrder: 104 })
+    const mate = t.banger('mate')
+    t.battle.party.takeDamage('ev', 1e12, t.enemy)
+    t.battle.elation.gainCertifiedBanger('mate', 100)
+    expect(t.banger('mate')).toBe(mate + 100)
   })
 
   it('B1: nothing for a higher Participant ID', () => {
     const t = setup({ mateOrder: 156 })
     const before = t.banger()
     t.battle.elation.gainCertifiedBanger('mate', 100)
+    expect(t.banger()).toBe(before)
+    expect(t.banger('mate')).toBe(120)
+  })
+
+  it('B3: nothing when another state of a teammate runs out', () => {
+    const t = setup({ mateOrder: 156 })
+    t.battle.timeline.modifiers.apply({ id: 'other', target: 'mate', source: 'mate', stacks: 100 })
+    const before = t.banger()
+    t.battle.timeline.modifiers.remove('mate', 'other')
     expect(t.banger()).toBe(before)
   })
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { onSummonTurn } from '../battle/testing'
 import { Battle } from '../battle/battle'
 import type { BattleSetup, HitShape, MemberSetup } from '../battle/battle'
 import type { EngineEvents } from '../engine'
@@ -144,6 +145,25 @@ describe('Ashveil: the kit declaration', () => {
     expect(ashveilScalings(2)).toEqual(ashveilScalings(0))
     expect(ashveilScalings(3)).toEqual({ basic: 1.1, skill: 2, skillBait: 1, defDown: 0.4, ult: 4.4, bite: 2.2, talent: 2 })
     expect(ashveilScalings(5)).toEqual({ basic: 1.1, skill: 2.2, skillBait: 1.1, defDown: 0.44, ult: 4.4, bite: 2.2, talent: 2.2 })
+  })
+})
+
+describe('Ashveil: summons', () => {
+  it("an untargetable summon's attack on the Bait gives no Follow-Up and no energy, its owner's does", () => {
+    const t = setup()
+    const follow = () => t.actions.filter((x) => x.actor === 'av' && x.kind === 'followUp').length
+    let summon: number[] = []
+    let energy = 0
+    onSummonTurn(t.battle, 'ally', () => {
+      const before = [follow(), t.energy()] as const
+      t.act('basic')
+      summon = [follow() - before[0], t.energy() - before[1]]
+      energy = t.energy()
+    })
+    expect(summon).toEqual([0, 0])
+    t.act('basic')
+    expect(follow()).toBe(1)
+    expect(t.energy()).toBeGreaterThan(energy)
   })
 })
 

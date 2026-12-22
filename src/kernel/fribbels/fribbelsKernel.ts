@@ -166,6 +166,7 @@ export class FribbelsKernel implements ScenarioKernel {
       // Weakness Break Efficiency as a fraction, which the runner multiplies an attack's toughness damage by (K7).
       breakEfficiency: x.a[StatKey.BREAK_EFFICIENCY_BOOST]!,
       ELATION: x.a[StatKey.ELATION]!,
+      SHARED_ELATION: x.a[StatKey.UNCONVERTIBLE_ELATION_BUFF]!,
     }
     const damage: Record<string, number> = {}
     for (const [ability, value] of Object.entries(actionDamage ?? {})) {

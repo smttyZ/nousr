@@ -1,5 +1,5 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
-import type { ElationSkillUse } from '../battle/elation'
+import { type ElationSkillUse, PARTICIPANT_IDS } from '../battle/elation'
 import type { UnitId } from '../engine/events'
 import type { ConditionalValues, InjectedBuff } from '../kernel/types'
 import { levelsOf } from '../levels/levels'
@@ -20,8 +20,7 @@ import type { Kit, KitInstance } from './kit'
  * - `skill`: the whole livestream turn as ONE action (kind `basic`, "Using this ability is not considered as using a Skill"): EF until
  *   no Thrill and less than 1 Skill Point are left, at most 20, then Bloom!. The first EF is the Skill's own, so n EF cost n points.
  *   How many times a player farms is a choice; "as many as possible" is this kit's (design question, K-report).
- * - `ultimate`. The Elation Skill is used by Aha (Participant ID 144: Yao Guang 116 and the Trailblazer 120 go before her;
- *   https://honkai-star-rail.fandom.com/wiki/Elation_Skill).
+ * - `ultimate`. The Elation Skill is used by Aha (Participant ID 144: Yao Guang 116 and the Trailblazer 120 go before her).
  *
  * The gift (expected value). The text says "randomly"; the script draws from an urn without replacement with a forced Straight Fire after
  * a run of Unreal Bangers, with counts that could not be tied to its skill params ([20, 28, 3, 7, 4]). `STRAIGHT_FIRE_CHANCE` = 0.2 is
@@ -34,7 +33,8 @@ import type { Kit, KitInstance } from './kit'
  * counts consumption (her light cone, Tengoku@Livestream). Thrill has no cap (the script's stack limit is 9999).
  *
  * Ultimate, in the script's order: E4's Elation, then Punchline (2, plus 2 / 4 / 8 for 1 / 2 / 3+ Elation characters, plus 5 with E4),
- * then Thrill (1 / 1 / 4), then the damage.
+ * then Thrill (1 / 1 / 4), then the damage: (0.6 x Elation + 50%, 54% from E5) of ATK, with the Elation she has at that moment (E4's
+ * included), and the Talent's Elation DMG.
  *
  * E1: +5 Punchline after every Aha turn (regular or extra; the script listens for `OnListenElationTimeEnd`). E2: +2 Thrill and an extra
  * turn after every Aha turn; each Thrill consumed gives +10% CRIT DMG for 2 of her turns, up to 4 stacks sharing one duration, the turn
@@ -51,9 +51,6 @@ import type { Kit, KitInstance } from './kit'
  * `certifiedBangerStacks` is her Certified Banger; `certifiedBanger` is on while it is above 0.
  *
  * NOT MODELLED
- * - THE ULTIMATE'S MAIN HIT, (0.6 x Elation + 50% / 54%) of ATK. The kernel hit has no plain multiple (`elationAtkScaling`), so
- *   `Battle.attack` cannot price it. Only the Talent's Elation DMG of the Ultimate is dealt, so her damage is UNDERSTATED. With no
- *   Certified Banger the Ultimate deals nothing (and so counts no enemy as hit).
  * - The Technique's 50% ATK AoE (no Fribbels hit for it); its 2 Skill Points are given.
  * - Using the Ultimate in the middle of a livestream; choosing how often to farm.
  * - The urn and pity of the gifts (see above); two Sparxies are not considered.
@@ -72,7 +69,8 @@ const UNREAL_BANGER_PUNCHLINE = 1
 const ASCEND_PUNCHLINE_PER_STEP = 10
 const ASCEND_MAX_EXTRA = 8
 const ASCEND_ELATION_SKILL: Record<number, number> = { 1: 1.5, 2: 2.2 }
-const PARTICIPANT_ID = 144
+/** The Ultimate's ATK multiple rises by this much of her Elation. The same at every level. */
+const ULT_ATK_PER_ELATION = 0.6
 const ELATION_BOUNCES = 20
 const E6_MAX_BOUNCES = 20
 const THRILL_PER_ELATION_SKILL = 2
@@ -117,6 +115,7 @@ export function sparxieScalings(eidolon: number) {
     talentMain: l5 ? 0.44 : 0.4,
     talentAdjacent: l5 ? 0.22 : 0.2,
     talentBounce: l5 ? 0.22 : 0.2,
+    ultAtk: l5 ? 0.54 : 0.5,
     ultElation: l5 ? 0.528 : 0.48,
     elationAoe: [0.5, 0.525, 0.55][elationLevels]!,
     elationBounce: [0.25, 0.2625, 0.275][elationLevels]!,
@@ -129,7 +128,7 @@ export const Sparxie: Kit = {
   element: 'Fire',
   maxEnergy: MAX_ENERGY,
   abilityVersions: [0],
-  levelsModelled: { abilities: ['basic', 'skill', 'talent', 'elation'], majorTraces: [1, 2, 3] },
+  levelsModelled: { abilities: ['basic', 'skill', 'ult', 'talent', 'elation'], majorTraces: [1, 2, 3] },
 
   create(battle: Battle, self: Member): KitInstance {
     const { timeline, party, elation } = battle
@@ -152,6 +151,7 @@ export const Sparxie: Kit = {
       talentMain: base.talentMain * talent(2),
       talentAdjacent: base.talentAdjacent * talent(3),
       talentBounce: base.talentBounce * talent(0),
+      ultAtk: base.ultAtk * lv.ratio('ult', '150103', 1),
       ultElation: base.ultElation * talent(1),
       elationAoe: base.elationAoe * elationRatio,
       elationBounce: base.elationBounce * elationRatio,
@@ -252,11 +252,9 @@ export const Sparxie: Kit = {
       battle.attack({
         attacker: me,
         ability: 'ULT',
-        // Only the Talent's Elation hit can be priced (see NOT MODELLED). The toughness is the Ultimate's.
         parts: [
-          banger() > 0
-            ? { shape: 'aoe', scaling: s.ultElation, hit: 1, toughness: TOUGHNESS_ULT }
-            : { shape: 'aoe', scaling: 0, hit: 0, toughness: TOUGHNESS_ULT },
+          { shape: 'aoe', scaling: ULT_ATK_PER_ELATION * battle.combatStats(me).ELATION! + s.ultAtk, hit: 0, toughness: TOUGHNESS_ULT },
+          ...(banger() > 0 ? [{ shape: 'aoe' as const, scaling: s.ultElation, hit: 1 }] : []),
         ],
       })
       party.gainEnergy(me, ULT_ENERGY)
@@ -332,7 +330,7 @@ export const Sparxie: Kit = {
         e4_buff: () => modifiers.has(me, E4_MODIFIER),
       },
 
-      elationSkill: { order: PARTICIPANT_ID, use: elationSkill },
+      elationSkill: { order: PARTICIPANT_IDS['1501']!, use: elationSkill },
 
       attackerState: () => {
         const held = elation.punchline

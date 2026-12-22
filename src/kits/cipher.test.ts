@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Battle } from '../battle/battle'
+import { onSummonTurn } from '../battle/testing'
 import type { BattleSetup, HitShape, MemberSetup } from '../battle/battle'
 import type { EngineEvents } from '../engine'
 import { loadEnemyProfile } from '../enemy/profile'
@@ -260,20 +261,18 @@ describe('Talent: the Follow-Up', () => {
     expect(t.read('talent_ready')).toBe(false)
   })
 
-  for (const summon of ['lightning_lord', 'souldragon']) {
-    it(`a battle event (${summon}) sets off neither the Talent nor E4, and its damage still counts`, () => {
-      const t = setup({ eidolon: 4 })
-      t.battle.performAction('ally', summon, 'followUp', () =>
-        t.battle.attack({ attacker: 'ally', ability: 'FUA', parts: [{ shape: 'aoe', scaling: 1, hit: 0 }] }),
-      )
-      expect(t.names()).toEqual([summon])
-      expect(t.by('BASIC')).toEqual([])
-      expect(t.read('tally')).toBeGreaterThan(0)
-      // The turn's one Follow-Up is still there for a real ally's attack.
-      t.act('basic')
-      expect(t.names()).toContain('talent_follow_up')
-    })
-  }
+  it('a battle event (Lightning-Lord) sets off neither the Talent nor E4, and its damage still counts', () => {
+    const t = setup({ eidolon: 4 })
+    onSummonTurn(t.battle, 'ally', () =>
+      t.battle.performAction('ally', 'lord', 'followUp', () =>
+        t.battle.attack({ attacker: 'ally', ability: 'FUA', parts: [{ shape: 'aoe', scaling: 1, hit: 0 }] })))
+    expect(t.names()).toEqual(['lord'])
+    expect(t.by('BASIC')).toEqual([])
+    expect(t.read('tally')).toBeGreaterThan(0)
+    // The turn's one Follow-Up is still there for a real ally's attack.
+    t.act('basic')
+    expect(t.names()).toContain('talent_follow_up')
+  })
 
   it('E1: ATK +80% from the Follow-Up itself for 2 turns', () => {
     const t = setup({ eidolon: 1 })

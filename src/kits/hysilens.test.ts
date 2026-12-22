@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { onSummonTurn } from '../battle/testing'
 import { Battle } from '../battle/battle'
 import type { BattleSetup, MemberSetup } from '../battle/battle'
 import type { EngineEvents, TurnInfo } from '../engine'
@@ -214,8 +215,6 @@ describe('Hysilens: the talent\'s state', () => {
 
   it('not from a summon, a trigger, a DoT, an additional hit or outside an action', () => {
     const t = setup()
-    t.battle.addSummon({ id: 'ally.lord', owner: 'ally', baseSpd: 60, takeTurn: () => {} })
-    t.allyAttack(['enemy2'], 'ally.lord')
     t.allyAttack(['enemy2'], 'ally', 'trigger')
     t.battle.performAction('ally', 'x', 'basic', () => {
       t.battle.attack({ attacker: 'ally', ability: 'DOT', parts: [{ shape: 'single', target: 'enemy2', scaling: 1, hit: 0 }] })
@@ -223,6 +222,14 @@ describe('Hysilens: the talent\'s state', () => {
     })
     t.battle.attack({ attacker: 'ally', ability: 'BASIC', parts: [{ shape: 'single', target: 'enemy2', scaling: 1, hit: 0 }] })
     expect(t.count()).toBe(0)
+    // Lightning-Lord: logged as its owner's action, on its own turn.
+    let count: number | undefined
+    onSummonTurn(t.battle, 'ally', () => {
+      const before = t.count('enemy1')
+      t.allyAttack(['enemy1'])
+      count = t.count('enemy1') - before
+    })
+    expect(count).toBe(0)
   })
 
   it('a bounce gives it at the chance it landed there', () => {

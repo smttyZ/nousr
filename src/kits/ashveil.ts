@@ -42,8 +42,7 @@ import type { Kit, KitInstance } from './kit'
  * A random-target attack that only MAY hit the Bait (chance p below 1) sets off p of the Talent: p Charge, p of the damage,
  * toughness, energy and Gluttony (the K17 / K21 way of treating a per-hit chance). A single, blast or AoE attack is p = 1.
  *
- * IN-GAME CHECK (see the report / docs/in-game-checks.md): whether a summon's or memosprite's attack sets off the Talent
- * (read as yes); whether E2's refund keeps fractions (read as rounded down); whether Bait and its DEF reduction count as
+ * IN-GAME CHECK (see the report / docs/in-game-checks.md): whether E2's refund keeps fractions (read as rounded down); whether Bait and its DEF reduction count as
  * two debuffs on the Bait (read as yes: the script has two modifiers); the E4 duration's countdown (read as turn end).
  *
  * NOT MODELLED:
@@ -213,7 +212,7 @@ export const Ashveil: Kit = {
 
     // Talent: after another ally attacks the Bait.
     timeline.bus.on('actionUsed', (action) => {
-      if ((action.owner ?? action.actor) === me || action.kind === 'trigger' || downed()) return
+      if ((action.owner ?? action.actor) === me || action.kind === 'trigger' || action.summon !== undefined || downed()) return
       const target = baitEnemy()
       if (target === undefined) return
       const chance = action.hitChance[target] ?? 0

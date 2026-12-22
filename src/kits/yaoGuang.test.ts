@@ -4,7 +4,7 @@ import type { MemberSetup } from '../battle/battle'
 import { AHA } from '../battle/elation'
 import type { EngineEvents } from '../engine'
 import { loadEnemyProfile } from '../enemy/profile'
-import { fakeResult } from '../kernel/testing'
+import { fakeResult, ZERO_STATS } from '../kernel/testing'
 import type { DamageKernel, DamageRequest, KernelBuild } from '../kernel/types'
 import { LevelView, loadLevelTable, maxLevels } from '../levels/levels'
 import type { Kit } from './kit'
@@ -13,7 +13,7 @@ import { YaoGuang, YAO_GUANG_RES_PEN, YAO_GUANG_WOE, YAO_GUANG_ZONE } from './ya
 const profile = loadEnemyProfile('generic-moc')
 const noBuild: KernelBuild = { relicSet1: '', relicSet2: '', ornamentSet: '', body: '', feet: '', planarSphere: '', linkRope: '', substatRolls: {} }
 
-/** A different price for each hit, so a part priced from the wrong one shows. */
+/** A different price for each hit, so a part priced from the wrong one shows. Everyone's Elation is 90%, 20% of it shared by others. */
 const RATE = { basic: 1000, boon: 700, elation: 500 }
 
 function recording() {
@@ -21,15 +21,17 @@ function recording() {
   const kernel: DamageKernel = {
     actionDamage(request) {
       requests.push(request)
-      const boon = request.attacker.characterConditionals?.certifiedBanger === true
       return fakeResult({
-        BASIC: [{ damage: RATE.basic, scaling: 1 }, ...(boon ? [{ damage: RATE.boon, scaling: 1 }] : [])],
+        BASIC: [{ damage: RATE.basic, scaling: 1 }],
         ELATION_SKILL: [{ damage: RATE.elation, scaling: 1 }],
-      })
+        ...(request.extraHits && { EXTRA: request.extraHits.map((h) => ({ damage: RATE.boon * h.multiple, scaling: h.multiple })) }),
+      }, { ...ZERO_STATS, ELATION: 0.9, SHARED_ELATION: 0.2 })
     },
   }
   return { kernel, requests }
 }
+
+const hit = (attacker: string, shape: 'single' | 'aoe') => ({ attacker, ability: 'BASIC', parts: [{ shape, scaling: 1, hit: 0 } as const] })
 
 const ally: Kit = {
   characterId: 'ally',
@@ -38,7 +40,15 @@ const ally: Kit = {
   maxEnergy: 100,
   create: (battle, self) => ({
     actions: {
-      basic: { kind: 'basic', canUse: () => true, use: () => battle.performAction(self.key, 'basic', 'basic', () => {}) },
+      basic: { kind: 'basic', canUse: () => true, use: () => battle.performAction(self.key, 'basic', 'basic', () => battle.attack(hit(self.key, 'single'))) },
+      skill: {
+        kind: 'skill',
+        canUse: () => true,
+        use: () => battle.performAction(self.key, 'skill', 'skill', () => {
+          battle.spendSkillPoints(1)
+          battle.attack(hit(self.key, 'aoe'))
+        }),
+      },
     },
     attackerState: () => ({}),
     teammateState: () => ({}),
@@ -64,6 +74,12 @@ const member = (key: string, kit: Kit, eidolon: number, baseSpd: number, levels?
   kernel: { unit: { characterId: kit.characterId, lightConeId: 'none', eidolon, superimposition: 1 }, build: noBuild },
   ...(levels && { levels }),
 })
+
+/** An action event that hit the primary enemy, as the battle would emit it. */
+const lastAction = (battle: Battle): EngineEvents['actionUsed'] => ({
+  actor: 'ally', action: 'lord', kind: 'followUp', serial: 99, at: 0, cycle: 1, damage: 0, skillPointsBefore: 3, skillPointsAfter: 3,
+  enemiesHit: [battle.primary], hitChance: { [battle.primary]: 1 }, expectedEnemiesHit: 1, debuffed: [],
+} as unknown as EngineEvents['actionUsed'])
 
 /** Yao Guang and an ally, built but not run: actions are used by hand. */
 function setup(options: Options = {}) {
@@ -114,7 +130,8 @@ describe('Basic ATK and Skill', () => {
     expect(t.battle.party.get('yg').energy).toBe(30)
     expect(t.battle.skillPoints).toBe(4)
     // 0.9 + 2 x 0.3 of the Basic, plus one 20% Boon (the expected value of one random target).
-    expect(t.sum('BASIC')).toBeCloseTo(1.5 * RATE.basic + 0.2 * RATE.boon, 6)
+    expect(t.sum('BASIC')).toBeCloseTo(1.5 * RATE.basic, 6)
+    expect(t.sum('EXTRA')).toBeCloseTo(0.2 * RATE.boon, 6)
   })
 
   it('no Great Boon without Certified Banger', () => {
@@ -122,6 +139,7 @@ describe('Basic ATK and Skill', () => {
     t.clearBanger()
     t.use('basic')
     expect(t.sum('BASIC')).toBeCloseTo(0.9 * RATE.basic, 6)
+    expect(t.sum('EXTRA')).toBe(0)
   })
 
   it('gains no Punchline without the Zone', () => {
@@ -211,18 +229,95 @@ describe('Ultimate', () => {
     expect(seen.length).toBeGreaterThan(0)
     expect(seen.every((v) => v === true)).toBe(true)
     expect(t.team().characterConditionals!.yaoguangAhaInstant).toBe(false)
+    // Someone else's fixed turn is not hers.
+    t.battle.elation.grantFixedInstant({ punchline: 20, by: 'ally' })
+    seen.length = 0
+    t.ahaTurn(true)
+    expect(seen.length).toBeGreaterThan(0)
+    expect(seen.every((v) => v === false)).toBe(true)
+  })
+})
+
+describe('Great Boon', () => {
+  it("rides on a teammate's attack as that teammate's damage, once, or twice when it consumed Skill Points", () => {
+    const t = setup({ enemyCount: 3 })
+    const act = (action: 'basic' | 'skill') => {
+      t.dealt.length = 0
+      t.battle.member('ally').instance.actions[action]!.use()
+      return t.dealt.filter((d) => d.ability === 'EXTRA')
+    }
+    const single = act('basic')
+    expect(single.map((d) => [d.attacker, d.enemy])).toEqual([['ally', t.battle.primary]])
+    expect(single[0]!.damage).toBeCloseTo(0.2 * RATE.boon, 6)
+    const all = act('skill')
+    expect(all).toHaveLength(3)
+    for (const d of all) expect(d.damage).toBeCloseTo((2 * 0.2 * RATE.boon) / 3, 6)
+    // The Skill Point of the action before does not count again.
+    expect(act('basic')[0]!.damage).toBeCloseTo(0.2 * RATE.boon, 6)
+  })
+
+  it('is priced with her Certified Banger, and her Elation where hers is higher', () => {
+    const t = setup()
+    t.battle.member('ally').instance.actions.basic!.use()
+    expect(t.requests.at(-1)!.extraHits).toEqual([{ id: 'yaoGuang.great_boon', damageType: 'ELATION', multiple: 1, punchline: 20, minElation: 0.9 }])
+    t.clearBanger()
+    t.dealt.length = 0
+    t.battle.member('ally').instance.actions.basic!.use()
+    expect(t.requests.at(-1)!.extraHits).toBeUndefined()
+    expect(t.dealt.filter((d) => d.ability === 'EXTRA')).toEqual([])
+  })
+
+  it('does not ride on a trigger, a summon, or an action that hits nobody', () => {
+    const t = setup()
+    const { battle } = t
+    battle.performAction('ally', 'box', 'trigger', () => battle.attack(hit('ally', 'single')))
+    battle.performAction('ally', 'dance', 'skill', () => {})
+    battle.timeline.bus.emit('actionUsed', { ...lastAction(battle), summon: 'ally.lord' })
+    expect(t.sum('EXTRA')).toBe(0)
+  })
+
+  it("rides on a memosprite's attack as its owner's damage", () => {
+    const t = setup()
+    t.battle.timeline.bus.emit('actionUsed', { ...lastAction(t.battle), actor: 'ally.memo', owner: 'ally' })
+    expect(t.dealt.map((d) => [d.attacker, d.ability])).toEqual([['ally', 'EXTRA']])
+  })
+
+  it('falls on the enemies a random attack may have hit in proportion to their chances', () => {
+    const t = setup({ enemyCount: 3 })
+    const [first, second] = t.battle.enemies.ids as [string, string]
+    t.battle.performAction('ally', 'x', 'skill', () =>
+      t.battle.attack({ attacker: 'ally', ability: 'BASIC', parts: [
+        { shape: 'single', target: first, scaling: 1, hit: 0 },
+        { shape: 'single', target: second, scaling: 1, hit: 0, random: { hits: 1, chance: 0.5 } },
+      ] }))
+    const boon = t.dealt.filter((d) => d.ability === 'EXTRA')
+    expect(boon.map((d) => [d.enemy, Math.round((d.damage / (0.2 * RATE.boon)) * 1e6) / 1e6])).toEqual([[first, 0.666667], [second, 0.333333]])
+  })
+})
+
+describe('Certified Banger', () => {
+  it('lasts 3 of her turns with trace B3, and 2 without', () => {
+    const table = loadLevelTable('1502', 0)!
+    const levels = maxLevels(table, 0)
+    levels.majorTraces = [true, true, false]
+    for (const [turns, t] of [[3, setup()], [2, setup({ levels: new LevelView(table, levels, 0) })]] as const) {
+      for (let i = 1; i < turns; i++) t.turn('yg')
+      expect(t.battle.elation.certifiedBanger('yg')).toBe(20)
+      t.turn('yg')
+      expect(t.battle.elation.certifiedBanger('yg')).toBe(0)
+    }
   })
 })
 
 describe('Elation Skill', () => {
-  it('+5 energy, +1 SP, Woe on every enemy, 100% on each and 5 bounces of 20%, then a Boon priced on BASIC', () => {
+  it('+5 energy, +1 SP, Woe on every enemy, 100% on each and 5 bounces of 20%, then a Boon', () => {
     const t = setup({ enemyCount: 3 })
     t.battle.elation.useElationSkill('yg', 20)
     expect(t.battle.party.get('yg').energy).toBe(5)
     expect(t.battle.skillPoints).toBe(4)
     expect(t.battle.enemies.ids.map((id) => t.battle.timeline.modifiers.has(id, YAO_GUANG_WOE))).toEqual([true, true, true])
     expect(t.sum('ELATION_SKILL')).toBeCloseTo((3 * 1 + 5 * 0.2) * RATE.elation, 6)
-    expect(t.sum('BASIC')).toBeCloseTo(0.2 * RATE.boon, 6)
+    expect(t.sum('EXTRA')).toBeCloseTo(0.2 * RATE.boon, 6)
   })
 
   it('has Woe in place before its own damage, and reports the count taken into account', () => {
@@ -252,7 +347,7 @@ describe('Elation Skill', () => {
       const t = setup({ eidolon })
       t.battle.elation.useElationSkill('yg', 20)
       expect(t.sum('ELATION_SKILL')).toBeCloseTo(times * (1.1 + 5 * 0.22) * RATE.elation, 6)
-      expect(t.sum('BASIC')).toBeCloseTo(0.22 * RATE.boon, 6)
+      expect(t.sum('EXTRA')).toBeCloseTo(0.22 * RATE.boon, 6)
     }
   })
 
@@ -269,7 +364,7 @@ describe('Elation Skill', () => {
     const t = setup()
     t.battle.elation.setAscension('aeon', { level: 2, refund: 0.1 })
     t.use('basic')
-    expect(t.sum('BASIC')).toBeCloseTo(0.9 * RATE.basic + 0.2 * 1.4 * RATE.boon, 6)
+    expect(t.sum('EXTRA')).toBeCloseTo(0.2 * 1.4 * RATE.boon, 6)
   })
 })
 
@@ -277,37 +372,22 @@ describe('what she tells the kernel', () => {
   it('as attacker: the Banger she holds, the Zone, her trace B1; no count outside an Elation Skill', () => {
     const t = setup()
     expect(t.state().characterConditionals).toMatchObject({
-      certifiedBangerStacks: 20, certifiedBanger: true, punchlineStacks: 0, skillZoneActive: false, traceSpdElation: true,
+      certifiedBangerStacks: 20, certifiedBanger: false, punchlineStacks: 0, skillZoneActive: false, traceSpdElation: true,
     })
   })
 
-  it('as teammate: her Banger, no Boon, and an Elation value from minor traces and SPD', () => {
-    const t = setup({ spd: 150 })
-    expect(t.team().characterConditionals).toMatchObject({
-      certifiedBanger: false, teammateCertifiedBangerStacks: 20, skillZoneActive: false,
-    })
-    // 0.04 + 0.06 minor traces, 0.30 + 30 x 0.01 from SPD.
+  it('shares her own live Elation, without what others shared to her', () => {
+    const t = setup()
+    t.use('basic')
+    expect(t.team().characterConditionals).toMatchObject({ certifiedBanger: false, teammateCertifiedBangerStacks: 20, skillZoneActive: false })
     expect(t.team().characterConditionals!.teammateElationValue).toBeCloseTo(0.7, 9)
   })
 
-  it('no SPD Elation below 120, and at most 200 SPD beyond it; above the slider the rest is injected', () => {
-    expect(setup({ spd: 119 }).team().characterConditionals!.teammateElationValue).toBeCloseTo(0.1, 9)
-    expect(setup({ spd: 120 }).team().characterConditionals!.teammateElationValue).toBeCloseTo(0.4, 9)
-    const t = setup({ spd: 400 })
-    expect(t.team().characterConditionals!.teammateElationValue).toBe(2)
-    expect(t.team().injectedBuffs).toEqual([])
-    t.use('skill')
-    // 0.1 + 0.3 + 2.0 = 2.4: 0.4 above the slider, shared at 20%.
-    expect(t.team().injectedBuffs).toEqual([expect.objectContaining({ stat: 'ELATION', target: 'team' })])
-    expect(t.team().injectedBuffs![0]!.value).toBeCloseTo(0.4 * 0.2, 9)
-  })
-
-  it('at E2 the Zone raises every ally SPD by 12% and her shared Elation by 16%, until it ends', () => {
+  it('at E2 the Zone raises every ally SPD by 12%, until it ends', () => {
     const t = setup({ eidolon: 2, spd: 150 })
     t.use('skill')
     expect(t.battle.timeline.spd('ally')).toBeCloseTo(112, 9)
     expect(t.battle.timeline.spd('yg')).toBeCloseTo(168, 9)
-    expect(t.team().characterConditionals!.teammateElationValue).toBeCloseTo(0.1 + 0.3 + 0.48 + 0.16, 9)
     for (let i = 0; i < 3; i++) t.turn('yg')
     expect([t.battle.timeline.spd('ally'), t.battle.timeline.spd('yg')]).toEqual([100, 150])
   })
@@ -337,13 +417,15 @@ describe('below maximum levels and locked traces', () => {
   it('scales multiples by the table', () => {
     const t = setup({ levels: view((l) => Object.assign(l.abilities, { basic: 1, talent: 1, elation: 1 })) })
     t.use('basic')
-    expect(t.sum('BASIC')).toBeCloseTo(0.45 * RATE.basic + 0.1 * RATE.boon, 6)
+    expect(t.sum('BASIC')).toBeCloseTo(0.45 * RATE.basic, 6)
+    expect(t.sum('EXTRA')).toBeCloseTo(0.1 * RATE.boon, 6)
     t.battle.elation.useElationSkill('yg', 20)
     expect(t.sum('ELATION_SKILL')).toBeCloseTo((0.5 + 5 * 0.1) * RATE.elation, 6)
   })
 
   it('injects the difference for the Zone share and the RES PEN', () => {
     const t = setup({ energy: 1, levels: view((l) => Object.assign(l.abilities, { skill: 1, ult: 1 })) })
+    t.use('basic')
     t.use('skill')
     t.battle.party.setEnergy('yg', 180)
     t.use('ultimate')
@@ -363,7 +445,6 @@ describe('below maximum levels and locked traces', () => {
   it('a locked B1 gives no SPD Elation, a locked B2 no Skill Point and no CRIT DMG', () => {
     const t = setup({ levels: view((l) => { l.majorTraces = [false, false, true] }) })
     expect(t.state().characterConditionals!.traceSpdElation).toBe(false)
-    expect(t.team().characterConditionals!.teammateElationValue).toBeCloseTo(0.1, 9)
     expect(t.state().injectedBuffs).toEqual([expect.objectContaining({ stat: 'CRIT_DMG', value: -0.6 })])
     t.battle.elation.useElationSkill('yg', 20)
     expect(t.battle.skillPoints).toBe(3)

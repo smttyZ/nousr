@@ -1,5 +1,7 @@
 import type { Battle, Member } from '../battle/battle'
+import { PARTICIPANT_IDS } from '../battle/elation'
 import type { UnitId } from '../engine/events'
+import { EXTRA_ABILITY, type ExtraHit } from '../kernel/types'
 import { levelBuff, levelsOf } from '../levels/levels'
 import type { Kit, KitInstance } from './kit'
 
@@ -12,22 +14,19 @@ import type { Kit, KitInstance } from './kit'
  *   ally's own), and Aha takes an extra turn with a fixed 20 Punchline (40 at E1).
  * - Zone: all allies' Elation +20% of hers (22% at E3; E2: also +12% SPD and +16% Elation). After her Basic ATK or Skill
  *   while it is up, +3 Punchline (the script hangs that listener on the Zone's modifier, so the Skill that deploys it counts).
- * - Talent (Great Boon): while she holds Certified Banger, after an ally attacks, one 20% Elation DMG instance (22% at E5)
- *   on 1 random hit target. MODELLED FOR HER OWN ATTACKS ONLY, see below. It is priced as the second hit of her BASIC
- *   (Fribbels appends it there) for every one of her attacks, so E4's Elation Skill boost cannot leak into it.
- *   The damage is therefore listed under BASIC in the per-ability totals.
- * - Elation Skill (Participant ID 116, from https://honkai-star-rail.fandom.com/wiki/Elation_Skill): +5 energy, Woe's
+ * - Talent (Great Boon): while she holds Certified Banger, after an ally's attack (hers, a teammate's or a memosprite's; not a summon
+ *   the game calls a battle event), one 20% Elation DMG instance (22% at E5) on 1 random hit target, and a second one if that ally
+ *   consumed Skill Points in that action (script: OnListenBpChange sets a flag, OnAfterAction clears it; Thrill counts as Skill
+ *   Points). It is the attacker's damage: its element, CRIT and Elation, or hers where hers is higher, with her Certified Banger. Priced
+ *   as an extra hit (`ElationExtraHit`), so it is listed under EXTRA and E4's Elation Skill boost does not reach it.
+ * - Elation Skill (Participant ID 116): +5 energy, Woe's
  *   Whisper on all enemies (3 of their turns, +16% DMG taken, applied before the damage per the script), 100% on all
  *   enemies then 5 bounces of 20%, then +1 SP (trace B2). E6 doubles both multiples.
+ * - Trace B3: her Certified Banger lasts 3 turns instead of 2.
+ * - The Elation the Zone shares, and Great Boon's comparison, use her live Elation from the kernel, light cone, sets and buffs included,
+ *   read when an action starts. What others shared to her is not shared on.
  *
  * NOT MODELLED:
- * - Great Boon on TEAMMATES' attacks. The hit is one Fribbels appends to the attacker's own action, at a position a kit
- *   cannot find out, and `extraHits` (K23) only carries Additional DMG. Her `teammateState` therefore passes
- *   `certifiedBanger: false`, so no unpriced hit is appended to a teammate's actions. Needs a battle or kernel hook.
- * - Trace B3 (her Certified Banger lasts 1 turn longer): the shared module fixes the duration of the Instant's and the
- *   start-of-battle's Certified Banger at 2 turns and has no way to extend one.
- * - In the Elation she shares with teammates (the Zone), only her minor traces, her trace B1 (from her timeline SPD) and
- *   E2 count. Elation from sets, light cones and teammates' buffs is not included: no interface reports a unit's Elation.
  * - E2's SPD for a memosprite summoned after the Zone was deployed.
  * - The Technique's destructible objects. Toughness of the Great Boon (it has none).
  *
@@ -35,7 +34,6 @@ import type { Kit, KitInstance } from './kit'
  */
 
 const MAX_ENERGY = 180
-const PARTICIPANT_ID = 116
 
 const BASIC_ENERGY = 30
 const SKILL_ENERGY = 30
@@ -48,6 +46,7 @@ const ULT_PUNCHLINE = 5
 const ULT_INSTANT_PUNCHLINE = 20
 const E1_INSTANT_PUNCHLINE = 40
 const RES_PEN_TURNS = 3
+const B3_BANGER_TURNS = 3
 const WOE_TURNS = 3
 const BOUNCES = 5
 
@@ -61,17 +60,12 @@ const E2_ELATION = 0.16
 /** Faces of Elation: Great Boon's multiplier +20% of the original per level of the path's ascension (Fribbels, Yaoguang.ts). */
 const ASCENSION_BOON_PER_LEVEL = 0.2
 
-/** Fribbels' slider for `teammateElationValue` ends at 200%; what is above is injected. */
-const ELATION_SLIDER_MAX = 2
-
 export const YAO_GUANG_ZONE = 'yaoGuang.zone'
 export const YAO_GUANG_RES_PEN = 'yaoGuang.res_pen'
 export const YAO_GUANG_WOE = 'yaoGuang.woes_whisper'
 const ZONE_SPD = 'yaoGuang.zone_spd'
 
-/** Fribbels appends the Great Boon hit to her BASIC after the Basic ATK's own hit. */
-const BOON_ABILITY = 'BASIC'
-const BOON_HIT = 1
+const GREAT_BOON = 'yaoGuang.great_boon'
 
 /** Ability multiples and buffs at the maximum level of the eidolon (E3: Skill, Basic, Elation Skill; E5: Ultimate, Talent, Elation Skill). */
 export function yaoGuangScalings(eidolon: number) {
@@ -92,7 +86,6 @@ export const YaoGuang: Kit = {
   element: 'Physical',
   maxEnergy: MAX_ENERGY,
   abilityVersions: [0],
-  // B3 is listed because a locked B3 is exactly what is simulated; the unlocked one is in NOT MODELLED.
   levelsModelled: { abilities: ['basic', 'skill', 'ult', 'talent', 'elation'], majorTraces: [1, 2, 3] },
 
   create(battle: Battle, self: Member): KitInstance {
@@ -109,29 +102,27 @@ export const YaoGuang: Kit = {
       elationAoe: base.elationAoe * elationRatio(1) * (e >= 6 ? 2 : 1),
       elationBounce: base.elationBounce * elationRatio(5) * (e >= 6 ? 2 : 1),
     }
-    const zoneShare = base.zoneShare + lv.delta('skill', '150202', 1)
     const zoneShareDelta = lv.delta('skill', '150202', 1)
     const resPenDelta = lv.delta('ult', '150203', 1)
     const instantPunchline = e >= 1 ? E1_INSTANT_PUNCHLINE : ULT_INSTANT_PUNCHLINE
 
-    /** The fixed count of the extra Aha turn her Ultimate granted and Aha has not taken yet. */
-    let pendingInstant: number | undefined
-    /** True while that extra turn is running: Fribbels' `yaoguangAhaInstant` (the fixed count, and E4). */
+    if (lv.major(3)) elation.setBangerTurns(me, B3_BANGER_TURNS)
+
+    /** True while the extra Aha turn of her Ultimate is running: Fribbels' `yaoguangAhaInstant` (the fixed count, and E4). */
     let inOwnInstant = false
+    /** Her Elation as the kernel last priced it: all of it, and what she can share. */
+    let live = { all: 0, own: 0 }
+    const readElation = () => {
+      const { ELATION = 0, SHARED_ELATION = 0 } = battle.combatStats(me)
+      live = { all: ELATION, own: ELATION - SHARED_ELATION }
+    }
+    /** Skill Points the ally acting now has consumed. */
+    const consumed = new Map<UnitId, number>()
 
     const zoneUp = () => timeline.modifiers.has(me, YAO_GUANG_ZONE)
     const banger = () => elation.certifiedBanger(me)
     const resPenOn = (unit: UnitId) => timeline.modifiers.has(unit, YAO_GUANG_RES_PEN)
     const woeOn = (enemy: UnitId) => timeline.modifiers.has(enemy, YAO_GUANG_WOE)
-
-    /** Her Elation as the Zone shares it (see NOT MODELLED): minor traces S4 and S8, trace B1 and E2. */
-    const ownElation = () => {
-      let total = (lv.minor(4) ? 0.04 : 0) + (lv.minor(8) ? 0.06 : 0)
-      const spd = timeline.spd(me)
-      if (lv.major(1) && spd >= 120) total += 0.3 + Math.min(200, spd - 120) * 0.01
-      if (e >= 2 && zoneUp()) total += E2_ELATION
-      return total
-    }
 
     const shared = () => ({
       skillZoneActive: zoneUp(),
@@ -164,32 +155,40 @@ export const YaoGuang: Kit = {
       if (zoneUp()) elation.gainPunchline(ZONE_PUNCHLINE, me)
     }
 
-    timeline.bus.on('ahaInstantStart', ({ punchline, extra }) => {
-      if (!extra || pendingInstant !== punchline) return
-      pendingInstant = undefined
-      inOwnInstant = true
+    timeline.bus.on('ahaInstantStart', ({ by, extra }) => {
+      inOwnInstant = extra && by === me
     })
     timeline.bus.on('ahaInstantEnd', () => {
       inOwnInstant = false
     })
 
-    // Great Boon after her own attacks: one instance on 1 random hit target, not an attack of its own (a bare attack).
+    timeline.bus.on('actionStarted', ({ actor }) => {
+      consumed.set(actor, 0)
+      if (!battle.party.get(me).downed) readElation()
+    })
+    timeline.bus.on('skillPointsChanged', ({ by, amount }) => {
+      if (by !== undefined && amount < 0) consumed.set(by, (consumed.get(by) ?? 0) - amount)
+    })
+
+    const greatBoon = (): ExtraHit[] =>
+      banger() > 0 ? [{ id: GREAT_BOON, damageType: 'ELATION', multiple: 1, punchline: banger(), minElation: live.all }] : []
+
+    // Great Boon: a bare attack, "not considered as using 1 instance of attack".
     // IN-GAME CHECK: the random target is read as uniform over the enemies the attack hit.
     timeline.bus.on('actionUsed', (action) => {
-      if (action.actor !== me || action.enemiesHit.length === 0 || !(banger() > 0)) return
-      const targets = action.enemiesHit
-      const chance = 1 / targets.length
+      if (action.kind === 'trigger' || action.summon !== undefined || action.enemiesHit.length === 0 || !(banger() > 0)) return
+      const attacker = action.owner ?? action.actor
+      const times = (consumed.get(action.actor) ?? 0) > 0 ? 2 : 1
       const multiple = s.boon * (1 + ASCENSION_BOON_PER_LEVEL * (elation.ascension?.level ?? 0))
+      const total = action.enemiesHit.reduce((sum, enemy) => sum + action.hitChance[enemy]!, 0)
+      const hit = battle.extraHitIndex(attacker, GREAT_BOON)
       battle.attack({
-        attacker: me,
-        ability: BOON_ABILITY,
-        parts: targets.map((target) => ({
-          shape: 'single' as const,
-          target,
-          scaling: multiple * chance,
-          hit: BOON_HIT,
-          random: { hits: 1, chance },
-        })),
+        attacker,
+        ability: EXTRA_ABILITY,
+        parts: action.enemiesHit.map((target) => {
+          const chance = action.hitChance[target]! / total
+          return { shape: 'single' as const, target, scaling: multiple * times * chance, hit, random: { hits: times, chance, group: 'boon' } }
+        }),
       })
     })
 
@@ -244,7 +243,6 @@ export const YaoGuang: Kit = {
                 })
               }
               elation.gainPunchline(ULT_PUNCHLINE, me)
-              pendingInstant = instantPunchline
               elation.grantFixedInstant({ punchline: instantPunchline, by: me })
               battle.party.gainEnergy(me, ULT_ENERGY)
             }),
@@ -252,7 +250,7 @@ export const YaoGuang: Kit = {
       },
 
       elationSkill: {
-        order: PARTICIPANT_ID,
+        order: PARTICIPANT_IDS['1502']!,
         use: () =>
           battle.performAction(me, 'elation_skill', 'elationSkill', () => {
             battle.party.gainEnergy(me, ELATION_ENERGY)
@@ -277,8 +275,9 @@ export const YaoGuang: Kit = {
       },
 
       attackerState: (enemy) => ({
+        extraHits: greatBoon(),
         injectedBuffs: [
-          ...(zoneUp() ? levelBuff('ELATION', zoneShareDelta * ownElation(), 'self', 'Yao Guang Zone Elation') : []),
+          ...(zoneUp() ? levelBuff('ELATION', zoneShareDelta * live.own, 'self', 'Yao Guang Zone Elation') : []),
           ...(resPenOn(me) ? levelBuff('RES_PEN', resPenDelta, 'team', 'Yao Guang Ultimate RES PEN') : []),
           // Fribbels applies trace B2's CRIT DMG with no switch.
           ...(lv.major(2) ? [] : [{ stat: 'CRIT_DMG' as const, value: -0.6, target: 'self' as const, label: 'Yao Guang trace B2 locked' }]),
@@ -287,36 +286,30 @@ export const YaoGuang: Kit = {
           ...shared(),
           punchlineStacks: elation.accounted ?? 0,
           certifiedBangerStacks: banger(),
-          certifiedBanger: banger() > 0,
+          // Great Boon goes through `extraHits`, so Fribbels' own copy of it stays off.
+          certifiedBanger: false,
           ultResPenBuff: resPenOn(me),
           woesWhisperVulnerability: woeOn(enemy),
           traceSpdElation: lv.major(1),
         },
       }),
 
-      teammateState: (attacker, enemy) => {
-        const value = ownElation()
-        const overflow = Math.max(0, value - ELATION_SLIDER_MAX)
-        return {
-          injectedBuffs: [
-            ...(zoneUp() ? levelBuff('ELATION', zoneShareDelta * value, 'team', 'Yao Guang Zone Elation') : []),
-            ...(zoneUp() && overflow > 0
-              ? [{ stat: 'ELATION' as const, value: overflow * base.zoneShare, target: 'team' as const, label: 'Yao Guang Zone Elation above 200%' }]
-              : []),
-            ...(resPenOn(attacker.key) ? levelBuff('RES_PEN', resPenDelta, 'team', 'Yao Guang Ultimate RES PEN') : []),
-          ],
-          characterConditionals: {
-            ...shared(),
-            // Great Boon on a teammate is NOT MODELLED (see the header): off, so Fribbels appends no hit to their actions.
-            certifiedBanger: false,
-            consumesSkillPoints: false,
-            teammateCertifiedBangerStacks: banger(),
-            teammateElationValue: Math.min(value, ELATION_SLIDER_MAX),
-            ultResPenBuff: resPenOn(attacker.key),
-            woesWhisperVulnerability: woeOn(enemy),
-          },
-        }
-      },
+      teammateState: (attacker, enemy) => ({
+        extraHits: greatBoon(),
+        injectedBuffs: [
+          ...(zoneUp() ? levelBuff('ELATION', zoneShareDelta * live.own, 'team', 'Yao Guang Zone Elation') : []),
+          ...(resPenOn(attacker.key) ? levelBuff('RES_PEN', resPenDelta, 'team', 'Yao Guang Ultimate RES PEN') : []),
+        ],
+        characterConditionals: {
+          ...shared(),
+          certifiedBanger: false,
+          consumesSkillPoints: false,
+          teammateCertifiedBangerStacks: banger(),
+          teammateElationValue: live.own,
+          ultResPenBuff: resPenOn(attacker.key),
+          woesWhisperVulnerability: woeOn(enemy),
+        },
+      }),
 
       onBattleStart: ({ techniques }) => {
         // Technique: the Skill is used once at the start of battle without a Skill Point. It is a Skill cast in the script,

@@ -54,6 +54,14 @@ describe('Yao Guang in the Fribbels kernel', () => {
     expect(teammate({ woesWhisperVulnerability: true }).hits.BASIC![0]!.damage / plain.hits.BASIC![0]!.damage).toBeCloseTo(1.16, 6)
   })
 
+  it('reports the Elation the Zone gives her apart from her own, so only her own is shared', () => {
+    const off = price(yg({ skillZoneActive: false })).stats
+    const on = price(yg({ skillZoneActive: true })).stats
+    expect(off.SHARED_ELATION).toBe(0)
+    expect(on.SHARED_ELATION).toBeCloseTo(0.2 * off.ELATION!, 6)
+    expect(on.ELATION! - on.SHARED_ELATION!).toBeCloseTo(off.ELATION!, 6)
+  })
+
   it('knows the set conditionals the modules name', () => {
     const elationSkill = (b: KernelBuild, setConditionals: Record<string, number | boolean>) =>
       price(yg({ punchlineStacks: 20 }), { build: b, setConditionals }).hits.ELATION_SKILL![0]!.damage
@@ -101,6 +109,9 @@ describe('Yao Guang in the Fribbels kernel', () => {
     expect(extraInstants[0]).toBe(20)
     expect(result.damageByAbility.yg!.ELATION_SKILL).toBeGreaterThan(0)
     expect(result.damageByAbility.yg!.BASIC).toBeGreaterThan(0)
+    // Great Boon on both of them.
+    expect(result.damageByAbility.yg!.EXTRA).toBeGreaterThan(0)
+    expect(result.damageByAbility.tribbie!.EXTRA).toBeGreaterThan(0)
     expect(result.totalDamage).toBeGreaterThan(0)
   })
 })

@@ -51,11 +51,12 @@ describe('Sparxie through the Fribbels adapter', () => {
     }
   })
 
-  it("the Ultimate's ATK hit has no plain multiple (NOT MODELLED in the kit)", () => {
-    const ult = hits(request(), 'ULT')
-    expect(ult[0]!.scaling).toBeUndefined()
-    expect(ult[0]!.damage).toBeGreaterThan(0)
-    console.log(`Ultimate: ATK hit ${ult[0]!.damage.toFixed(0)}, Talent Elation ${ult[1]!.damage.toFixed(0)}`)
+  it("the Ultimate's ATK hit has the multiple the kit computes from her live Elation", () => {
+    for (const e of [0, 5]) {
+      const priced = kernel.actionDamage(request({}, e))
+      expect(priced.stats.ELATION!).toBeGreaterThan(0)
+      expect(priced.hits.ULT![0]!.scaling).toBeCloseTo(0.6 * priced.stats.ELATION! + sparxieScalings(e).ultAtk, 9)
+    }
   })
 
   it('takes the light cone and set switches', () => {

@@ -4,7 +4,7 @@ import type { ElationSkillUse } from '../battle/elation'
 import { AHA } from '../battle/elation'
 import type { EngineEvents } from '../engine'
 import { loadEnemyProfile } from '../enemy/profile'
-import { fakeResult } from '../kernel/testing'
+import { fakeResult, ZERO_STATS } from '../kernel/testing'
 import type { DamageKernel } from '../kernel/types'
 import type { LevelView } from '../levels/levels'
 import type { Kit } from './kit'
@@ -13,14 +13,14 @@ import { E2_MODIFIER, E4_MODIFIER, Sparxie, sparxieScalings } from './sparxie'
 const profile = loadEnemyProfile('generic-moc')
 const noBuild = { relicSet1: '', relicSet2: '', ornamentSet: '', body: '', feet: '', planarSphere: '', linkRope: '', substatRolls: {} }
 
-/** Damage per 100%: Basic ATK hit 1000, its Elation hit 2000, the Ultimate's Elation hit 3000, the Elation Skill 500. */
+/** Damage per 100%: Basic ATK hit 1000, its Elation hit 2000, the Ultimate 700 and its Elation hit 3000, the Elation Skill 500. Her Elation is 50%, 86% with E4's. */
 const kernel: DamageKernel = {
-  actionDamage: () =>
+  actionDamage: (request) =>
     fakeResult({
       BASIC: [{ damage: 1000, scaling: 1 }, { damage: 2000, scaling: 1 }],
-      ULT: [{ damage: 1, scaling: 1 }, { damage: 3000, scaling: 1 }],
+      ULT: [{ damage: 700, scaling: 1 }, { damage: 3000, scaling: 1 }],
       ELATION_SKILL: [{ damage: 500, scaling: 1 }],
-    }),
+    }, { ...ZERO_STATS, ELATION: request.attacker.characterConditionals?.e4UltElation === true ? 0.86 : 0.5 }),
 }
 
 const bystander = (path: 'Elation' | 'Harmony'): Kit => ({
@@ -98,9 +98,9 @@ const noBanger = (battle: Battle) => {
 
 describe('multiples by eidolon', () => {
   it('E3 raises Basic, Engagement Farming and the Elation Skill; E5 the Ultimate, Talent and Elation Skill', () => {
-    expect(sparxieScalings(0)).toMatchObject({ basic: 1, bloom: 1, bloomAdjacent: 0.5, farm: 0.2, farmAdjacent: 0.1, talentMain: 0.4, ultElation: 0.48, elationAoe: 0.5, elationBounce: 0.25 })
+    expect(sparxieScalings(0)).toMatchObject({ basic: 1, bloom: 1, bloomAdjacent: 0.5, farm: 0.2, farmAdjacent: 0.1, talentMain: 0.4, ultAtk: 0.5, ultElation: 0.48, elationAoe: 0.5, elationBounce: 0.25 })
     expect(sparxieScalings(3)).toMatchObject({ basic: 1.1, bloom: 1.1, bloomAdjacent: 0.55, farm: 0.22, farmAdjacent: 0.11, talentMain: 0.4, elationAoe: 0.525, elationBounce: 0.2625 })
-    expect(sparxieScalings(5)).toMatchObject({ talentMain: 0.44, talentAdjacent: 0.22, talentBounce: 0.22, ultElation: 0.528, elationAoe: 0.55, elationBounce: 0.275 })
+    expect(sparxieScalings(5)).toMatchObject({ talentMain: 0.44, talentAdjacent: 0.22, talentBounce: 0.22, ultAtk: 0.54, ultElation: 0.528, elationAoe: 0.55, elationBounce: 0.275 })
   })
 })
 
@@ -225,20 +225,28 @@ describe('the Ultimate', () => {
     },
   )
 
-  it('spends the energy, gives 5 back, deals the Talent Elation on all and removes 60 toughness', () => {
+  it('spends the energy, gives 5 back, deals its ATK hit and the Talent Elation on all and removes 60 toughness', () => {
     const t = full()
     t.use('ultimate')
     expect(t.energy()).toBeCloseTo(5, 9)
-    expect(t.total()).toBeCloseTo(3 * 0.48 * 3000, 6)
+    // (0.6 x 50% Elation + 50%) of ATK.
+    expect(t.total()).toBeCloseTo(3 * ((0.6 * 0.5 + 0.5) * 700 + 0.48 * 3000), 6)
     expect(Object.values(t.toughness)).toEqual([60, 60, 60])
   })
 
-  it('without Certified Banger deals nothing and still removes the toughness', () => {
+  it('without Certified Banger deals only its ATK hit', () => {
     const t = full()
     noBanger(t.battle)
     t.use('ultimate')
-    expect(t.total()).toBe(0)
+    expect(t.total()).toBeCloseTo(3 * 0.8 * 700, 6)
     expect(Object.values(t.toughness)).toEqual([60, 60, 60])
+  })
+
+  it('E4: its own Elation already counts in the ATK multiple; E5 raises the 50% to 54%', () => {
+    const t = full({ eidolon: 5 })
+    noBanger(t.battle)
+    t.use('ultimate')
+    expect(t.total()).toBeCloseTo(3 * (0.6 * 0.86 + 0.54) * 700, 6)
   })
 
   it('without the trace B2 gives only 2 Punchline and no Thrill', () => {

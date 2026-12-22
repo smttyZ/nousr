@@ -37,7 +37,7 @@ import type { Kit, KitInstance } from './kit'
  * Untargetable summons (Lightning-Lord, the Souldragon) are "battle events" in the scripts, and the Talent's and E4's
  * listeners leave those out (`AllLightTeam...RemoveBattleEvent`; `ByIsBattleEventEntity`, inverted), so their actions set
  * off neither. The tally still counts their damage (the script takes the entity's actual owner). A memosprite counts.
- * The sim logs a summon's action as its owner's, so they are told apart by action name (`BATTLE_EVENT_ACTIONS`).
+ * The sim logs a summon's action as its owner's; `summon` on the action tells them apart.
  *
  * A random-target attack that only MAY hit the Patron (chance p below 1) sets off p of E4, and of the Talent p of whatever
  * chance is left this turn.
@@ -53,9 +53,6 @@ import type { Kit, KitInstance } from './kit'
  * - The Technique (100% ATK to all enemies, with +200% tally from it): technique damage stays out.
  * - Overflow DMG and Patron re-selection when it leaves (enemies never die).
  */
-
-/** The actions of untargetable summons, by name: a new summon that attacks needs adding here. */
-const BATTLE_EVENT_ACTIONS: ReadonlySet<string> = new Set(['lightning_lord', 'souldragon'])
 
 const MAX_ENERGY = 130
 const BASIC_ENERGY = 20
@@ -199,7 +196,7 @@ export const Cipher: Kit = {
 
     // E4, then the Talent: after an ally attacks the Patron.
     timeline.bus.on('actionUsed', (action: EngineEvents['actionUsed']) => {
-      if (action.kind === 'trigger' || BATTLE_EVENT_ACTIONS.has(action.action) || downed()) return
+      if (action.kind === 'trigger' || action.summon !== undefined || downed()) return
       const target = patron()
       if (target === undefined) return
       const chance = action.hitChance[target] ?? 0

@@ -168,6 +168,19 @@ describe('every registered character deals damage of its own element', () => {
   })
 })
 
+describe('a live stat above the top of its slider', () => {
+  it("Fu Xuan's share of 11,346 Max HP reaches a teammate in full", () => {
+    const kernel = new FribbelsKernel()
+    const hp = (teammateHPValue: number) =>
+      kernel.actionDamage({
+        attacker: { characterId: ACHERON, lightConeId: ALONG_THE_PASSING_SHORE, eidolon: 0, superimposition: 1 },
+        teammates: [{ characterId: FU_XUAN, lightConeId: SHE_ALREADY_SHUT_HER_EYES, eidolon: 0, superimposition: 1, characterConditionals: { skillActive: true, teammateHPValue } }],
+        build: { relicSet1: '', relicSet2: '', ornamentSet: '', body: '', feet: '', planarSphere: '', linkRope: '', substatRolls: {} },
+      }).stats.HP
+    expect(hp(11_346) - hp(0)).toBeCloseTo(0.06 * 11_346, 2)
+  })
+})
+
 describe('live buff state reaches the kernel', () => {
   it('Acheron\'s Ultimate scales with Crimson Knot stacks exactly as her kit file says', () => {
     const full = kernel.actionDamage(acheronRequest()).damage

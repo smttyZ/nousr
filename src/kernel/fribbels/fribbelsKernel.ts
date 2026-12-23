@@ -638,10 +638,15 @@ type SliderRanges = ReadonlyMap<string, { min: number; max: number }>
 
 /**
  * Amounts the game does not cap, whose slider maximum in Fribbels is only the length of the slider in its UI: Punchline (100 or 200,
- * depending on the character; a fixed Aha Instant at Aeon ★ Aha's E6 alone counts 100), Yao Guang's Elation (200%) and the party's
- * Max HP for Tribbie (50,000).
+ * depending on the character; a fixed Aha Instant at Aeon ★ Aha's E6 alone counts 100), Yao Guang's Elation (200%), the party's Max HP
+ * for Tribbie (50,000), and a teammate's live stat that a buff is a share of (Fu Xuan's Max HP, 10,000: Hyacine at E6 takes her past
+ * it). Fribbels multiplies each of these and the text names no maximum. A slider whose top IS the game's cap stays (Black Swan's Effect
+ * Hit Rate, 120%).
  */
-const UNCAPPED_SLIDERS = new Set(['alliesMaxHp', 'punchlineStacks', 'certifiedBangerStacks', 'teammateCertifiedBangerStacks', 'teammateElationValue', 'highestAllyPartyTrick'])
+const UNCAPPED_SLIDERS = new Set([
+  'sourceAtk', 'cyreneHp', 'memCDValue', 'teammateATKValue', 'teammateBeValue', 'teammateCDValue', 'teammateHPValue', 'teammateSPDValue',
+  'alliesMaxHp', 'punchlineStacks', 'certifiedBangerStacks', 'teammateCertifiedBangerStacks', 'teammateElationValue', 'highestAllyPartyTrick',
+])
 
 /** Takes the maximum off those sliders in every character's controller. Process-wide, once, like the registries it changes. */
 function liftUncappedSliders(): void {

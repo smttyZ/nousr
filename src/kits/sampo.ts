@@ -31,7 +31,7 @@ import type { Kit, KitInstance } from './kit'
  *
  * NOT MODELLED:
  * - E2 (needs an enemy to be defeated; enemies never die, S6).
- * - E4 set off by, or dealing, another character's Wind Shear (Black Swan's Arcana): `Dots` cannot read or detonate one type.
+ * - E4 set off by, or dealing, another character's Wind Shear (Black Swan's Arcana), which waits for the in-game check above.
  * - The technique's Blind on the overworld.
  * - Wind Shear appearing between the hits of one attack: the attack is priced as one, before any of its stacks, so its later
  *   hits miss what reads the DoT (Prisoner in Deep Confinement, a first Wind Shear only).
@@ -135,7 +135,7 @@ export const Sampo: Kit = {
           attacker: me,
           ability: 'DOT',
           parts: [{ shape: 'single', target: enemy, scaling: s.dot * MAX_STACKS * E4_SHARE * full, hit: 0, additional: true }],
-        }))
+        }), ['windShear'])
     }
 
     // B3: the reduction against the enemy about to attack.

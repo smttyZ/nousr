@@ -75,20 +75,22 @@ export class Dots {
   /**
    * Makes every DoT now on `enemy` deal `share` of its damage at once (Kafka's "all DoTs currently placed on that enemy immediately
    * produce DMG equal to 75% of the original DMG"). `by` is who set them off; the damage stays each inflicter's own. Durations do not move.
-   * Returns the total.
+   * With `type`, only the DoTs that count as it (Guinaifen's Ultimate: Burns). Returns the total.
    */
-  detonate(enemy: UnitId, share: number, by: UnitId): number {
+  detonate(enemy: UnitId, share: number, by: UnitId, type?: DotType): number {
     if (!(share >= 0)) throw new Error(`Detonating DoTs: share must not be negative, got ${share}`)
-    return this.dealAll(enemy, share, 'detonated', by)
+    return this.dealAll(enemy, share, 'detonated', by, type)
   }
 
   /**
    * Announces an instance of DoT that is not one of the debuffs (Hysilens's "for every 1 instance of DoT taken, deals Physical DoT").
-   * `deal` returns its damage. Listeners of `dotDealt` must skip reason 'extra' where the text says it "cannot repeatedly trigger".
+   * `deal` returns its damage; `types` is what it counts as, if anything. Listeners of `dotDealt` must skip reason 'extra' where the text says it "cannot repeatedly trigger".
    */
-  extra(enemy: UnitId, source: UnitId, id: string, chance: number, deal: () => number): number {
+  extra(enemy: UnitId, source: UnitId, id: string, chance: number, deal: () => number, types: readonly DotType[] = []): number {
+    const instance = { enemy, id, types, source, reason: 'extra' as const, share: 1, chance, by: source }
+    this.battle.timeline.bus.emit('dotDealing', instance)
     const damage = deal()
-    this.battle.timeline.bus.emit('dotDealt', { enemy, id, source, reason: 'extra', share: 1, chance, damage, by: source })
+    this.battle.timeline.bus.emit('dotDealt', { ...instance, damage })
     return damage
   }
 
@@ -97,16 +99,19 @@ export class Dots {
     this.dealAll(enemy, 1, 'turn')
   }
 
-  private dealAll(enemy: UnitId, share: number, reason: DotReason, by?: UnitId): number {
+  private dealAll(enemy: UnitId, share: number, reason: DotReason, by?: UnitId, type?: DotType): number {
     let total = 0
     // The list is fixed before the first one deals: a DoT that a reaction adds meanwhile waits for the next time.
     for (const { id, source } of this.on(enemy)) {
-      const deal = this.definitions.get(id)!.deal
+      const { deal, types } = this.definitions.get(id)!
+      if (type !== undefined && !types.includes(type)) continue
       const chance = this.battle.presence(enemy, id)
       if (deal === undefined || !(chance > 0)) continue
+      const instance = { enemy, id, types, source, reason, share, chance, ...(by !== undefined && { by }) }
+      this.battle.timeline.bus.emit('dotDealing', instance)
       const damage = deal(enemy, share)
       total += damage
-      this.battle.timeline.bus.emit('dotDealt', { enemy, id, source, reason, share, chance, damage, ...(by !== undefined && { by }) })
+      this.battle.timeline.bus.emit('dotDealt', { ...instance, damage })
     }
     return total
   }

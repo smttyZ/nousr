@@ -219,12 +219,19 @@ export interface EngineEvents {
 
   // ---- damage over time (src/battle/dots.ts)
   /**
+   * One instance of DoT is about to hit an enemy, and has not been priced yet. For what the scripts hang on
+   * `OnBeforeBeingHitAll`, which that instance's own damage already has (Guinaifen's Firekiss).
+   */
+  dotDealing: Omit<EngineEvents['dotDealt'], 'damage'>
+  /**
    * One instance of DoT hit an enemy. `source` inflicted it and is credited with `damage`; `by` set it off early, for reason
    * 'detonated' ('extra': an instance an effect added, `by` its owner). `chance` is the chance the DoT was there (K22), already in `damage`.
    */
   dotDealt: {
     enemy: UnitId
     id: string
+    /** What the DoT counts as. Empty for an instance an effect added that is none of the four. */
+    types: readonly ('windShear' | 'bleed' | 'burn' | 'shock')[]
     source: UnitId
     reason: 'turn' | 'detonated' | 'extra'
     share: number

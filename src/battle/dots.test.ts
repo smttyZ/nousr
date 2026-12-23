@@ -108,6 +108,15 @@ describe('Dots: detonation', () => {
     expect(() => t.battle.dots.detonate('enemy1', -1, 'kafka')).toThrow(/must not be negative/)
   })
 
+  it('of one type: only the DoTs that count as it', () => {
+    const t = setup()
+    t.put('shock', 'kafka')
+    t.put('arcana', 'swan')
+    expect(t.battle.dots.detonate('enemy1', 1, 'kafka', 'burn')).toBe(2400)
+    expect(t.battle.dots.detonate('enemy1', 1, 'kafka', 'shock')).toBe(5300)
+    expect(t.seen.map((e) => [e.id, e.types.length])).toEqual([['arcana', 4], ['shock', 1], ['arcana', 4]])
+  })
+
   it('a DoT that a reaction adds does not join the same detonation', () => {
     const t = setup()
     t.battle.timeline.bus.on('dotDealt', (e) => {
@@ -116,6 +125,26 @@ describe('Dots: detonation', () => {
     t.put('shock', 'kafka')
     t.battle.dots.detonate('enemy1', 1, 'kafka')
     expect(t.seen.map((e) => e.id)).toEqual(['shock'])
+  })
+})
+
+describe('Dots: before an instance deals', () => {
+  it('each instance is announced first, for every reason, and what a listener does then counts for it', () => {
+    const t = setup()
+    const order: string[] = []
+    let vulnerable = 0
+    t.battle.timeline.bus.on('dotDealing', (e) => {
+      order.push(`before ${e.id} ${e.reason}`)
+      vulnerable += 1
+    })
+    t.battle.timeline.bus.on('dotDealt', (e) => order.push(`after ${e.id} ${e.damage}`))
+    t.battle.dots.define('counted', { types: ['burn'], deal: () => 100 * vulnerable })
+    t.put('counted', 'kafka')
+    t.startTurn('enemy1')
+    t.battle.dots.detonate('enemy1', 1, 'swan')
+    t.battle.dots.extra('enemy1', 'swan', 'more', 1, () => 100 * vulnerable, ['burn'])
+    expect(order).toEqual(['before counted turn', 'after counted 100', 'before counted detonated', 'after counted 200', 'before more extra', 'after more 300'])
+    expect(t.seen.at(-1)!.types).toEqual(['burn'])
   })
 })
 
@@ -136,7 +165,7 @@ describe('Dots: counting', () => {
   it('an extra instance is announced as such', () => {
     const t = setup()
     expect(t.battle.dots.extra('enemy1', 'swan', 'swan.splash', 1, () => 80)).toBe(80)
-    expect(t.seen).toEqual([{ enemy: 'enemy1', id: 'swan.splash', source: 'swan', reason: 'extra', share: 1, chance: 1, damage: 80, by: 'swan' }])
+    expect(t.seen).toEqual([{ enemy: 'enemy1', id: 'swan.splash', types: [], source: 'swan', reason: 'extra', share: 1, chance: 1, damage: 80, by: 'swan' }])
   })
 
   it('refuses a second definition of one id, and one without a type', () => {

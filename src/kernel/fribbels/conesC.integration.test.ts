@@ -24,7 +24,6 @@ import { PoisedToBloom } from '../../equipment/poisedToBloom'
 import { QuidProQuo } from '../../equipment/quidProQuo'
 import { SharedFeeling } from '../../equipment/sharedFeeling'
 import { TheForeverVictual } from '../../equipment/theForeverVictual'
-import { ThisIsMe } from '../../equipment/thisIsMe'
 import { UntoTomorrowsMorrow } from '../../equipment/untoTomorrowsMorrow'
 import { WeAreWildfire } from '../../equipment/weAreWildfire'
 import { KITS } from '../../kits'
@@ -217,14 +216,6 @@ describe('switch cones on the real kernel', () => {
     const s1 = structuredClone(request)
     s1.attacker.superimposition = 1
     expect(total(kernel.actionDamage(request))).toBeGreaterThan(total(kernel.actionDamage(s1)))
-  })
-
-  it('This Is Me! adds nothing to the Ultimate: the gap is Fribbels\'', () => {
-    const t = run(PRESERVATION, ThisIsMe, DPS)
-    const request = t.requests.find((r) => r.attacker.characterId === idOf(PRESERVATION).characterId)!
-    const on = structuredClone(request)
-    on.attacker.lightConeConditionals = { defScalingUltDmg: true }
-    expect(total(kernel.actionDamage(on))).toBe(total(kernel.actionDamage(request)))
   })
 
   it('Amber raises DEF below half HP', () => {

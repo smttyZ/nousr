@@ -276,6 +276,10 @@ Short procedures. Same idea: write down what you see.
     **Result:**
 76. **Sampo E4 next to Black Swan:** with 5 or more Arcana and no Wind Shear of Sampo's, does his Skill set the Arcana off? The sim: no. **Result:**
 77. **Jingliu: does reaching the Syzygy limit give the DEF ignore,** or only gaining more than fits? The sim: only going past it. **Result:**
+78. **Life Should Be Cast to Flames (Anaxa's light cone): whose turns count down its DEF reduction?** Hit an enemy once, then watch the turns left on
+    its status. The sim: the enemy's, at the end of its turn. **Result:**
+79. **Ninja Record: Sound Hunt: does a teammate's heal give the CRIT DMG,** or only the wearer's own healing? The sim: any heal. **Result:**
+80. **It's Showtime: does a Weakness Break's debuff give a stack of Trick?** The sim: yes. **Result:**
 
 ---
 

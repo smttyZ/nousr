@@ -23,6 +23,7 @@ const DEF_DOWN = [
   'anaxa.e1_def_down',
   'ashveil.bait_def_down',
   'lightcone.21015.ensnared',
+  'lightcone.23041.smelt_def',
   'lightcone.23043.bamboozle',
   'lightcone.23043.theft',
 ]

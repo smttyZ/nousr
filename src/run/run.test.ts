@@ -489,9 +489,9 @@ describe('what cannot be run yet is refused clearly', () => {
       )
     })
 
-    it('uses the real registry by default, which does not know the fake light cone', () => {
+    it('uses the real registry by default, which does not know the fake set', () => {
       const { scenario, options } = setup()
-      expect(() => buildBattleSetup(scenario, 'solo', 1, { ...options, equipment: undefined })).toThrow(/light cone 20000 has no equipment module/)
+      expect(() => buildBattleSetup(scenario, 'solo', 1, { ...options, equipment: undefined })).toThrow(/set "Set A" \(4 pieces\) has no equipment module/)
     })
   })
 

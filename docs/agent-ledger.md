@@ -108,6 +108,16 @@ checked its work and finished; tools and minutes are the second one's.
 
 Computed from the table: 15.5M tokens in 49 jobs for 74 characters.
 
+**The last 74 light cones** (2026-12-22, 22:00; three Sonnet agents at medium effort, on yuki at low priority):
+
+| Light cones | Tokens | Tools | Min | Mutations (agent) | Found by the lead |
+|---|---|---|---|---|---|
+| 24: Nihility, Destruction, Remembrance | 150k | 62 | 14.0 | 69 of 71, then 71 | — |
+| 25: Hunt, Erudition, Elation | 365k | 89 | 16.3 | 60 of 60 | 1 test gap (two wearers of 23041) |
+| 25: Harmony, Abundance, Preservation | 358k | 74 | 11.9 | 50 of 50 | This Is Me! priced low without an error, now refuses |
+
+Computed: 873k tokens, about 12k per light cone. The lead ran 20 more mutations: 18 caught, 1 equivalent, 1 test added.
+
 | Wave | Characters | Tokens per character | Minutes per job |
 |---|---|---|---|
 | 2 | 8 | 316k | 17.5 |

@@ -62,4 +62,14 @@ describe('Life Should Be Cast to Flames (23041)', () => {
     expect(t.state('enemy2').lightConeConditionals!.dmgBoost).toBe(true)
     expect(t.state('enemy1').lightConeConditionals!.dmgBoost).toBe(false)
   })
+
+  it('two wearers: while the other one\'s reduction is on, only that one\'s switch is, so DEF is not reduced twice', () => {
+    const t = setup()
+    t.battle.applyDebuff({ id: SMELT, target: 'enemy1', source: 'a', duration: { turns: 2, tick: 'turnEnd' } })
+    t.act('basic')
+    expect(t.requests[0]!.attacker.lightConeConditionals).toMatchObject({ defPen: false })
+    // The wearer's own hit took it over.
+    expect(t.smelt()?.source).toBe('w')
+    expect(t.switches().defPen).toBe(true)
+  })
 })

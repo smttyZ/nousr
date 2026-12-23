@@ -513,8 +513,8 @@ pipeline, and an `on_hp_loss` event lets other effects react. Enemy targeting is
 ## Where things stand (2026-12-22)
 
 **Every released character has a kit** (branch `kits-newest-1`, not merged): 94 characters in 99 entries, up to version 4.7. The 4.8 guests, Ellen Joe
-and Astra Yao, are left. All 64 relic and planar sets have a module, and 98 of the 172 light cones; the 74 others are mostly 3 and 4 star ones (Anaxa's
-Life Should Be Cast to Flames, 23041, is among them).
+and Astra Yao, are left. All 64 relic and planar sets and all 172 light cones have a module;
+three light cones (20018, 21029, 21030) refuse their own Path until equipment can deal damage of its own (question 8 in `docs/open-design-questions.md`).
 
 - **How far to trust them.** The 16 kits of the v1 roster were reviewed one by one. The 78 others were written by Sonnet agents from the text and the
   ability scripts, tested against the kernel with mutation checks, and merged by the lead. `everyKit.integration.test.ts` runs each from

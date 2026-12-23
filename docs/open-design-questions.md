@@ -47,10 +47,13 @@ Labels as in CLAUDE.md. **Effect** says what the present choice does to a result
 - A: keep it. B: an expected delay (chance x one turn). C: freeze when the chance is at least one half.
 - Recommended: B.
 
-**8. [Design · big] Equipment that deals damage of its own** (Long May Rainbows Adorn the Sky, 23042)
+**8. [Design · big] Equipment that deals damage of its own** (Long May Rainbows Adorn the Sky, 23042; Hidden Shadow, 20018; We Will Meet Again, 21029; This Is Me!, 21030)
 - Now: a light cone cannot add an extra hit, so the memosprite's Additional DMG is missing: 250% of the HP consumed (at S1), 500 base damage for 200 HP.
-- A: keep it. B: `extraHits` for equipment, as kits have.
-- Recommended: B.
+  Hidden Shadow, We Will Meet Again and This Is Me! stop a run on a character of their Path. Hidden Shadow at S5 with 2,000 ATK is 2,400 base damage on
+  each Basic ATK after a Skill.
+- A: keep it. B: `extraHits` for equipment, as kits have: settles the first three. C: B, and base damage added to an ability's own hits, which This Is Me! needs
+  (120% of DEF on the Ultimate, once per enemy, at S5: 3,600 with 3,000 DEF); it changes the kernel adapter.
+- Recommended: B now, C only if someone wants This Is Me!.
 
 **9. [Design · big] Pearl's Repellency and her Technique's leader**
 - Now: absorbing 60% of the damage and spending Certified Banger for it is not modelled, and the Technique counts Pearl as the leader.
@@ -96,6 +99,8 @@ Now each has a fixed default. Recommended for all of them: a kit option with tod
 - **26. [Design · small] Aventurine's Technique** uses players' observed odds (30 / 60 / 10%), DEF +34.8% on average. Recommended: keep it.
 - **27. [Design · small] A random enemy at the start** (Topaz's Proof of Debt, Hanya's Burden) is the primary one, the best case. Recommended: keep it.
 - **28. [Design · small] Evanescia's E1 count, and the Elation Trailblazer's Technique** (20% or 30% Elation in two places of the text). Recommended: as built (20%).
+- **29. [Design · small] CRIT stacks inside one attack** (Final Victor, 21037). Stacks from an attack count from the next attack on, so a 5-hit attack at 70% CRIT
+  Rate from 0 stacks misses about 11% CRIT DMG (S1); later attacks are right. Recommended: keep it; the other way is pricing an attack hit by hit.
 
 ## To review
 

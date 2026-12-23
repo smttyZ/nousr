@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1209",
+  "ability_version": 0,
+  "name": "Yanqing",
+  "notes": "DRAFT for Smitty to review. Relic sets are the first entries of Fribbels' simulation list for Yanqing. Where Fribbels lists several main stats the choice is a GUESS, and so is the roll split: nothing was ranked by damage.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "122",
+      "name": "Scholar Lost in Erudition"
+    },
+    "notes": "Fribbels simulation, first relic set."
+  },
+  "ornament_set": {
+    "set_id": "309",
+    "name": "Rutilant Arena",
+    "notes": "Fribbels simulation, first ornament set."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "SPD",
+    "Planar Sphere": "Ice DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Body and Rope are Fribbels' only options. GUESS: SPD boots and the Ice Sphere."
+  },
+  "spd_target": {
+    "value": 134,
+    "reason": "GUESS. Two turns in the first cycle. Fribbels states no target. Met by the boots and the fixed rolls."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT Rate": 12,
+      "CRIT DMG": 10,
+      "ATK%": 2
+    },
+    "priority": [
+      "CRIT Rate",
+      "CRIT DMG",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "GUESS. Substat list is Fribbels'."
+  }
+}

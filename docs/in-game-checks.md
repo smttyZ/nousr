@@ -219,8 +219,9 @@ Short procedures. Same idea: write down what you see.
 
 46. **Pela: does her Ultimate's own damage get Exposed?** Ultimate a clean enemy, then again while Exposed is up; compare non-crit
     hits. The sim: yes, both the same. **Result:**
-47. **Resolution Shines As Pearls of Sweat: does the hit that applies Ensnared get its DEF reduction?** Basic a clean enemy, then
-    again before its turn (Bash also adds 20% DMG to the second hit). The sim: no. **Result:**
+47. **Resolution Shines As Pearls of Sweat with Pela: does the hit that applies Ensnared also get Bash's +20% DMG to debuffed
+    enemies?** Basic a clean enemy, then again before its turn. The sim: no. (That the hit gets the DEF reduction is settled by the
+    ability script, `OnBeforeHit`, 2026-12-22.) **Result:**
 48. **Pela E4: does the Skill's own hit get the -12% Ice RES?** The sim: yes. **Result:**
 49. **Pela's Technique: does its DEF debuff give Acheron a Slashed Dream?** The sim: no. **Result:**
 50. **Jiaoqiu: how long does one Ashen Roast last?** Apply it once and count the Burn ticks and when the icon leaves. The sim: 2 ticks,

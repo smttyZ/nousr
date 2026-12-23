@@ -13,9 +13,10 @@ import type { LightConeModule } from './equipment'
  * - The DEF reduction is Fribbels' `targetEnsnared` switch, on the wearer's own hits and on teammates'. Fribbels picks the
  *   value from the superimposition. Fribbels' default is on, so the module always says.
  * - One status for the whole team: a second wearer does not add a second reduction. Whoever applied it supplies the switch.
- * - Applied after the hit that triggers it, which is therefore priced without it.
- *   IN-GAME CHECK: whether the triggering hit already gets the DEF reduction. Fribbels counts it as always on, and the
- *   similar "when the wearer hits" debuff of Along the Passing Shore does count on the applying hit (settled 2026-11-15).
+ * - The hit that applies it already gets the DEF reduction: the script adds the modifier on `OnBeforeHit`. (Along the Passing Shore,
+ *   with the same wording, was seen to do so in game, 2026-11-15.) So the switch is on for everything the wearer deals in its own
+ *   actions; the debuff itself is booked with the damage event, for the action's `debuffed` list.
+ * IN-GAME CHECK: whether that hit also counts as one on a debuffed enemy (Pela's Bash). Read as no.
  * IN-GAME CHECK: whether two wearers share one Ensnared (read as yes).
  *
  * Uncertain hits (K22): a hit that lands with a chance p on an enemy Ensnared with chance q applies a new one with chance
@@ -33,8 +34,16 @@ export const ResolutionShinesAsPearlsOfSweat: LightConeModule = {
   create(battle, wearer) {
     const me = wearer.key
     const { timeline } = battle
+    /** The wearer's actions in progress. */
+    let acting = 0
 
     if (wearer.kit.path === 'Nihility') {
+      timeline.bus.on('actionStarted', ({ actor }) => {
+        if (actor === me) acting += 1
+      })
+      timeline.bus.on('actionUsed', ({ actor }) => {
+        if (actor === me) acting -= 1
+      })
       timeline.bus.on('damageDealt', (hit) => {
         // `kind` marks flat amounts, which are not a hit of the wearer's.
         if (hit.attacker !== me || hit.kind !== undefined || !(hit.chance > 0)) return
@@ -53,7 +62,12 @@ export const ResolutionShinesAsPearlsOfSweat: LightConeModule = {
       },
     })
     return {
-      attackerState: state,
+      attackerState: (enemy) => {
+        const other = timeline.modifiers.get(enemy, ENSNARED)
+        // Another wearer's Ensnared is that wearer's to supply.
+        if (acting > 0 && (other === undefined || other.source === me)) return { lightConeConditionals: { targetEnsnared: true } }
+        return state(enemy)
+      },
       teammateState: (_attacker, enemy) => state(enemy),
     }
   },

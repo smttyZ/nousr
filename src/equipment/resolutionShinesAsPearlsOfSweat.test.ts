@@ -79,10 +79,10 @@ describe('Resolution Shines As Pearls of Sweat (21015)', () => {
     expect(EQUIPMENT.lightCones.get('21015')).toBe(ResolutionShinesAsPearlsOfSweat)
   })
 
-  it('Ensnares an enemy the wearer hits, after that hit, for 1 enemy turn', () => {
+  it('Ensnares an enemy the wearer hits, that hit included, for 1 enemy turn', () => {
     const t = setup()
     t.use('a')
-    expect(t.flag('a')).toBe(false)
+    expect(t.flag('a')).toBe(true)
     expect(t.on(t.battle.primary)).toEqual([expect.objectContaining({ debuff: true, source: 'a', chance: 1, turnsLeft: 1 })])
     expect(t.on(t.battle.primary)[0]!.duration).toMatchObject({ turns: 1, tick: 'turnEnd', clock: t.battle.primary })
   })
@@ -95,6 +95,18 @@ describe('Resolution Shines As Pearls of Sweat (21015)', () => {
     t.use('b')
     t.use('a')
     expect([t.flag('a'), t.flag('b')]).toEqual([true, true])
+  })
+
+  it('outside the wearer\'s own actions the switch follows the debuff', () => {
+    const t = setup()
+    const state = () => t.battle.member('a').equipmentInstances[0]!.attackerState!(t.battle.primary).lightConeConditionals!.targetEnsnared
+    expect(state()).toBe(false)
+    t.use('b')
+    expect(state()).toBe(false)
+    t.use('a')
+    expect(state()).toBe(true)
+    t.battle.timeline.modifiers.remove(t.battle.primary, t.on(t.battle.primary)[0]!.id)
+    expect(state()).toBe(false)
   })
 
   it('does not refresh or re-inflict while it is up', () => {

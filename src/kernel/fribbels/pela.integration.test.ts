@@ -150,11 +150,12 @@ describe('Pela through the real kernel: every hit equals Fribbels\' for the same
       const e6 = eidolon >= 6
 
       t.use('pela', 'basic')
-      const basic = hitsOf(pelaRequest(eidolon), 'BASIC')
+      // The light cone's Ensnared is up for the very hit that applies it; Bash's "debuffed enemy" is read before that.
+      const basic = hitsOf(pelaRequest(eidolon, { ensnared: true }), 'BASIC')
       expect(basic).toHaveLength(1)
       expect(basic[0]!.scaling).toBeCloseTo(s.basic, 12)
       expect(t.calls('pela', 'BASIC')[0]!.damage).toBeCloseTo(basic[0]!.damage, 6)
-      // The light cone's Ensnared lands after that hit; E6 then follows on a debuffed enemy.
+      // E6 follows on a debuffed enemy.
       const ensnared = { debuffed: true, ensnared: true }
       expect(t.calls('pela', 'BASIC')).toHaveLength(e6 ? 2 : 1)
       if (e6) expect(t.calls('pela', 'BASIC')[1]!.damage).toBeCloseTo(hitsOf(pelaRequest(eidolon, ensnared), 'BASIC')[1]!.damage, 6)
@@ -177,9 +178,8 @@ describe('Pela through the real kernel: every hit equals Fribbels\' for the same
   it('Exposed is on for the Ultimate\'s own hit, on each of 3 enemies', () => {
     const t = battleOf([pelaMember(0)], 3)
     t.ult()
-    // The light cone's Ensnared lands after the hit, so it is off here.
-    const on = hitsOf(pelaRequest(0, { debuffed: true, exposed: true }, 3), 'ULT')[0]!.damage
-    const off = hitsOf(pelaRequest(0, { debuffed: true }, 3), 'ULT')[0]!.damage
+    const on = hitsOf(pelaRequest(0, { debuffed: true, exposed: true, ensnared: true }, 3), 'ULT')[0]!.damage
+    const off = hitsOf(pelaRequest(0, { debuffed: true, ensnared: true }, 3), 'ULT')[0]!.damage
     expect(on).toBeGreaterThan(off)
     for (const enemy of t.battle.enemies.ids) expect(t.calls('pela', 'ULT', enemy)[0]!.damage).toBeCloseTo(on, 6)
   })

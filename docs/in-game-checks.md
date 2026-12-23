@@ -236,7 +236,7 @@ Short procedures. Same idea: write down what you see.
     refresh Cornered's 2 turns? The sim: Cornered, and no. **Result:**
 55. **Elation: does Punchline gained during an Aha Instant survive it?** Use a team where an Elation Skill or an attack inside the
     Instant gives Punchline, and read the counter just after Aha's turn. The sim: no, only the +1 per Elation character is left.
-    **Result:**
+    **Result:** settled by the ability script, 2026-12-22: as the sim.
 56. **Mortenax Blade: does his first Ultimate (Fornax Ex Corpore) refill his energy to full?** Watch the bar right
     after it. The sim: yes, from the game's script; the text does not say it. **Result:**
 57. **Mortenax Blade's Balefire Bind and Acheron:** in his Zone, does an ally's debuffing attack give Acheron 1
@@ -245,7 +245,7 @@ Short procedures. Same idea: write down what you see.
 59. **Balefire Bind, his Taunt and Purgatory (Reforged in Hellfire): when do they count down?** The sim: at the end of
     the enemy's turn. **Result:**
 60. **Ashveil: does a summon's or memosprite's attack on the Bait make her follow up?** For example Lightning-Lord.
-    The sim: yes. **Result:**
+    The sim: yes. **Result:** settled by the ability script, 2026-12-22: as the sim.
 61. **Ashveil E2:** use the enhanced Follow-Up at 18 Gluttony and read the stacks after. The sim: 9. **Result:**
 62. **The Finale of a Lie: does the 4th Follow-Up restart the 3 turns while the buff is still up?** The sim: yes.
     **Result:**
@@ -261,6 +261,22 @@ Short procedures. Same idea: write down what you see.
 68. **Himeko • Nova: when are her CRIT DMG and RES PEN from the Talent active?** Look at her CRIT DMG before her first
     Assist Skill and some turns after. The sim: from the first Assist Skill on, for good. **Result:**
 
+69. **An Ultimate that advances its own user by 100%, used in her own turn before she acts.** Try Sushang, Hook or Aglaea: use the Ultimate
+    first, then act. Is she next in the action order again? The sim: no for these three and Imbibitor Lunae's E2 (the advance is lost),
+    yes for Saber. One answer settles all of them. **Result:**
+70. **Himeko: how many Charges does breaking an Elite or Boss give?** Break one with another character and read her Charge. The sim: 1, as the
+    text; the script has a rule that fills all 3. **Result:**
+71. **Two characters Freeze the same enemy** (for example March 7th and Yanqing). How many damage numbers appear at its turn? The sim: two.
+    **Result:**
+72. **Past and Future or But the Battle Isn't Over: who gets the buff** when the action order changes between the Skill and the next turn (an advance
+    in between)? The sim: whoever starts the next turn. The script: whoever was first when the Skill was used. **Result:**
+73. **Ruan Mei: does damage over time tick on the turn that Thanatoplum Rebloom takes from an enemy?** The sim: yes. **Result:**
+74. **Arlan at 50% HP: is his Talent's bonus 36% or 50%?** Compare the non-crit damage with the same hit at full HP. The sim: 36%. **Result:**
+75. **A Max HP buff: does it raise current HP too?** Lynx's Skill on a hurt ally shows it best. The sim: no for Lynx and Bailu, yes for Blade's E4.
+    **Result:**
+76. **Sampo E4 next to Black Swan:** with 5 or more Arcana and no Wind Shear of Sampo's, does his Skill set the Arcana off? The sim: no. **Result:**
+77. **Jingliu: does reaching the Syzygy limit give the DEF ignore,** or only gaining more than fits? The sim: only going past it. **Result:**
+
 ---
 
 ## Tier 3: everything else
@@ -271,8 +287,11 @@ The rest are smaller or affect teams that aren't the current focus:
 - Every `IN-GAME CHECK` note in the code. List them with:
 
 ```bash
-grep -rn "IN-GAME CHECK" src --include=*.ts
+node tools/in-game-checks.mjs            # how many per character, light cone and set
+node tools/in-game-checks.mjs seele      # the notes for one of them
 ```
+
+There are more than 400; about a fifth only ask when a buff ends. Playing a character anyway? Then ask for that one.
 
 When you get to these, ask Claude to write Tier-1-style steps for whichever ones you want to do. It's better to do that
 when you're about to play than to write all of them now.

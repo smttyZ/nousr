@@ -510,7 +510,31 @@ Following hsr-simulator: one HP-loss pipeline. Every point of HP lost by an ally
 pipeline, and an `on_hp_loss` event lets other effects react. Enemy targeting is split fractionally by aggro
 (character + memosprite aggro; Taunt forces the target).
 
-## Where things stand (2026-11-16)
+## Where things stand (2026-12-22)
+
+**Every released character has a kit** (branch `kits-newest-1`, not merged): 94 characters in 99 entries, up to version 4.7. The 4.8 guests, Ellen Joe
+and Astra Yao, are left. All 64 relic and planar sets have a module, and 98 of the 172 light cones; the 74 others are mostly 3 and 4 star ones (Anaxa's
+Life Should Be Cast to Flames, 23041, is among them).
+
+- **How far to trust them.** The 16 kits of the v1 roster were reviewed one by one. The 78 others were written by Sonnet agents from the text and the
+  ability scripts, tested against the kernel with mutation checks, and merged by the lead. `everyKit.integration.test.ts` runs each from
+  scenario to result. Nobody has yet compared them with the game. Their standard builds are drafts, mostly `GUESS`, and decide how characters compare.
+- **Open:** `docs/open-design-questions.md` (one list), `node tools/in-game-checks.mjs` (what to look at in the game), checks 69 to 77 first.
+- **Who wrote what, and what it cost:** `docs/agent-ledger.md`.
+- **Shared mechanics added with these kits** (a kit uses them, never its own copy):
+  - A kit lends an action to teammates (`lends`; a policy names it `himeko.assist`), which registered Himeko • Nova.
+  - `Battle.countAsFollowUp` and `followUp` on the action events: actions that also count as launching a Follow-Up ATK.
+  - `Battle.dealBreakDamage`, the event `weaknessBreaking` (before the Break DMG), and `Enemies.extendBreak` (Ruan Mei's Rebloom).
+  - `Party.setDeparted`: a character off the field, whose actions do not happen (`actionPrevented`).
+  - `dotDealing` before each damage-over-time instance, and `dots.detonate` for one type.
+  - Light cones and sets can inject buffs that Fribbels has no switch for.
+  - A light cone for another Path gives its base stats only (`light-cone-path-mismatch` in the result).
+- **Where Fribbels was corrected:** the Preservation Trailblazer deals Fire, not Physical (`ELEMENT_CORRECTIONS`); sliders whose top is only the length
+  of the control are lifted (`UNCAPPED_SLIDERS`). Differences inside one kit are in its header.
+- **Result format:** `sp_before` and `sp_after` may be fractions (Sparxie's and Silver Wolf LV.999's random gifts are averages).
+
+### Before the kit waves (2026-11-16)
+
 
 Branch `castorice-team` (not pushed). `main` has everything through PR #3 (Jing Yuan's team). The three side branches (The Herta and Anaxa; Sunday's and Dan Heng PT's relic sets; the results-report draft) are merged in (2026-11-16). All 14 roster kits are registered, all 14 standard builds run, and all 1,823 tests pass.
 
@@ -532,14 +556,13 @@ Branch `castorice-team` (not pushed). `main` has everything through PR #3 (Jing 
      out (K7b).
   3. **Elation** (`src/battle/elation.ts`, `battle.elation`): Punchline, Aha and its SPD, Aha Instants (regular and fixed), Certified
      Banger, Elation Skills, ascension. Read from the game's own script (`StageAbility_Elation.json`), except Aha's SPD numbers, which
-     are players' measurements. No Elation kit is registered yet. In-game check 55.
+     are players' measurements. In-game check 55 (settled by the script).
   4. **Super Break** (`src/battle/superBreak.ts`, `battle.superBreak`): a kit grants a percentage; the battle counts the toughness and
      deals the damage after the attack, at Fribbels' price. From the game's script: a hit counts only if the enemy was broken before
      it, so the hit that breaks does not, and later hits of the same attack do. A part says how its toughness is split over its hits
      (`toughnessHits`); left out, it is one hit.
-- **Four kits (2026-12-22, same branch):** Mortenax Blade, Ashveil and Evernight are registered; **Himeko • Nova** is written and tested but
-  not registered: her allies can spend their turn on her Assist Skill, and no policy rule can say that yet (open, **[Design · big]**;
-  recommended: a kit can lend an action to its teammates). Their standard builds are drafts, mostly GUESS. In-game checks 56 to 68.
+- **Four kits (2026-12-22, same branch):** Mortenax Blade, Ashveil and Evernight are registered; **Himeko • Nova** followed
+  once a kit could lend an action to its teammates (Smitty: option A). Their standard builds are drafts, mostly GUESS. In-game checks 56 to 68.
   - Engine: `actionStarted` (a buff that already holds for the action that grants it), `energyOverflowed`, and an action keeps its owner
     when the memosprite leaves during it.
   - The scripts of light cones and relic sets (`ability-script.mjs --lc / --set`) corrected 3 of the 10 new items.

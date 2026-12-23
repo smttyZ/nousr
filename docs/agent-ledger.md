@@ -45,6 +45,80 @@ Columns:
 | 2026-12-22 | Sonnet 5.6 | Write: Evernight kit + To Evernight's Stars, Arcadia | 365k | 102 | 25.0 | Light cone's DMG not tied to Noctis, fixed by the lead | 32 run, 31 caught, 1 equivalent; lead ran 5 more, all caught | Batch brief, 4 agents at once on 2 cores |
 | 2026-12-22 | Sonnet 5.6 | Write: Mortenax Blade kit + Reforged in Hellfire, Divine-Querying Master Smith | 270k | 81 | 27.4 | Clean; energy store left out for lack of a hook, added by the lead | 33 run, 33 caught; lead ran 6 more, 4 caught | Batch brief, 4 agents at once on 2 cores |
 
+## Subagents: the kit waves of 2026-12-22
+
+All Sonnet 5.6, all "write the kit, its light cones and sets, tests and a draft standard build". From wave 3 on each worked in its own copy on
+Smitty's PC (32 threads), ten or eleven at once. Mutations are the agent's own, on its final tests. **Found later** is what the lead found when
+registering, or when every character was first run from scenario to result.
+
+Wave 6 was cut off by the 5-hour usage limit, and the agents were then replaced: the first number is the interrupted agent, the second the one that
+checked its work and finished; tools and minutes are the second one's.
+
+| Wave | Kits | Tokens | Tools | Min | Mutations caught | Found later |
+|---|---|---|---|---|---|---|
+| 2 | Yao Guang | 381k | — | 14.2 | — | — |
+| 2 | Sparxie | 203k | — | 16.6 | — | Later: fractional Skill Points stopped every `nousr run` (result format, not the kit) |
+| 2 | Hysilens | 244k | — | 16.8 | — | — |
+| 2 | Cipher (two sittings) | 563k | — | 15.7 | — | — |
+| 2 | Cerydra | 252k | — | 18.0 | — | — |
+| 2 | Evanescia | 263k | — | 18.7 | — | 1 test gap, closed by the lead |
+| 2 | Phainon | 342k | — | 19.7 | — | 1 test gap, closed by the lead |
+| 2 | Silver Wolf LV.999 | 284k | — | 20.3 | — | Same result-format stop as Sparxie |
+| 3 | Trailblazer (Elation) | 164k | 74 | 14.6 | 29 of 29 | — |
+| 3 | Mydei | 124k | 63 | 15.1 | 30 of 30 | — |
+| 3 | Rappa | 251k | 85 | 16.3 | 27 of 28, 1 equivalent | — |
+| 3 | Aventurine • Waveflair | 231k | 86 | 18.0 | 21 of 22, 1 equivalent | — |
+| 3 | Pearl | 316k | 88 | 19.2 | 30 of 30 | — |
+| 3 | Aglaea | 298k | 90 | 19.3 | 23 of 23 | — |
+| 3 | Aeon ★ Aha | 254k | 89 | 19.6 | 36 of 37, 1 redundant | — |
+| 3 | Fugue | 132k | 76 | 19.8 | 32 of 32 | Super Break DMG boost counted twice (light cone 23025), fixed by the lead |
+| 3 | Firefly | 278k | 94 | 20.7 | 32 of 32 | Level correction counted twice on Super Break, fixed by the lead |
+| 3 | The Dahlia | 317k | 98 | 20.8 | 41 of 41 | — |
+| 4 | Archer | 335k | 52 | 10.2 | 24 of 24 | — |
+| 4 | Trailblazer (Harmony) | 381k | 52 | 11.6 | 46 of 46 | — |
+| 4 | Jade | 366k | 55 | 12.1 | 25 of 25 | — |
+| 4 | Misha, Serval | 355k | 72 | 12.8 | 45 of 45 | — |
+| 4 | Saber | 336k | 53 | 13.3 | 28 of 28 | — |
+| 4 | Rin Tohsaka | 179k | 76 | 13.9 | 20 of 20 | — |
+| 4 | Robin | 195k | 69 | 14.6 | 30 of 32, 2 equivalent | — |
+| 4 | Gilgamesh | 187k | 77 | 16.7 | 19 of 19 | — |
+| 4 | Boothill | 383k | 69 | 19.2 | 39 of 40, 1 equivalent | — |
+| 4 | Trailblazer (Remembrance) | 274k | 83 | 20.6 | 30 of 30 | — |
+| 5 | Ruan Mei, Asta | 137k | 63 | 13.8 | 56 of 56 | — |
+| 5 | Argenti, Trailblazer (Destruction) | 150k | 77 | 14.0 | 37 of 37 | — |
+| 5 | Gallagher, Lingsha | 216k | 88 | 16.5 | 34 of 34 | — |
+| 5 | Black Swan, Sampo | 230k | 97 | 18.3 | 35 of 35 | — |
+| 5 | March 7th (Hunt), Trailblazer (Preservation) | 293k | 98 | 18.8 | 49 of 49 | Found that Fribbels has the wrong element for the Trailblazer |
+| 5 | Yunli, Clara | 236k | 91 | 19.0 | 28 of 28 | — |
+| 5 | Feixiao, Topaz & Numby | 229k | 89 | 19.1 | 29 of 29 | — |
+| 5 | Aventurine, Gepard | 284k | 108 | 19.7 | 40 of 41 | — |
+| 5 | Dr. Ratio, Moze | 320k | 98 | 20.4 | 40 of 41, 1 equivalent | — |
+| 5 | Sparkle, Hanya | 241k | 99 | 21.4 | 30 of 30 | Hanya refused battles with several enemies, changed by the lead |
+| 6 | Huohuo, Natasha | 163k + 286k | 61 | 14.8 | 31 of 31 | — |
+| 6 | Jingliu, Blade | 162k + 213k | 88 | 15.5 | 23 of 23 | — |
+| 6 | Dan Heng • Imbibitor Lunae, Dan Heng | 152k + 370k | 104 | 15.4 | 28 of 28 | — |
+| 6 | Kafka, Guinaifen, Luka | 144k + 344k | 68 | 11.1 | 33 of 34, 1 equivalent | Firekiss and foreign Burns waited for an engine hook, added by the lead |
+| 6 | Seele, Sushang | 155k + 315k | 50 | 10.4 | 20 of 22, 2 equivalent | — |
+| 6 | Bronya, Tingyun, Yukong | 172k + 251k | 93 | 18.6 | 19 of 19 | — |
+| 6 | Luocha, Bailu, Lynx | 170k + 219k | 81 | 16.5 | 31 of 31 | — |
+| 6 | Himeko, Herta, Qingque | 227k + 298k | 102 | 21.6 | 15 of 16, 1 equivalent | — |
+| 6 | Yanqing, March 7th, Arlan | 220k + 282k | 100 | 17.1 | 30 of 30 | — |
+| 6 | Xueyi, Hook | 155k + 350k | 72 | 12.5 | 22 of 22 | — |
+| 6 | Ten signature light cones | 245k + 343k | 51 | 12.2 | 31 of 31 | — |
+
+Computed from the table: 15.5M tokens in 49 jobs for 74 characters.
+
+| Wave | Characters | Tokens per character | Minutes per job |
+|---|---|---|---|
+| 2 | 8 | 316k | 17.5 |
+| 3 | 10 | 236k | 18.3 |
+| 4 | 11 | 272k | 14.5 |
+| 5 | 20 | 117k | 18.1 |
+| 6 | 25 | 209k | 15.1 |
+
+Older characters are simpler and came two or three to an agent, so this is not a measure of the model getting better. Wave 6 counts the interrupted
+work, and its tokens include the ten light cones for characters of earlier waves.
+
 ## Side sessions
 
 | Date | Job | Branch / commit | Outcome |

@@ -6,8 +6,11 @@ A deterministic action-value timeline simulator for Honkai: Star Rail teams.
 version 4.7. No support or update cadence is promised; issues and pull requests are welcome.
 
 > [!WARNING]
-> **Results are only valid for the teams NouSR v1 was built for.** Only the v1 roster's characters, light cones
-> and relic sets have kits (DESIGN.md, "Scope (v1 roster)"), and some game mechanics are not modelled at all:
+> **Check a result before you rely on it.** Every character released up to version 4.7 has a kit, and every relic set a module, but
+> only the v1 roster (DESIGN.md, "Scope (v1 roster)") has been reviewed closely and compared with the game. The others follow the game's text
+> and scripts and are tested against the damage kernel, their standard builds are drafts, and open choices are listed in
+> [docs/open-design-questions.md](docs/open-design-questions.md). 98 of the 172 light cones have a module; a scenario with another one stops
+> with an error. Some game mechanics are not modelled at all:
 > damage over time from weakness break (Bleed, Burn, Shock, Wind Shear, Entanglement), effects that trigger on a
 > kill, and wave changes. A team that relies on any of these will be understated without any error. Modelling
 > them, so that anyone can run their own teams without extra work, is a goal, not done yet.
@@ -22,7 +25,6 @@ Other limits to know before reading a number (each is explained in [DESIGN.md](D
   (1, 3 and 5 copies); real stage bosses are not modelled.
 - **One Memory of Chaos period.** `battle.period` is `null` or `moc-2026-11-survival-of-the-fittest`. That period's rule
   (Punchlines and Aha) is the Elation path's mechanic, so a team without an Elation character runs exactly as with `null`.
-  The path's shared rules are built, but no Elation character is available yet.
 - **Debuffs always land** (Effect Hit Rate is a stat, never a roll), and allies are never crowd-controlled.
 - The team policies in `examples/` are simple placeholders, not tuned play.
 
@@ -85,7 +87,7 @@ npm run test:fribbels -- src/lib/simulations/tests/statSim   # run some of Fribb
   and `src/enemy` loads them.
 - `src/battle` is the allied side's HP, shields, energy and aggro, the enemy turns that hit it, and the
   battle runner that plays a team's policy against the enemies.
-- `src/kits` holds the character kits: all 16 of the roster in DESIGN.md's "Scope (v1 roster)".
+- `src/kits` holds the character kits: all 94 characters up to version 4.7 (99 entries, the Trailblazer's two forms counted apart).
   `src/equipment` holds their light cones and relic sets.
 - `tools/gamedata` reads the game's own data tables: `fetch.mjs` downloads them into `.gamedata/`
   (git-ignored, about 110 MB, needs the GitHub CLI), `moc-enemies.mjs` prints the enemy and aggro numbers

@@ -151,6 +151,18 @@ export function enemyHitChances(action: ActionHits): Record<UnitId, number> {
   return result
 }
 
+/** Per enemy, the chance that it is the one picked when one enemy is drawn at random from those the action hit. Sums to the chance of any hit. */
+export function randomHitEnemyShares(action: ActionHits): Record<UnitId, number> {
+  const result: Record<UnitId, number> = {}
+  for (const id of action.enemies) result[id] = 0
+  for (const [mask, p] of reachedSetDistribution(action)) {
+    action.enemies.forEach((id, i) => {
+      if (mask & (1 << i)) result[id]! += p / popcount(mask)
+    })
+  }
+  return result
+}
+
 function popcount(mask: number): number {
   let n = 0
   for (let m = mask; m; m &= m - 1) n++

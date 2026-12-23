@@ -703,7 +703,7 @@ export class Battle {
    */
   extraHitIndex(attacker: string, id: string, enemy: UnitId = this.primary): number {
     const index = this.collectExtraHits(this.member(attacker), enemy).findIndex((hit) => hit.id === id)
-    if (index < 0) throw new Error(`No extra hit "${id}" for ${attacker}: neither its own attackerState nor a teammate's teammateState gives it in the current state`)
+    if (index < 0) throw new Error(`No extra hit "${id}" for ${attacker}: neither its own attackerState, nor its equipment's, nor a teammate's teammateState gives it in the current state`)
     return index
   }
 
@@ -1652,7 +1652,7 @@ export class Battle {
       // 'self' buff changes only that teammate, so it does not reach the attacker's damage. Extra hits (K23) are the
       // teammates' gifts to the attacker, merged in the same pass.
       injectedBuffs.push(...(state.injectedBuffs ?? []), ...(gear.injectedBuffs ?? []))
-      extraHits.push(...(state.extraHits ?? []))
+      extraHits.push(...(state.extraHits ?? []), ...(gear.extraHits ?? []))
       teammates = this.members
         .filter((m) => m !== attacker)
         .map((m) => {
@@ -1715,6 +1715,7 @@ export class Battle {
     const extraHits: ExtraHit[] = []
     try {
       extraHits.push(...(attacker.instance.attackerState(enemy).extraHits ?? []))
+      extraHits.push(...(attackerEquipmentState(attacker.equipmentInstances, enemy, attacker.key).extraHits ?? []))
       for (const m of this.members) if (m !== attacker) extraHits.push(...(m.instance.teammateState(attacker, enemy).extraHits ?? []))
     } finally {
       this.collectingState = false

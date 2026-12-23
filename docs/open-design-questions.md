@@ -47,13 +47,8 @@ Labels as in CLAUDE.md. **Effect** says what the present choice does to a result
 - A: keep it. B: an expected delay (chance x one turn). C: freeze when the chance is at least one half.
 - Recommended: B.
 
-**8. [Design · big] Equipment that deals damage of its own** (Long May Rainbows Adorn the Sky, 23042; Hidden Shadow, 20018; We Will Meet Again, 21029; This Is Me!, 21030)
-- Now: a light cone cannot add an extra hit, so the memosprite's Additional DMG is missing: 250% of the HP consumed (at S1), 500 base damage for 200 HP.
-  Hidden Shadow, We Will Meet Again and This Is Me! stop a run on a character of their Path. Hidden Shadow at S5 with 2,000 ATK is 2,400 base damage on
-  each Basic ATK after a Skill.
-- A: keep it. B: `extraHits` for equipment, as kits have: settles the first three. C: B, and base damage added to an ability's own hits, which This Is Me! needs
-  (120% of DEF on the Ultimate, once per enemy, at S5: 3,600 with 3,000 DEF); it changes the kernel adapter.
-- Recommended: B now, C only if someone wants This Is Me!.
+**8. Equipment that deals damage of its own.** Decided 2026-12-22: B and C. A light cone or set can add hits (`extraHits`), which Hidden Shadow and We Will Meet
+Again use. Still to do: This Is Me! (DEF-based damage on the Ultimate's own hits) and the memosprite's hit of Long May Rainbows Adorn the Sky.
 
 **9. [Design · big] Pearl's Repellency and her Technique's leader**
 - Now: absorbing 60% of the damage and spending Certified Banger for it is not modelled, and the Technique counts Pearl as the leader.

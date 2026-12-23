@@ -1,6 +1,6 @@
 import type { Battle, Member } from '../battle/battle'
 import type { UnitId } from '../engine/events'
-import type { ConditionalValues, InjectedBuff, KernelBuild, KernelUnit } from '../kernel/types'
+import type { ConditionalValues, ExtraHit, InjectedBuff, KernelBuild, KernelUnit } from '../kernel/types'
 import { isScannedBuild } from '../kernel/types'
 
 /**
@@ -33,6 +33,11 @@ export interface AttackerEquipmentState {
   setConditionals?: ConditionalValues
   /** Buffs Fribbels has no switch for, or prices too widely (Whereabouts Should Dreams Rest: Break DMG only). As in a kit's state (K15a). */
   injectedBuffs?: InjectedBuff[]
+  /**
+   * Hits of the wearer's own that no ability of its Fribbels file has ("the next Basic ATK deals Additional DMG"), as in a kit's state
+   * (K23). The module deals one with a bare `battle.attack({ attacker, ability: 'EXTRA', ... })` and `battle.extraHitIndex`.
+   */
+  extraHits?: ExtraHit[]
 }
 
 export interface TeammateEquipmentState {
@@ -223,7 +228,13 @@ export function attackerEquipmentState(instances: readonly EquipmentInstance[], 
   const lightConeConditionals = mergeConditionals(states.map((s) => s.lightConeConditionals), `${owner} light cone`)
   const setConditionals = mergeConditionals(states.map((s) => s.setConditionals), `${owner} sets`)
   const injectedBuffs = states.flatMap((s) => s.injectedBuffs ?? [])
-  return { ...(lightConeConditionals && { lightConeConditionals }), ...(setConditionals && { setConditionals }), ...(injectedBuffs.length > 0 && { injectedBuffs }) }
+  const extraHits = states.flatMap((s) => s.extraHits ?? [])
+  return {
+    ...(lightConeConditionals && { lightConeConditionals }),
+    ...(setConditionals && { setConditionals }),
+    ...(injectedBuffs.length > 0 && { injectedBuffs }),
+    ...(extraHits.length > 0 && { extraHits }),
+  }
 }
 
 export function teammateEquipmentState(

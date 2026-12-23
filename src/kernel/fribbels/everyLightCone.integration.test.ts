@@ -31,8 +31,8 @@ const WEARER: Partial<Record<Kit['path'], { character: string, aim?: true }>> = 
 /** Patience Is All You Need prices its DoT for a Lightning wearer only. */
 const OWN_WEARER: Record<string, { character: string, aim?: true }> = { 23006: { character: '1005' } }
 
-/** Light cones that refuse their own Path until equipment can add a hit (docs/open-design-questions.md). */
-const REFUSED = new Set(['20018', '21029', '21030'])
+/** Light cones that refuse their own Path (docs/open-design-questions.md). */
+const REFUSED = new Set(['21030'])
 
 const run = (id: string) => {
   const wearer = OWN_WEARER[id] ?? WEARER[lightConePath(id)!]!

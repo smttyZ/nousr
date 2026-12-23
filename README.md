@@ -9,8 +9,8 @@ version 4.7. No support or update cadence is promised; issues and pull requests 
 > **Check a result before you rely on it.** Every character released up to version 4.7 has a kit, and every relic set a module, but
 > only the v1 roster (DESIGN.md, "Scope (v1 roster)") has been reviewed closely and compared with the game. The others follow the game's text
 > and scripts and are tested against the damage kernel, their standard builds are drafts, and open choices are listed in
-> [docs/open-design-questions.md](docs/open-design-questions.md). All 172 light cones have a module; three
-> (Hidden Shadow, We Will Meet Again, This Is Me!) stop with an error on their own Path, because their extra damage is not modelled yet. Some game mechanics are not modelled at all:
+> [docs/open-design-questions.md](docs/open-design-questions.md). All 172 light cones have a module; one (This
+> Is Me!) stops with an error on its own Path, because its extra damage is not modelled yet. Some game mechanics are not modelled at all:
 > damage over time from weakness break (Bleed, Burn, Shock, Wind Shear, Entanglement), effects that trigger on a
 > kill, and wave changes. A team that relies on any of these will be understated without any error. Modelling
 > them, so that anyone can run their own teams without extra work, is a goal, not done yet.

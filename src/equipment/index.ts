@@ -152,6 +152,12 @@ import { TimeWaitsForNoOne } from './timeWaitsForNoOne'
 import { WarmthShortensColdNights } from './warmthShortensColdNights'
 import { ButTheBattleIsntOver } from './butTheBattleIsntOver'
 import { CarveTheMoonWeaveTheClouds } from './carveTheMoonWeaveTheClouds'
+import { IShallBeMyOwnSword } from './iShallBeMyOwnSword'
+import { TheUnreachableSide } from './theUnreachableSide'
+import { SleepLikeTheDead } from './sleepLikeTheDead'
+import { DayOneOfMyNewLife } from './dayOneOfMyNewLife'
+import { ASecretVow } from './aSecretVow'
+import { BelobogOfTheArchitects } from './belobogOfTheArchitects'
 
 export * from './equipment'
 export { TheFinaleOfALie, ReforgedInHellfire, AStarThatLightsTheNight, ToEvernightsStars, CityOfConvergingStars, DuranDynastyOfRunningWolves, ArcadiaOfWovenDreams, AsNavigatorIseeSeesIt, FallenStarAnchorage, DivineQueryingMasterSmith }
@@ -162,6 +168,7 @@ export { SailingTowardsASecondLife, FiresmithOfLavaForging, ChampionOfStreetwise
 export { ReforgedRemembrance, EyesOfThePrey, TheEdaciousHeretic, EarthlyEscapade, KnightOfPurityPalace, BaptismOfPureThought, ShadowedByNight, InherentlyUnjustDestiny, MomentOfVictory, PastSelfInTheMirror, PlanetaryRendezvous, WastelanderOfBanditryDesert, AnInstantBeforeAGaze, OnTheFallOfAnAeon, ScentAloneStaysTrue, WhatIsReal, CruisingInTheStellarSea, LandausChoice, DanceAtSunset, SomethingIrreplaceable, IVentureForthToHunt, WorrisomeBlissful }
 export { PatienceIsAllYouNeed, IncessantRain, MakeTheWorldClamor, BeforeDawn, SheAlreadyShutHerEyes, AGroundedAscent, IntoTheUnreachableVeil, IfTimeWereAFlower, LongMayRainbowsAdornTheSky, ThoughWorldsApart, RiseAndSing, UnderTheBlueSky, TheMolesWelcomeYou, SubspaceAscCenter, NightOfFright, PostOpConversation, BrighterThanTheSun, OnlySilenceRemains, InTheNight, Swordplay, CelestialDifferentiator }
 export { EchoesOfTheCoffin, TimeWaitsForNoOne, WarmthShortensColdNights, ButTheBattleIsntOver, CarveTheMoonWeaveTheClouds }
+export { IShallBeMyOwnSword, TheUnreachableSide, SleepLikeTheDead, DayOneOfMyNewLife, ASecretVow, BelobogOfTheArchitects }
 export { ThoseManySprings, PrisonerInDeepConfinement }
 export { AlongThePassingShore, DanceDanceDance, EternalCalculus, PioneerDiverOfDeadWaters, TodayIsAnotherPeacefulDay }
 export { GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories, ResolutionShinesAsPearlsOfSweat }
@@ -228,4 +235,5 @@ export const EQUIPMENT = createRegistry([AlongThePassingShore, DanceDanceDance, 
   ReforgedRemembrance, EyesOfThePrey, TheEdaciousHeretic, EarthlyEscapade, KnightOfPurityPalace, BaptismOfPureThought, ShadowedByNight, InherentlyUnjustDestiny, MomentOfVictory, PastSelfInTheMirror, PlanetaryRendezvous, WastelanderOfBanditryDesert, AnInstantBeforeAGaze, OnTheFallOfAnAeon, ScentAloneStaysTrue, WhatIsReal, CruisingInTheStellarSea, LandausChoice, DanceAtSunset, SomethingIrreplaceable, IVentureForthToHunt, WorrisomeBlissful,
   PatienceIsAllYouNeed, IncessantRain, MakeTheWorldClamor, BeforeDawn, SheAlreadyShutHerEyes, AGroundedAscent, IntoTheUnreachableVeil, IfTimeWereAFlower, LongMayRainbowsAdornTheSky, ThoughWorldsApart, RiseAndSing, UnderTheBlueSky, TheMolesWelcomeYou, SubspaceAscCenter, NightOfFright, PostOpConversation, BrighterThanTheSun, OnlySilenceRemains, InTheNight, Swordplay, CelestialDifferentiator,
   EchoesOfTheCoffin, TimeWaitsForNoOne, WarmthShortensColdNights, ButTheBattleIsntOver, CarveTheMoonWeaveTheClouds,
+  IShallBeMyOwnSword, TheUnreachableSide, SleepLikeTheDead, DayOneOfMyNewLife, ASecretVow, BelobogOfTheArchitects,
 ])

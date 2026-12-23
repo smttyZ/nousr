@@ -77,6 +77,11 @@ import { Lynx } from './lynx'
 import { Bronya } from './bronya'
 import { Tingyun } from './tingyun'
 import { Yukong } from './yukong'
+import { Jingliu } from './jingliu'
+import { Blade } from './blade'
+import { Yanqing } from './yanqing'
+import { March7th } from './march7th'
+import { Arlan } from './arlan'
 import { Pela } from './pela'
 import { RobinSummeretto } from './robinSummeretto'
 import { SilverWolf } from './silverWolf'
@@ -219,6 +224,11 @@ export const KITS: ReadonlyMap<string, RegisteredKit> = new Map(
     { name: 'Bronya', kit: Bronya },
     { name: 'Tingyun', kit: Tingyun },
     { name: 'Yukong', kit: Yukong },
+    { name: 'Jingliu', kit: Jingliu },
+    { name: 'Blade', kit: Blade },
+    { name: 'Yanqing', kit: Yanqing },
+    { name: 'March 7th', kit: March7th },
+    { name: 'Arlan', kit: Arlan },
   ].map((entry): [string, RegisteredKit] => [entry.kit.characterId, entry]),
 )
 

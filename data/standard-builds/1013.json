@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1013",
+  "ability_version": 0,
+  "name": "Herta",
+  "notes": "DRAFT. Source: Fribbels Herta.ts scoring.simulation(); every GUESS is a choice Fribbels does not make. Light cone for it: The Birth of the Self (21006), her Fribbels default. The Energy Regeneration Rate rope Fribbels scores is not in its simulation parts.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "115",
+      "name": "The Ashblazing Grand Duke"
+    },
+    "notes": "First-listed relic set in the simulation."
+  },
+  "ornament_set": {
+    "set_id": "315",
+    "name": "Duran, Dynasty of Running Wolves",
+    "notes": "First-listed ornament set in the simulation."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Ice DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet ATK%/SPD, Sphere ATK%/Ice DMG, Rope ATK%. GUESS: Body CRIT Rate, Feet SPD, Sphere Ice DMG."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: 2 turns in the first 150 AV cycle. 100 base + 25.032 (boots) + 4.6 (2 fixed rolls) = 129.632; 2 rolls of 2.3 make 134.232."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 12,
+      "CRIT Rate": 8,
+      "ATK%": 2,
+      "SPD": 2
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS: the split was not scored with Fribbels or the kernel. Fribbels has no SPD substat; the 2 SPD rolls are for spd_target."
+  }
+}

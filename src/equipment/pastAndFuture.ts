@@ -1,4 +1,5 @@
 import type { LightConeModule } from './equipment'
+import { onNextAllyAfterSkill } from './nextAllyAfterSkill'
 
 /**
  * Past and Future (21025), from the 4.7.0 in-game text (`node tools/gamedata/lc-text.mjs 21025`).
@@ -31,33 +32,13 @@ export const PastAndFuture: LightConeModule = {
   name: 'Past and Future',
 
   create(battle, wearer) {
-    const me = wearer.key
-    const { timeline } = battle
     const level = wearer.kernel.unit.superimposition
     if (DMG_BY_SUPERIMPOSITION[level - 1] === undefined) throw new Error(`Past and Future: superimposition must be 1 to 5, got ${level}`)
-    const id = `lightcone.${PAST_AND_FUTURE_ID}.dmg:${me}`
-    let pending = false
-
-    timeline.bus.on('actionUsed', (action) => {
-      if (action.actor === me && action.kind === 'skill') pending = true
-    })
-
-    timeline.bus.on('turnStart', (turn) => {
-      if (!pending || turn.unit === me || !battle.isCharacter(turn.unit) || battle.party.get(turn.unit).downed) return
-      pending = false
-      timeline.modifiers.apply({
-        id,
-        target: turn.unit,
-        source: me,
-        duration: { turns: 1, tick: 'turnEnd', countApplicationTurn: true },
-      })
-    })
+    const holds = onNextAllyAfterSkill(battle, wearer, PAST_AND_FUTURE_ID)
 
     return {
       // Fribbels' own value for the superimposition is applied when the switch is on; only whether it is on is live.
-      teammateState: (attacker) => ({
-        lightConeConditionals: { postSkillDmgBuff: attacker.key !== me && timeline.modifiers.has(attacker.key, id) },
-      }),
+      teammateState: (attacker) => ({ lightConeConditionals: { postSkillDmgBuff: holds(attacker.key) } }),
     }
   },
 }

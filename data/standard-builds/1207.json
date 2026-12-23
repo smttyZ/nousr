@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1207",
+  "ability_version": 0,
+  "name": "Yukong",
+  "notes": "DRAFT for Smitty to review. Source: Fribbels scoring() in vendor/hsr-optimizer/src/lib/conditionals/character/1200/Yukong.ts, which lists main stats and weights but no sets and no simulation. Every choice Fribbels does not make is marked GUESS.",
+  "relic_sets": {
+    "four_piece": { "set_id": "102", "name": "Musketeer of Wild Wheat" },
+    "notes": "GUESS: Fribbels names no 4-piece for her as a support. ATK, SPD and Basic ATK DMG."
+  },
+  "ornament_set": {
+    "set_id": "302",
+    "name": "Fleet of the Ageless",
+    "notes": "GUESS: team ATK +8% at 120 SPD."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Imaginary DMG Boost",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "Feet is Fribbels' only option; Body CRIT Rate and Rope Energy Regeneration Rate are its first-listed. Sphere: GUESS between its ATK% and Imaginary DMG."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS of the breakpoint to aim for: 2 turns in the first 150 AV (20000/150 = 133.33). Base SPD 107 with SPD boots and the set already passes it."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 12, "CRIT Rate": 8, "ATK%": 4 },
+    "priority": ["CRIT DMG", "CRIT Rate", "ATK%"],
+    "notes": "GUESS at the split of Fribbels' weighted stats (CRIT Rate, CRIT DMG 1; ATK% 0.75). CRIT DMG to its cap, then CRIT Rate, then ATK%."
+  }
+}

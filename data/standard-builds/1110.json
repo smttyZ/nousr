@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1110",
+  "ability_version": 0,
+  "name": "Lynx",
+  "notes": "DRAFT, written 2026-12-22 for Smitty to review. Every choice below is a GUESS except where it says Fribbels allows it (options and weights in vendor/hsr-optimizer/src/lib/conditionals/character/1100/Lynx.ts).",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "101",
+      "name": "Passerby of Wandering Cloud"
+    },
+    "notes": "GUESS: Passerby of Wandering Cloud (Outgoing Healing +10%, 1 Skill Point at the start of battle)."
+  },
+  "ornament_set": {
+    "set_id": "302",
+    "name": "Fleet of the Ageless",
+    "notes": "GUESS: Fleet of the Ageless (Max HP +12%, team ATK +8% from 120 SPD)."
+  },
+  "main_stats": {
+    "Body": "Outgoing Healing Boost",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "GUESS: Outgoing Healing body, SPD boots, HP% sphere, Energy Regeneration Rate rope."
+  },
+  "spd_target": {
+    "value": 134,
+    "reason": "GUESS: 2 turns in the first 150 AV cycle (20000/150 = 133.34, rounded up)."
+  },
+  "distributed": {
+    "rolls": {
+      "SPD": 4,
+      "HP%": 10,
+      "HP": 6,
+      "Effect RES": 4
+    },
+    "priority": [
+      "HP%",
+      "HP",
+      "Effect RES",
+      "DEF%"
+    ],
+    "notes": "GUESS: Fribbels weights HP and SPD 1 and Effect RES 0.5. The SPD count is solved by the loader for the light cone worn."
+  }
+}

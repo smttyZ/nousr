@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1101",
+  "ability_version": 0,
+  "name": "Bronya",
+  "notes": "DRAFT for Smitty to review. Source: Fribbels scoring() and supportSimulation() in vendor/hsr-optimizer/src/lib/conditionals/character/1100/Bronya.ts (no scoring.simulation()). Every choice Fribbels does not make is marked GUESS.",
+  "relic_sets": {
+    "four_piece": { "set_id": "121", "name": "Sacerdos' Relived Ordeal" },
+    "notes": "First-listed relic set in her supportSimulation, and her preset."
+  },
+  "ornament_set": {
+    "set_id": "310",
+    "name": "Broken Keel",
+    "notes": "First-listed ornament. Its CRIT DMG needs 30% Effect RES, which the 1 distributed RES roll is there to reach (Computed: 31.7% with it, 27.8% without)."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "Body, Feet and Rope are Fribbels' only options. Sphere: GUESS between its HP% and DEF% (first-listed)."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS of the breakpoint to aim for: 2 turns in the first 150 AV (20000/150 = 133.33). Her Talent advance after a Basic ATK is not counted."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 10, "Effect RES": 1, "HP%": 7, "DEF%": 6 },
+    "priority": ["CRIT DMG", "HP%", "DEF%", "Effect RES"],
+    "notes": "GUESS. CRIT DMG to its cap (her Ultimate scales from it), Effect RES for Broken Keel, the rest split between HP% and DEF%."
+  }
+}

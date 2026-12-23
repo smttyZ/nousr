@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1109",
+  "ability_version": 0,
+  "name": "Hook",
+  "notes": "DRAFT for Smitty to review. Source: Fribbels Hook.ts scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1100/Hook.ts). Every GUESS is a choice Fribbels does not make; nothing here was ranked through the kernel or a timeline run.",
+  "relic_sets": {
+    "four_piece": { "set_id": "117", "name": "Pioneer Diver of Dead Waters" },
+    "notes": "GUESS: first-listed relic set (Scholar Lost in Erudition is second)."
+  },
+  "ornament_set": {
+    "set_id": "309",
+    "name": "Rutilant Arena",
+    "notes": "GUESS: first-listed ornament."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Fire DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet ATK%/SPD, Sphere ATK%/Fire DMG, Rope ATK% (only option). GUESS: Body, Feet, Sphere."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: 2 turns in the first 150 AV cycle."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 12, "CRIT Rate": 10, "ATK%": 2 },
+    "priority": ["CRIT DMG", "CRIT Rate", "ATK%", "ATK"],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS: the split."
+  }
+}

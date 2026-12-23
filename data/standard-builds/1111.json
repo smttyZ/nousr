@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1111",
+  "ability_version": 0,
+  "name": "Luka",
+  "notes": "DRAFT. Source: Fribbels Luka simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1100/Luka.ts). Intended light cone: Resolution Shines As Pearls of Sweat (21015), his default there. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "116",
+      "name": "Prisoner in Deep Confinement"
+    },
+    "notes": "Fribbels' first listed relic set."
+  },
+  "ornament_set": {
+    "set_id": "322",
+    "name": "Revelry by the Sea",
+    "notes": "GUESS. Fribbels lists Talia first, which only gives Break Effect; Revelry (listed third) raises the Bleed."
+  },
+  "main_stats": {
+    "Body": "ATK%",
+    "Feet": "SPD",
+    "Planar Sphere": "ATK%",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels: Body ATK%, Feet ATK% or SPD, Sphere ATK% or Physical DMG, Rope ATK% or BE. GUESS: Feet SPD, the rest ATK%."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint 20000/150, two turns in the first cycle. Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": {
+      "SPD": 2,
+      "Effect Hit Rate": 7,
+      "ATK%": 6,
+      "ATK": 9
+    },
+    "priority": [
+      "ATK%",
+      "ATK",
+      "Effect Hit Rate",
+      "CRIT Rate",
+      "CRIT DMG"
+    ],
+    "notes": "GUESS: ATK first (the Bleed's ceiling is a share of it), then Effect Hit Rate (the Ultimate and Resolution)."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1217",
+  "ability_version": 1,
+  "name": "Huohuo (Nova Flare, ability version 1)",
+  "notes": "DRAFT, written 2026-12-22 for Smitty to review. Every choice below is a GUESS: the draft plan given to the agent, not taken from a Fribbels simulation build. Fribbels file: vendor/hsr-optimizer/src/lib/conditionals/character/1200/HuohuoB1.ts. Intended light cone: Night of Fright (23017), Fribbels' default.",
+  "relic_sets": {
+    "four_piece": { "set_id": "101", "name": "Passerby of Wandering Cloud" },
+    "notes": "GUESS: Passerby of Wandering Cloud 4-piece (Outgoing Healing, +1 Skill Point at the start of battle)."
+  },
+  "ornament_set": {
+    "set_id": "302",
+    "name": "Fleet of the Ageless",
+    "notes": "GUESS: Fleet of the Ageless (Max HP; all allies' ATK +8% at 120 SPD or more)."
+  },
+  "main_stats": {
+    "Body": "Outgoing Healing Boost",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "GUESS. Fribbels options: Body HP%/OHB, Feet SPD/HP%, Sphere HP%, Rope HP%/ERR."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: the turn breakpoint 20000/150, two turns in the first cycle (the draft plan's 134). Above Fleet of the Ageless's 120."
+  },
+  "distributed": {
+    "rolls": {
+      "SPD": 1,
+      "HP%": 10,
+      "HP": 7,
+      "Effect RES": 6
+    },
+    "priority": ["HP%", "HP", "Effect RES"],
+    "notes": "GUESS: her heals and damage scale on Max HP, so HP% to its cap, then flat HP; Effect RES for the rest."
+  }
+}

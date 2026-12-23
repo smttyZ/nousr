@@ -1,0 +1,50 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1005",
+  "ability_version": 1,
+  "name": "Kafka (Nova Flare, ability version 1)",
+  "notes": "DRAFT. Source: Fribbels KafkaB1 simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1000/KafkaB1.ts). Intended light cone: Patience Is All You Need (23006), Fribbels' default. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "116",
+      "name": "Prisoner in Deep Confinement"
+    },
+    "notes": "Fribbels' first listed relic set."
+  },
+  "ornament_set": {
+    "set_id": "322",
+    "name": "Revelry by the Sea",
+    "notes": "Fribbels' first listed ornament."
+  },
+  "main_stats": {
+    "Body": "Effect Hit Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "ATK%",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels: Body ATK% or EHR, Feet ATK% or SPD, Sphere ATK% or Lightning DMG, Rope ATK%. GUESS: Body EHR (her own trace needs 75%), Feet SPD, Sphere ATK% (towards Revelry's ATK thresholds)."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint 20000/150, two turns in the first cycle. Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": {
+      "SPD": 2,
+      "Effect Hit Rate": 2,
+      "ATK%": 8,
+      "ATK": 10,
+      "CRIT Rate": 2
+    },
+    "priority": [
+      "ATK%",
+      "ATK",
+      "Effect Hit Rate",
+      "CRIT Rate",
+      "CRIT DMG"
+    ],
+    "notes": "Effect Hit Rate to Fribbels' 75% breakpoint (traces 18 + body 43.2 + 4 rolls of 3.888, 2 of them fixed = 76.8%). ATK% and ATK to their caps. GUESS: the last 2 on CRIT Rate."
+  }
+}

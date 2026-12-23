@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1102",
+  "ability_version": 1,
+  "name": "Seele",
+  "notes": "DRAFT. Seele (buffed version 1). Sources: Fribbels SeeleB1.ts scoring.simulation() (sets listed there, substats CRIT DMG, CRIT Rate, ATK%, ATK); every GUESS is a choice Fribbels does not make. Written 2026-12-22 for Smitty to review.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "108",
+      "name": "Genius of Brilliant Stars"
+    },
+    "notes": "GUESS among the sets Fribbels lists (Scholar 2+2 is listed first, Genius second): Genius of Brilliant Stars 4-piece (DEF ignore, more against a Quantum-weak enemy)."
+  },
+  "ornament_set": {
+    "set_id": "309",
+    "name": "Rutilant Arena",
+    "notes": "First-listed ornament in SeeleB1.ts. Its Basic ATK and Skill DMG needs 70% CRIT Rate."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Quantum DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "GUESS: CRIT Rate body (Fribbels also lists CRIT DMG), SPD boots (also lists ATK%). Sphere Quantum, rope ATK%."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint: 133.33 SPD gives 2 turns in the first 150 AV cycle. SPD boots and the fixed rolls already pass it."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 12,
+      "CRIT Rate": 8,
+      "ATK%": 4
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "GUESS. CRIT DMG at its cap; CRIT Rate held at 8 because In the Night and Rutilant Arena give CRIT Rate too; the rest ATK%."
+  }
+}

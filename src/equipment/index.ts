@@ -158,6 +158,9 @@ import { SleepLikeTheDead } from './sleepLikeTheDead'
 import { DayOneOfMyNewLife } from './dayOneOfMyNewLife'
 import { ASecretVow } from './aSecretVow'
 import { BelobogOfTheArchitects } from './belobogOfTheArchitects'
+import { NightOnTheMilkyWay } from './nightOnTheMilkyWay'
+import { TheBirthOfTheSelf } from './theBirthOfTheSelf'
+import { SpaceSealingStation } from './spaceSealingStation'
 
 export * from './equipment'
 export { TheFinaleOfALie, ReforgedInHellfire, AStarThatLightsTheNight, ToEvernightsStars, CityOfConvergingStars, DuranDynastyOfRunningWolves, ArcadiaOfWovenDreams, AsNavigatorIseeSeesIt, FallenStarAnchorage, DivineQueryingMasterSmith }
@@ -169,6 +172,7 @@ export { ReforgedRemembrance, EyesOfThePrey, TheEdaciousHeretic, EarthlyEscapade
 export { PatienceIsAllYouNeed, IncessantRain, MakeTheWorldClamor, BeforeDawn, SheAlreadyShutHerEyes, AGroundedAscent, IntoTheUnreachableVeil, IfTimeWereAFlower, LongMayRainbowsAdornTheSky, ThoughWorldsApart, RiseAndSing, UnderTheBlueSky, TheMolesWelcomeYou, SubspaceAscCenter, NightOfFright, PostOpConversation, BrighterThanTheSun, OnlySilenceRemains, InTheNight, Swordplay, CelestialDifferentiator }
 export { EchoesOfTheCoffin, TimeWaitsForNoOne, WarmthShortensColdNights, ButTheBattleIsntOver, CarveTheMoonWeaveTheClouds }
 export { IShallBeMyOwnSword, TheUnreachableSide, SleepLikeTheDead, DayOneOfMyNewLife, ASecretVow, BelobogOfTheArchitects }
+export { NightOnTheMilkyWay, TheBirthOfTheSelf, SpaceSealingStation }
 export { ThoseManySprings, PrisonerInDeepConfinement }
 export { AlongThePassingShore, DanceDanceDance, EternalCalculus, PioneerDiverOfDeadWaters, TodayIsAnotherPeacefulDay }
 export { GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories, ResolutionShinesAsPearlsOfSweat }
@@ -236,4 +240,5 @@ export const EQUIPMENT = createRegistry([AlongThePassingShore, DanceDanceDance, 
   PatienceIsAllYouNeed, IncessantRain, MakeTheWorldClamor, BeforeDawn, SheAlreadyShutHerEyes, AGroundedAscent, IntoTheUnreachableVeil, IfTimeWereAFlower, LongMayRainbowsAdornTheSky, ThoughWorldsApart, RiseAndSing, UnderTheBlueSky, TheMolesWelcomeYou, SubspaceAscCenter, NightOfFright, PostOpConversation, BrighterThanTheSun, OnlySilenceRemains, InTheNight, Swordplay, CelestialDifferentiator,
   EchoesOfTheCoffin, TimeWaitsForNoOne, WarmthShortensColdNights, ButTheBattleIsntOver, CarveTheMoonWeaveTheClouds,
   IShallBeMyOwnSword, TheUnreachableSide, SleepLikeTheDead, DayOneOfMyNewLife, ASecretVow, BelobogOfTheArchitects,
+  NightOnTheMilkyWay, TheBirthOfTheSelf, SpaceSealingStation,
 ])

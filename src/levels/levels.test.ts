@@ -291,7 +291,7 @@ describe('a scan without levels', () => {
     const bare = scan([{ id: CYRENE, eidolon: 0, ability_version: 0 }])
     const { warnings, resolved } = plan(scenario([cyreneMember()], bare), kitsOf(standIn(CYRENE)))
     expect(resolved.teams[0]!.members[0]!.levels!.scanMissing).toBe(true)
-    expect(warnings).toEqual([expect.objectContaining({ severity: 'info', code: 'levels-scan-missing', team: 'team', member: 'cyrene' })])
+    expect(warnings.filter((w) => w.code !== 'light-cone-path-mismatch')).toEqual([expect.objectContaining({ severity: 'info', code: 'levels-scan-missing', team: 'team', member: 'cyrene' })])
   })
 
   it('a partial scan (traces but no skills) counts as missing, not as guessed', () => {

@@ -1,6 +1,8 @@
 import type { BattleResult, BattleSetup, MemberSetup } from '../battle/battle'
 import { Battle } from '../battle/battle'
+import { lightConeWithoutBehaviour } from '../equipment/equipment'
 import { EQUIPMENT, type EquipmentRegistry, resolveEquipment } from '../equipment/index'
+import { lightConePath } from '../equipment/lightConePaths'
 import { ENEMY_PROFILE_DIR, type EnemyProfile, loadEnemyProfile } from '../enemy/profile'
 import type { KernelBuild, KernelUnit, ScannedRelic, ScenarioKernel } from '../kernel/types'
 import { KITS, kitFor, type RegisteredKit } from '../kits/index'
@@ -28,7 +30,8 @@ import type { RunWarning } from './warnings'
  *   `ability_version` means the newest the kernel has). The kit must list that version in `abilityVersions`.
  * - Light cone and relic sets: id and superimposition go to the kernel, and each item's equipment module
  *   (src/equipment, K4) is resolved from `options.equipment`. An item with no module stops the run: the
- *   kernel's defaults would count its conditional buffs as always on.
+ *   kernel's defaults would count its conditional buffs as always on. A light cone for another Path than the wearer's gives its base
+ *   stats only, with a `light-cone-path-mismatch` note.
  * - Relics: `"standard"` is the character's file in data/standard-builds (K14b), read by src/standard,
  *   with the member's `standard_build` override applied (K14c). The build goes to the kernel with K14d's
  *   average roll values, and `TeamRun.standardBuilds` echoes the split actually used. The kernel's own
@@ -363,8 +366,21 @@ function memberSetup(
     build = standardBuildFor(member, team, unit, abilityVersionOf(characterId!), options, at, problems, warnings, standardBuilds)
   }
   if (!build) return undefined
-  const equipment = attempt(() => resolveEquipment(unit, build, options.equipment ?? EQUIPMENT), at, problems)
-  if (!equipment) return undefined
+  const resolved = attempt(() => resolveEquipment(unit, build, options.equipment ?? EQUIPMENT), at, problems)
+  if (!resolved) return undefined
+  const conePath = lightConePath(unit.lightConeId)
+  let equipment = resolved
+  if (conePath !== undefined && conePath !== kit!.path) {
+    const { id, name } = resolved.lightCone
+    equipment = { ...resolved, lightCone: lightConeWithoutBehaviour({ id, name, reason: `for ${conePath}, worn by ${kit!.path}` }) }
+    warnings.push({
+      severity: 'info',
+      code: 'light-cone-path-mismatch',
+      message: `${name} is a ${conePath} light cone and the wearer is on the Path of ${kit!.path}, so only its base stats count, not its passive.`,
+      team: team.id,
+      member: member.key,
+    })
+  }
   const basic = attempt(() => options.kernel.basicStats(unit, build), at, problems)
   if (!basic) return undefined
 

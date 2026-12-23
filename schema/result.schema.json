@@ -395,7 +395,8 @@
             "kit-option-default-used",
             "kit-option-list-exhausted",
             "levels-not-modelled",
-            "levels-scan-missing"
+            "levels-scan-missing",
+            "light-cone-path-mismatch"
           ]
         },
         "message": { "type": "string" },

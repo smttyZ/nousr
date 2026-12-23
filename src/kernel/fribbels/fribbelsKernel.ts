@@ -37,6 +37,7 @@ import type {
   ConditionalValues,
   DamageRequest,
   DamageResult,
+  CopiedExtraHit,
   ExtraHit,
   HitResult,
   InjectedBuff,
@@ -190,9 +191,13 @@ export class FribbelsKernel implements ScenarioKernel {
       }
     }
     if (extra.hits.length > 0) {
-      hits[EXTRA_ABILITY] = extra.hits.map((hit) => {
+      hits[EXTRA_ABILITY] = extra.hits.map((hit, i) => {
         const scaling = hitScaling(hit, stats)
-        return { damage: x.getHitRegisterValue(hit.registerIndex), ...(scaling !== undefined && { scaling }) }
+        // A flat hit is priced as a multiple of its owner's Max HP (Fribbels has no flat damage), and that HP divided out again.
+        const wanted = request.extraHits![i]!
+        const owner = hit.scalingEntity ?? hit.sourceEntity
+        const base = 'scalingStat' in wanted && wanted.scalingStat === 'FLAT' ? (owner ? x.getActionValue(StatKey.HP, owner) : stats.HP) : 1
+        return { damage: x.getHitRegisterValue(hit.registerIndex) / base, ...(scaling !== undefined && { scaling }) }
       })
       damage[EXTRA_ABILITY] = hits[EXTRA_ABILITY].reduce((sum, hit) => sum + hit.damage, 0)
     }
@@ -320,6 +325,30 @@ function superBreakHit(element: ElementTag): Hit {
   return Object.assign(hit, { extraSuperBreakModifier: 1, referenceHit: { toughnessDmg: 0, fixedToughnessDmg: 10 } })
 }
 
+/** The hit a `CopiedExtraHit` asks for, from the hit it copies (`template`), before Fribbels numbers the hits. */
+function copiedHit(wanted: CopiedExtraHit, template: Hit | undefined): Hit {
+  const name = `Extra hit "${wanted.id}"`
+  const from = `${wanted.copyOf.ability} hit ${wanted.copyOf.hit}`
+  if (template === undefined) throw new Error(`${name}: ${from} does not exist`)
+  if (template.outputTag !== OutputTag.DAMAGE) throw new Error(`${name}: ${from} is not a damage hit`)
+  const scaling = {
+    atkScaling: wanted.scalingStat === 'ATK' ? wanted.multiple : 0,
+    hpScaling: wanted.scalingStat === 'HP' || wanted.scalingStat === 'FLAT' ? wanted.multiple : 0,
+    defScaling: wanted.scalingStat === 'DEF' ? wanted.multiple : 0,
+  }
+  if (wanted.damageType === 'SAME') {
+    if (template.damageFunctionType !== DamageFunctionType.Crit) throw new Error(`${name}: ${from} is not a direct damage hit, so its damage cannot be added to`)
+    const { beScaling: _be, beCap: _cap, elationAtkScaling: _elation, ...rest } = template as Hit & Record<string, unknown>
+    return { ...rest, ...scaling, toughnessDmg: 0, recorded: false } as unknown as Hit
+  }
+  const hit = HitDefinitionBuilder.standardAdditional().damageElement(template.damageElement).recorded(false).build() as Hit
+  return Object.assign(hit, scaling, {
+    damageType: DamageTag.ADDITIONAL | (template.damageType & DamageTag.MEMO),
+    ...(template.sourceEntity !== undefined && { sourceEntity: template.sourceEntity }),
+    ...(template.scalingEntity !== undefined && { scalingEntity: template.scalingEntity }),
+  })
+}
+
 const EXTRA_HIT_ELEMENTS: Record<string, ElementTag> = {
   Physical: ElementTag.Physical,
   Fire: ElementTag.Fire,
@@ -368,6 +397,7 @@ function correctElements(): void {
  * kind BREAK (the last default action when there is none): of Fribbels' actions that is the one least likely to carry buffs
  * the damage should not get (its action-level buffs are Break's). The hit is `recorded(false)`, so the host action's own
  * total in `damage` does not change, and the adapter takes it out of the host's hit list and reports it as ability EXTRA.
+ * A `CopiedExtraHit` sits on the ability it copies from instead (`copiedHit`).
  */
 function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], slot: ExtraHitSlot, run: () => T, superBreak: boolean): T {
   const ids = new Set<string>()
@@ -381,14 +411,17 @@ function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], s
       }
       continue
     }
-    if (hit.damageType !== 'ADDITIONAL') throw new Error(`${name}: damage type must be 'ADDITIONAL' or 'ELATION', got ${String((hit as ExtraHit).damageType)}`)
-    if (hit.scalingStat !== 'ATK' && hit.scalingStat !== 'HP' && hit.scalingStat !== 'DEF') {
-      throw new Error(`${name}: scaling stat must be 'ATK', 'HP' or 'DEF', got ${String(hit.scalingStat)}`)
+    const copied = hit.damageType === 'SAME' || hit.damageType === 'ADDITIONAL_OF'
+    if (!copied && hit.damageType !== 'ADDITIONAL') {
+      throw new Error(`${name}: damage type must be 'ADDITIONAL', 'ELATION', 'SAME' or 'ADDITIONAL_OF', got ${String((hit as ExtraHit).damageType)}`)
+    }
+    if (hit.scalingStat !== 'ATK' && hit.scalingStat !== 'HP' && hit.scalingStat !== 'DEF' && !(copied && hit.scalingStat === 'FLAT')) {
+      throw new Error(`${name}: scaling stat must be 'ATK', 'HP' or 'DEF'${copied ? " or 'FLAT'" : ''}, got ${String(hit.scalingStat)}`)
     }
     if (typeof hit.multiple !== 'number' || !Number.isFinite(hit.multiple) || hit.multiple <= 0) {
       throw new Error(`${name}: multiple must be a positive number, got ${String(hit.multiple)}`)
     }
-    if (hit.element !== undefined && !Object.hasOwn(EXTRA_HIT_ELEMENTS, hit.element)) {
+    if (hit.damageType === 'ADDITIONAL' && hit.element !== undefined && !Object.hasOwn(EXTRA_HIT_ELEMENTS, hit.element)) {
       throw new Error(`${name}: unknown element "${String(hit.element)}". Known: ${Object.keys(EXTRA_HIT_ELEMENTS).join(', ')}`)
     }
   }
@@ -399,12 +432,19 @@ function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], s
     modify: (action, context, self) => {
       // The attacker's own actions only (a teammate of the same character gets none), and only the default ones.
       if (self.isTeammate || !action.actionIdentifier.startsWith('Default')) return
+      extraHits.forEach((extraHit, i) => {
+        if (extraHit.damageType !== 'SAME' && extraHit.damageType !== 'ADDITIONAL_OF') return
+        if (action.actionType !== extraHit.copyOf.ability || slot.hits[i] !== undefined) return
+        const hit = copiedHit(extraHit, action.hits![extraHit.copyOf.hit])
+        action.hits!.push(hit)
+        slot.hits[i] = hit
+      })
       const declared = context.actionDeclarations as string[]
       const breakIndex = declared.indexOf(AbilityKind.BREAK)
       const hostIndex = breakIndex >= 0 ? breakIndex : declared.length - 1
       if (action.actionIndex !== hostIndex) return
       const element = ElementTag[context.element as keyof typeof ElementTag]
-      for (const extraHit of extraHits) {
+      extraHits.forEach((extraHit, i) => {
         if (extraHit.damageType === 'ELATION') {
           const hit = HitDefinitionBuilder.elation()
             .damageType(DamageTag.ELATION)
@@ -415,9 +455,10 @@ function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], s
             .build() as Hit
           if (extraHit.minElation !== undefined) (hit as ElationHit).minElationOverride = extraHit.minElation
           action.hits!.push(hit)
-          slot.hits.push(hit)
-          continue
+          slot.hits[i] = hit
+          return
         }
+        if (extraHit.damageType !== 'ADDITIONAL') return
         const builder = HitDefinitionBuilder.standardAdditional()
           .damageElement(extraHit.element !== undefined ? EXTRA_HIT_ELEMENTS[extraHit.element]! : element)
           .recorded(false)
@@ -426,8 +467,8 @@ function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], s
         else builder.defScaling(extraHit.multiple)
         const hit = builder.build() as Hit
         action.hits!.push(hit)
-        slot.hits.push(hit)
-      }
+        slot.hits[i] = hit
+      })
       if (superBreak) {
         slot.superBreak = superBreakHit(element)
         action.hits!.push(slot.superBreak)
@@ -441,8 +482,9 @@ function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], s
   }
   try {
     const result = run()
-    if (slot.hits.length !== extraHits.length || superBreak !== (slot.superBreak !== undefined)) {
-      throw new Error(`Extra hits were not added to the attacker's default actions (added ${slot.hits.length} of ${extraHits.length})`)
+    const added = extraHits.filter((_hit, i) => slot.hits[i] !== undefined).length
+    if (added !== extraHits.length || superBreak !== (slot.superBreak !== undefined)) {
+      throw new Error(`Extra hits were not added to the attacker's default actions (added ${added} of ${extraHits.length}; missing: ${extraHits.filter((_hit, i) => slot.hits[i] === undefined).map((h) => h.id).join(', ') || 'none'})`)
     }
     return result
   } finally {

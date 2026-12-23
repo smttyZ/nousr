@@ -22,10 +22,10 @@ import { ThoughWorldsApart } from './thoughWorldsApart'
 /** The ten light cones of the support batch, on a fake kernel. Actions are performed by hand; turns pass with nothing in them. */
 
 const kernel: DamageKernel = {
-  actionDamage() {
+  actionDamage(request) {
     const hit = [{ damage: 1000, scaling: 1 }]
     return fakeResult(
-      { BASIC: hit, SKILL: hit, ULT: hit, FUA: hit, MEMO_SKILL: hit },
+      { BASIC: hit, SKILL: hit, ULT: hit, FUA: hit, MEMO_SKILL: hit, ...(request.extraHits && { EXTRA: request.extraHits.map((h) => ({ damage: 1000 * h.multiple, scaling: h.multiple })) }) },
       { ATK: 1000, DEF: 0, HP: 1000, SPD: 100, CR: 0, CD: 0, EHR: 0, RES: 0, BE: 0, ERR: 0, OHB: 0.1 },
     )
   },
@@ -524,6 +524,49 @@ describe('Long May Rainbows Adorn the Sky (23042)', () => {
     let during: unknown
     t.turn(t.enemy, () => { during = t.own('vulnerability') })
     expect([during, t.own('vulnerability')]).toEqual([true, false])
+  })
+
+  describe('Additional DMG of the memosprite', () => {
+    const watched = (superimposition = 1) => {
+      const t = make(superimposition)
+      const pet = t.memo('a')
+      const dealt: Array<[string, number]> = []
+      t.battle.timeline.bus.on('damageDealt', (d) => {
+        if (d.ability === 'EXTRA') dealt.push([d.enemy, d.scaling])
+      })
+      return { ...t, pet, dealt }
+    }
+    /** Three allies of 10,000 HP and the memosprite's 8,000. */
+    const FIELD = 38_000
+
+    it.each([[1, 0.01, 2.5], [2, 0.0125, 3.125], [5, 0.02, 5]])('S%i: %f of the HP, then %f times it on every enemy hit, once', (s, ratio, multiple) => {
+      const t = watched(s)
+      t.act('a', 'skill')
+      expect(t.dealt).toEqual([])
+      t.act(t.pet, 'skill')
+      expect(t.dealt.map(([enemy]) => enemy)).toEqual(['enemy1', 'enemy2', 'enemy3'])
+      for (const [, amount] of t.dealt) expect(amount).toBeCloseTo(FIELD * ratio * multiple, 6)
+      t.act(t.pet, 'skill')
+      expect(t.dealt).toHaveLength(3)
+    })
+
+    it('adds up what several abilities consumed until the memosprite attacks', () => {
+      const t = watched()
+      t.act('a', 'basic')
+      t.act('a', 'ultimate')
+      t.act(t.pet, 'skill', { attack: false })
+      expect(t.dealt).toEqual([])
+      t.act(t.pet, 'followUp')
+      expect(t.dealt[0]![1]).toBeCloseTo((FIELD * 0.01 + FIELD * 0.99 * 0.01) * 2.5, 6)
+    })
+
+    it('not from the wearer\'s own attack or another memosprite\'s', () => {
+      const t = watched()
+      t.act('a', 'skill')
+      t.act('a', 'skill')
+      t.act(t.memo('b'), 'skill')
+      expect(t.dealt).toEqual([])
+    })
   })
 })
 

@@ -513,8 +513,8 @@ pipeline, and an `on_hp_loss` event lets other effects react. Enemy targeting is
 ## Where things stand (2026-12-22)
 
 **Every released character has a kit** (branch `kits-newest-1`, not merged): 94 characters in 99 entries, up to version 4.7. The 4.8 guests, Ellen Joe
-and Astra Yao, are left. All 64 relic and planar sets and all 172 light cones have a module;
-one light cone (This Is Me!, 21030) refuses its own Path until its damage can be added to the Ultimate's hits (question 8 in `docs/open-design-questions.md`).
+and Astra Yao, are left. All 64 relic and planar sets and all 172 light cones have a module,
+and each runs on its own Path.
 
 - **How far to trust them.** The 16 kits of the v1 roster were reviewed one by one. The 78 others were written by Sonnet agents from the text and the
   ability scripts, tested against the kernel with mutation checks, and merged by the lead. `everyKit.integration.test.ts` runs each from
@@ -528,6 +528,7 @@ one light cone (This Is Me!, 21030) refuses its own Path until its damage can be
   - `Party.setDeparted`: a character off the field, whose actions do not happen (`actionPrevented`).
   - `dotDealing` before each damage-over-time instance, and `dots.detonate` for one type.
   - Light cones and sets can inject buffs that Fribbels has no switch for.
+  - They can also add hits (`extraHits`, as kits do), or a copy of one of the wearer's own hits that scales on something else (`CopiedExtraHit`).
   - A light cone for another Path gives its base stats only (`light-cone-path-mismatch` in the result).
 - **Where Fribbels was corrected:** the Preservation Trailblazer deals Fire, not Physical (`ELEMENT_CORRECTIONS`); sliders whose top is only the length
   of the control are lifted (`UNCAPPED_SLIDERS`). Differences inside one kit are in its header.

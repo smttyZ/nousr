@@ -166,6 +166,15 @@ export interface EngineEvents {
     debuffChance: Record<UnitId, number>
   }
   /**
+   * A `Battle.attack` call is about to be priced and dealt: enemies, breaks and buffs are as its first hit finds them. For damage that
+   * joins that attack ("the first hit on each enemy deals more", This Is Me!). Do not mutate the parts.
+   */
+  attackStarted: {
+    attacker: UnitId
+    ability: string
+    parts: readonly HitPart[]
+  }
+  /**
    * One `Battle.attack` call has resolved (after its `damageDealt` events), with the parts it was given, read-only.
    * `damageDealt` is one event per enemy with the parts summed, so it cannot say how many hits an attack had; a
    * listener that counts hits (The Ashblazing Grand Duke) reads the parts here. Do not mutate them.

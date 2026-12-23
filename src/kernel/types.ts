@@ -206,7 +206,7 @@ export type ExtraHitElement = 'Physical' | 'Fire' | 'Ice' | 'Lightning' | 'Wind'
  * stat, CRIT, element and buffs, including hit-level buffs aimed at Additional DMG) and returns it in
  * `DamageResult.hits.EXTRA`, at the position it has in the request's list.
  */
-export type ExtraHit = AdditionalExtraHit | ElationExtraHit
+export type ExtraHit = AdditionalExtraHit | ElationExtraHit | CopiedExtraHit
 
 /**
  * A hit of Elation DMG that a teammate gives the attacker (Yao Guang's Great Boon on every ally attack), priced as the attacker's: its
@@ -221,6 +221,25 @@ export interface ElationExtraHit {
   punchline: number
   /** The Elation used when the attacker's own is lower, as a fraction. */
   minElation?: number
+}
+
+/**
+ * A hit priced like one the attacker's Fribbels file already has, but scaling on something else: "increases the DMG of the wearer's
+ * Ultimate by 60% of its DEF" (This Is Me!), or a memosprite's own Additional DMG. It takes the copied hit's owner (the character or its
+ * memosprite, whose CRIT and DMG count) and element, and sits on the same ability, so the buffs of that ability reach it.
+ */
+export interface CopiedExtraHit {
+  id: string
+  /**
+   * 'SAME': the copied hit's own damage type (more damage of that hit). 'ADDITIONAL_OF': Additional DMG dealt by the copied hit's owner,
+   * memosprite DMG when the copied hit is.
+   */
+  damageType: 'SAME' | 'ADDITIONAL_OF'
+  /** Fribbels' ability kind and the hit's position in it, as in a `HitPart`. A direct damage hit for 'SAME'. */
+  copyOf: { ability: string, hit: number }
+  /** A stat of the copied hit's scaling owner, or 'FLAT': `multiple` is then the base damage itself. */
+  scalingStat: 'ATK' | 'HP' | 'DEF' | 'FLAT'
+  multiple: number
 }
 
 export interface AdditionalExtraHit {

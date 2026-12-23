@@ -47,8 +47,9 @@ Labels as in CLAUDE.md. **Effect** says what the present choice does to a result
 - A: keep it. B: an expected delay (chance x one turn). C: freeze when the chance is at least one half.
 - Recommended: B.
 
-**8. Equipment that deals damage of its own.** Decided 2026-12-22: B and C. A light cone or set can add hits (`extraHits`), which Hidden Shadow and We Will Meet
-Again use. Still to do: This Is Me! (DEF-based damage on the Ultimate's own hits) and the memosprite's hit of Long May Rainbows Adorn the Sky.
+**8. Equipment that deals damage of its own.** Settled 2026-12-22: B and C, both built. A light cone or set can add hits (`extraHits`: Hidden Shadow, We Will Meet
+Again), or a copy of a hit the wearer already has that scales on something else (`CopiedExtraHit`: This Is Me! on the Ultimate, the memosprite's hit of Long May
+Rainbows Adorn the Sky).
 
 **9. [Design · big] Pearl's Repellency and her Technique's leader**
 - Now: absorbing 60% of the damage and spending Certified Banger for it is not modelled, and the Technique counts Pearl as the leader.

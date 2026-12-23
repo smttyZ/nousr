@@ -31,9 +31,6 @@ const WEARER: Partial<Record<Kit['path'], { character: string, aim?: true }>> = 
 /** Patience Is All You Need prices its DoT for a Lightning wearer only. */
 const OWN_WEARER: Record<string, { character: string, aim?: true }> = { 23006: { character: '1005' } }
 
-/** Light cones that refuse their own Path (docs/open-design-questions.md). */
-const REFUSED = new Set(['21030'])
-
 const run = (id: string) => {
   const wearer = OWN_WEARER[id] ?? WEARER[lightConePath(id)!]!
   const at = wearer.aim ? { target: 'dhpt' } : {}
@@ -71,10 +68,6 @@ describe('every light cone runs on a character of its Path', { timeout: 60_000 }
   })
 
   it.each(cones.map(([id, { name }]) => [id, name] as const))('%s %s', (id) => {
-    if (REFUSED.has(id)) {
-      expect(() => run(id)).toThrow(/not modelled/)
-      return
-    }
     const answer = run(id)
     const { result, warnings } = answer.runs[0]! as (typeof answer.runs)[0] & { warnings?: unknown }
     expect(JSON.stringify(warnings ?? [])).not.toContain('light-cone-path-mismatch')

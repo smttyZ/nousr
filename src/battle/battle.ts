@@ -980,6 +980,7 @@ export class Battle {
   /** Deals an attack's damage. Returns the total across all enemies. */
   attack(spec: AttackSpec): number {
     const attacker = this.member(spec.attacker)
+    this.timeline.bus.emit('attackStarted', { attacker: spec.attacker, ability: spec.ability, parts: spec.parts })
     const ids = this.enemies.ids
     /** Per enemy: the multiple each kernel hit is asked for, plain and with a debuff-state weight (`HitPart.worldWeight`). */
     interface Asked { plain: number, weighted: Array<{ scaling: number, weight: () => number }> }

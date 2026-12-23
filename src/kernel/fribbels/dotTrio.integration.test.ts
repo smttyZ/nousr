@@ -132,11 +132,12 @@ describe('a single action is Fribbels\' own number', () => {
     const s = guinaifenScalings(0)
     const state = { talentDebuffStacks: 0, enemyBurned: true, skillDot: true, e1EffectResShred: false }
     const skill = t.use('g', 'skill')
-    const priced = { ...request(GUINAIFEN, 0, state, { targetEnsnared: false }), setConditionals: { [Sets.PrisonerInDeepConfinement]: 1 } }
+    // Her hits have the light cone's Ensnared, the one that applies it included.
+    const priced = { ...request(GUINAIFEN, 0, state, { targetEnsnared: true }), setConditionals: { [Sets.PrisonerInDeepConfinement]: 1 } }
     expect(skill[0]!.damage).toBeCloseTo(hit(priced, 'SKILL').damage, 5)
-    // The hit Ensnared the enemy, so the Burn ticks against the lower DEF.
-    const after = { ...request(GUINAIFEN, 0, state, { targetEnsnared: true }), setConditionals: { [Sets.PrisonerInDeepConfinement]: 1 } }
-    expect(hit(after, 'SKILL').damage).toBeGreaterThan(hit(priced, 'SKILL').damage)
+    // The Burn instance already has the Firekiss stack it gives.
+    const after = { ...request(GUINAIFEN, 0, { ...state, talentDebuffStacks: 1 }, { targetEnsnared: true }), setConditionals: { [Sets.PrisonerInDeepConfinement]: 1 } }
+    expect(hit(after, 'DOT').damage / hit(priced, 'DOT').damage).toBeCloseTo(1.07, 9)
     expect(t.enemyTurn()[0]!.damage).toBeCloseTo(rate(hit(after, 'DOT')) * s.dot, 5)
   })
 
@@ -144,7 +145,7 @@ describe('a single action is Fribbels\' own number', () => {
     const t = fight([LUKA], 0)
     const state = { targetUltDebuffed: false, e1TargetBleeding: false, e4TalentStacks: 0, tickCoefficient: 1 }
     const skill = t.use('l', 'skill')
-    const clean = request(LUKA, 0, { ...state, basicEnhanced: false, basicEnhancedExtraHits: 1.5 }, { targetEnsnared: false })
+    const clean = request(LUKA, 0, { ...state, basicEnhanced: false, basicEnhancedExtraHits: 1.5 }, { targetEnsnared: true })
     expect(skill[0]!.damage).toBeCloseTo(hit(clean, 'SKILL').damage, 5)
     const enhanced = t.use('l', 'basic')
     const on = { ...request(LUKA, 0, { ...state, basicEnhanced: true, basicEnhancedExtraHits: 1.5 }, { targetEnsnared: true }), setConditionals: { [Sets.PrisonerInDeepConfinement]: 1 } }

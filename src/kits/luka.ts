@@ -29,7 +29,6 @@ import type { Kit, KitInstance } from './kit'
  * IN-GAME CHECK: when the Ultimate's vulnerability counts down (read as the enemy's turn end).
  *
  * NOT MODELLED:
- * - The talent and E6 detonating another character's Bleed (Hysilens, Black Swan's Arcana): `Dots` cannot detonate one type.
  * - E2 with a Physical weakness implanted by anything but Boothill.
  * - The technique's own damage.
  * - Weakness Break Bleed (K7b).
@@ -138,10 +137,12 @@ export const Luka: Kit = {
       }
     }
 
-    /** His own Bleed deals `share` of its damage, as an instance of chance `weight`. */
-    const detonate = (enemy: UnitId, share: number, weight = 1) => {
+    /** Every Bleed on the enemy, his or another's, deals `share` of its damage at once. */
+    const detonate = (enemy: UnitId, share: number) => battle.dots.detonate(enemy, share, me, 'bleed')
+    /** The half punch of the expected 4.5: an instance of his own Bleed with chance `weight`, so that what counts instances counts half. */
+    const detonateOwn = (enemy: UnitId, share: number, weight: number) => {
       const chance = battle.presence(enemy, bleed) * weight
-      if (chance > 0) battle.dots.extra(enemy, me, bleed, chance, () => deal(enemy, share * weight))
+      if (chance > 0) battle.dots.extra(enemy, me, bleed, chance, () => deal(enemy, share * weight), ['bleed'])
     }
 
     const physicalWeak = (enemy: UnitId) => {
@@ -177,7 +178,7 @@ export const Luka: Kit = {
         if (e >= 6) {
           const whole = Math.floor(punches)
           for (let i = 0; i < whole; i++) detonate(target, E6_SHARE)
-          if (punches > whole) detonate(target, E6_SHARE, punches - whole)
+          if (punches > whole) detonateOwn(target, E6_SHARE, punches - whole)
         }
       })
 

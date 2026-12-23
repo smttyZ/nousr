@@ -126,6 +126,32 @@ import { DanceAtSunset } from './danceAtSunset'
 import { SomethingIrreplaceable } from './somethingIrreplaceable'
 import { IVentureForthToHunt } from './iVentureForthToHunt'
 import { WorrisomeBlissful } from './worrisomeBlissful'
+import { PatienceIsAllYouNeed } from './patienceIsAllYouNeed'
+import { IncessantRain } from './incessantRain'
+import { MakeTheWorldClamor } from './makeTheWorldClamor'
+import { BeforeDawn } from './beforeDawn'
+import { SheAlreadyShutHerEyes } from './sheAlreadyShutHerEyes'
+import { AGroundedAscent } from './aGroundedAscent'
+import { IntoTheUnreachableVeil } from './intoTheUnreachableVeil'
+import { IfTimeWereAFlower } from './ifTimeWereAFlower'
+import { LongMayRainbowsAdornTheSky } from './longMayRainbowsAdornTheSky'
+import { ThoughWorldsApart } from './thoughWorldsApart'
+import { RiseAndSing } from './riseAndSing'
+import { UnderTheBlueSky } from './underTheBlueSky'
+import { TheMolesWelcomeYou } from './theMolesWelcomeYou'
+import { SubspaceAscCenter } from './subspaceAscCenter'
+import { NightOfFright } from './nightOfFright'
+import { PostOpConversation } from './postOpConversation'
+import { BrighterThanTheSun } from './brighterThanTheSun'
+import { OnlySilenceRemains } from './onlySilenceRemains'
+import { InTheNight } from './inTheNight'
+import { Swordplay } from './swordplay'
+import { CelestialDifferentiator } from './celestialDifferentiator'
+import { EchoesOfTheCoffin } from './echoesOfTheCoffin'
+import { TimeWaitsForNoOne } from './timeWaitsForNoOne'
+import { WarmthShortensColdNights } from './warmthShortensColdNights'
+import { ButTheBattleIsntOver } from './butTheBattleIsntOver'
+import { CarveTheMoonWeaveTheClouds } from './carveTheMoonWeaveTheClouds'
 
 export * from './equipment'
 export { TheFinaleOfALie, ReforgedInHellfire, AStarThatLightsTheNight, ToEvernightsStars, CityOfConvergingStars, DuranDynastyOfRunningWolves, ArcadiaOfWovenDreams, AsNavigatorIseeSeesIt, FallenStarAnchorage, DivineQueryingMasterSmith }
@@ -134,6 +160,8 @@ export { SummerRidesTheSurf, UponTheFirstEchoOfAha, GodsMomentOfJoy, ColorsForTo
 export { IAmAsYouBehold, CosmicLifeSciencesInstitute, FlickeringStars, TheHellWhereIdealsBurn, AThanklessCoronation, YetHopeIsPriceless, BandOfSizzlingThunder, HunterOfGlacialForest, IndeliblePromise, FlowingNightglow, TheWindSoaringValorous, PenaconyLandOfTheDreams, MemoriesOfThePast, SprightlyVonwacq, SigoniaTheUnclaimedDesolation }
 export { SailingTowardsASecondLife, FiresmithOfLavaForging, ChampionOfStreetwiseBoxing, FlyIntoAPinkTomorrow }
 export { ReforgedRemembrance, EyesOfThePrey, TheEdaciousHeretic, EarthlyEscapade, KnightOfPurityPalace, BaptismOfPureThought, ShadowedByNight, InherentlyUnjustDestiny, MomentOfVictory, PastSelfInTheMirror, PlanetaryRendezvous, WastelanderOfBanditryDesert, AnInstantBeforeAGaze, OnTheFallOfAnAeon, ScentAloneStaysTrue, WhatIsReal, CruisingInTheStellarSea, LandausChoice, DanceAtSunset, SomethingIrreplaceable, IVentureForthToHunt, WorrisomeBlissful }
+export { PatienceIsAllYouNeed, IncessantRain, MakeTheWorldClamor, BeforeDawn, SheAlreadyShutHerEyes, AGroundedAscent, IntoTheUnreachableVeil, IfTimeWereAFlower, LongMayRainbowsAdornTheSky, ThoughWorldsApart, RiseAndSing, UnderTheBlueSky, TheMolesWelcomeYou, SubspaceAscCenter, NightOfFright, PostOpConversation, BrighterThanTheSun, OnlySilenceRemains, InTheNight, Swordplay, CelestialDifferentiator }
+export { EchoesOfTheCoffin, TimeWaitsForNoOne, WarmthShortensColdNights, ButTheBattleIsntOver, CarveTheMoonWeaveTheClouds }
 export { ThoseManySprings, PrisonerInDeepConfinement }
 export { AlongThePassingShore, DanceDanceDance, EternalCalculus, PioneerDiverOfDeadWaters, TodayIsAnotherPeacefulDay }
 export { GoodNightAndSleepWell, InTheNameOfTheWorld, TextureOfMemories, ResolutionShinesAsPearlsOfSweat }
@@ -198,4 +226,6 @@ export const EQUIPMENT = createRegistry([AlongThePassingShore, DanceDanceDance, 
   IAmAsYouBehold, CosmicLifeSciencesInstitute, FlickeringStars, TheHellWhereIdealsBurn, AThanklessCoronation, YetHopeIsPriceless, BandOfSizzlingThunder, HunterOfGlacialForest, IndeliblePromise, FlowingNightglow, TheWindSoaringValorous, PenaconyLandOfTheDreams, MemoriesOfThePast, SprightlyVonwacq, SigoniaTheUnclaimedDesolation,
   SailingTowardsASecondLife, FiresmithOfLavaForging, ChampionOfStreetwiseBoxing, FlyIntoAPinkTomorrow,
   ReforgedRemembrance, EyesOfThePrey, TheEdaciousHeretic, EarthlyEscapade, KnightOfPurityPalace, BaptismOfPureThought, ShadowedByNight, InherentlyUnjustDestiny, MomentOfVictory, PastSelfInTheMirror, PlanetaryRendezvous, WastelanderOfBanditryDesert, AnInstantBeforeAGaze, OnTheFallOfAnAeon, ScentAloneStaysTrue, WhatIsReal, CruisingInTheStellarSea, LandausChoice, DanceAtSunset, SomethingIrreplaceable, IVentureForthToHunt, WorrisomeBlissful,
+  PatienceIsAllYouNeed, IncessantRain, MakeTheWorldClamor, BeforeDawn, SheAlreadyShutHerEyes, AGroundedAscent, IntoTheUnreachableVeil, IfTimeWereAFlower, LongMayRainbowsAdornTheSky, ThoughWorldsApart, RiseAndSing, UnderTheBlueSky, TheMolesWelcomeYou, SubspaceAscCenter, NightOfFright, PostOpConversation, BrighterThanTheSun, OnlySilenceRemains, InTheNight, Swordplay, CelestialDifferentiator,
+  EchoesOfTheCoffin, TimeWaitsForNoOne, WarmthShortensColdNights, ButTheBattleIsntOver, CarveTheMoonWeaveTheClouds,
 ])

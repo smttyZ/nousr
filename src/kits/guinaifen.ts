@@ -17,7 +17,8 @@ import type { Kit, KitInstance } from './kit'
  * - Burn: Fire DoT of 218.208% (240.0324%) ATK at the enemy's turn start, 2 turns, one per Guinaifen. E2: +40% multiplier when
  *   applied to an enemy already Burned by anything (script: checked at application), at the chance it was.
  *   Fribbels cuts the DoT by its base chance: 100% for the Skill's, 80% for the Basic ATK's (`skillDot`).
- * - Talent: after any Burn DoT instance an enemy takes (any source, detonations included), 1 stack of Firekiss: +7% (7.6%)
+ * - Talent: with every Burn DoT instance an enemy takes (any source, detonations included), 1 stack of Firekiss, which that instance
+ *   already has (the script: `OnBeforeBeingHitAll`; the text says "after"): +7% (7.6%)
  *   DMG taken, 3 turns, at most 3 (E6: 4). The chance of each stack count is kept here, for the technique's random hits.
  * - B2: her action is advanced 25% at the start of battle. B3: +20% DMG to Burned enemies (Fribbels `enemyBurned`).
  * - E1: the Skill first lowers Effect RES by 10% on its targets for 2 turns (Fribbels). E4: 2 energy per instance of her
@@ -28,11 +29,6 @@ import type { Kit, KitInstance } from './kit'
  * turn by its Burn does not count that turn's end).
  *
  * NOT MODELLED:
- * - The script gives the Firekiss stack BEFORE the Burn instance that causes it deals (`OnBeforeBeingHitAll`; the text says
- *   "after"). `Dots` has no hook before an instance is priced, so here that instance does not have the new stack: it is priced
- *   up to one stack (7%) low until the cap is reached.
- * - The Ultimate detonating another character's Burn (Black Swan's Arcana, Hysilens, Asta, Jiaoqiu): `Dots` cannot detonate
- *   one type.
  * - The technique's own damage.
  * - Weakness Break Burn (K7b), which would also count and give Firekiss.
  */
@@ -60,13 +56,6 @@ const TECHNIQUE_HITS = 4
 export const BURN = 'guinaifen.burn'
 export const FIREKISS = 'guinaifen.firekiss'
 export const RES_DOWN = 'guinaifen.res_down'
-
-/**
- * The DoT ids that are Burns, as each kit writes them (before `:<applier>`): `Dots` has no public way to ask one instance's
- * type. A new Burn goes here.
- */
-const BURN_IDS = [BURN, 'asta.burn', 'jiaoqiu.ashen_roast', 'hysilens.burn', 'hysilens.burn_e1', 'blackSwan.arcana']
-const isBurn = (id: string) => BURN_IDS.some((b) => id.startsWith(`${b}:`))
 
 export function guinaifenScalings(eidolon: number) {
   return {
@@ -148,7 +137,9 @@ export const Guinaifen: Kit = {
     timeline.bus.on('dotDealt', (dot) => {
       if (!alive()) return
       if (e >= 4 && dot.id === burn) battle.party.gainEnergy(me, E4_ENERGY * dot.chance)
-      if (isBurn(dot.id)) addFirekiss(dot.enemy, dot.chance)
+    })
+    timeline.bus.on('dotDealing', (dot) => {
+      if (alive() && dot.types.includes('burn')) addFirekiss(dot.enemy, dot.chance)
     })
 
     const enemyState = (enemy: UnitId) => {
@@ -214,10 +205,7 @@ export const Guinaifen: Kit = {
               battle.party.setEnergy(me, 0)
               battle.party.gainEnergy(me, ULT_ENERGY)
               battle.attack({ attacker: me, ability: 'ULT', parts: [{ shape: 'aoe', scaling: s.ult, hit: 0, toughness: TOUGHNESS_ULT }] })
-              for (const enemy of battle.enemies.ids) {
-                const present = battle.presence(enemy, burn)
-                if (present > 0) battle.dots.extra(enemy, me, burn, present, () => deal(enemy, s.detonate))
-              }
+              for (const enemy of battle.enemies.ids) battle.dots.detonate(enemy, s.detonate, me, 'burn')
             }),
         },
       },

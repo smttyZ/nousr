@@ -60,6 +60,20 @@ describe('Guinaifen actions', () => {
     expect(unburned.during(() => unburned.use('g', 'ultimate')).map((d) => d.ability)).toEqual(['ULT'])
   })
 
+  it('the Ultimate sets off every Burn on an enemy, whoever inflicted it, and no other DoT', () => {
+    const t = team()
+    const { battle } = t
+    const dealt: string[] = []
+    for (const [id, type] of [['other.burn', 'burn'], ['other.shock', 'shock']] as const) {
+      battle.dots.define(id, { types: [type], deal: (_enemy, share) => (dealt.push(`${id} ${share.toFixed(2)}`), 0) })
+      battle.applyDebuff({ id, target: battle.primary, source: 'g', duration: { turns: 2, tick: 'turnStart' } })
+    }
+    battle.party.setEnergy('g', 120)
+    t.use('g', 'ultimate')
+    expect(dealt).toEqual(['other.burn 0.92'])
+    expect(t.q('g', 'firekiss')).toBeCloseTo(1, 12)
+  })
+
   it('E3 and E5 raise the values', () => {
     const t = team(5)
     expect(t.during(() => t.use('g', 'skill'))[0]!.scaling).toBeCloseTo(1.32, 12)

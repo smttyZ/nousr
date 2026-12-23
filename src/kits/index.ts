@@ -60,6 +60,23 @@ import { Yunli } from './yunli'
 import { Clara } from './clara'
 import { Feixiao } from './feixiao'
 import { Topaz } from './topaz'
+import { Kafka } from './kafka'
+import { Guinaifen } from './guinaifen'
+import { Luka } from './luka'
+import { Xueyi } from './xueyi'
+import { Hook } from './hook'
+import { Huohuo } from './huohuo'
+import { Natasha } from './natasha'
+import { ImbibitorLunae } from './imbibitorLunae'
+import { DanHeng } from './danHeng'
+import { Seele } from './seele'
+import { Sushang } from './sushang'
+import { Luocha } from './luocha'
+import { Bailu } from './bailu'
+import { Lynx } from './lynx'
+import { Bronya } from './bronya'
+import { Tingyun } from './tingyun'
+import { Yukong } from './yukong'
 import { Pela } from './pela'
 import { RobinSummeretto } from './robinSummeretto'
 import { SilverWolf } from './silverWolf'
@@ -185,6 +202,23 @@ export const KITS: ReadonlyMap<string, RegisteredKit> = new Map(
     { name: 'Clara', kit: Clara },
     { name: 'Feixiao', kit: Feixiao },
     { name: 'Topaz & Numby', kit: Topaz },
+    { name: 'Kafka', kit: Kafka },
+    { name: 'Guinaifen', kit: Guinaifen },
+    { name: 'Luka', kit: Luka },
+    { name: 'Xueyi', kit: Xueyi },
+    { name: 'Hook', kit: Hook },
+    { name: 'Huohuo', kit: Huohuo },
+    { name: 'Natasha', kit: Natasha },
+    { name: 'Dan Heng • Imbibitor Lunae', kit: ImbibitorLunae },
+    { name: 'Dan Heng', kit: DanHeng },
+    { name: 'Seele', kit: Seele },
+    { name: 'Sushang', kit: Sushang },
+    { name: 'Luocha', kit: Luocha },
+    { name: 'Bailu', kit: Bailu },
+    { name: 'Lynx', kit: Lynx },
+    { name: 'Bronya', kit: Bronya },
+    { name: 'Tingyun', kit: Tingyun },
+    { name: 'Yukong', kit: Yukong },
   ].map((entry): [string, RegisteredKit] => [entry.kit.characterId, entry]),
 )
 

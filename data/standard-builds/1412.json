@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1412",
+  "ability_version": 0,
+  "name": "Cerydra",
+  "notes": "DRAFT. Source: Fribbels supportSimulation in vendor/hsr-optimizer/src/lib/conditionals/character/1400/Cerydra.ts (parts and substats). Biggest guesses: SPD boots over ATK% boots, and the SPD target. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "121",
+      "name": "Sacerdos' Relived Ordeal"
+    },
+    "notes": "First-listed relic set in her supportSimulation: Sacerdos' Relived Ordeal 4-piece (+18% CRIT DMG to the one ally her Skill or Ultimate is used on, up to 2 stacks)."
+  },
+  "ornament_set": {
+    "set_id": "317",
+    "name": "Lushaka, the Sunken Seas",
+    "notes": "First-listed ornament in her supportSimulation."
+  },
+  "main_stats": {
+    "Body": "ATK%",
+    "Feet": "SPD",
+    "Planar Sphere": "ATK%",
+    "Link Rope": "ATK%",
+    "notes": "Body and Sphere: ATK% is Fribbels' only option. Rope: ATK% is the only supportSimulation option (the scoring preset also lists Energy Regeneration Rate). GUESS: Feet SPD (supportSimulation lists ATK% first, then SPD; the scoring preset lists SPD first). Her B1 CRIT DMG caps at 4000 ATK and this build is above 4000 either way (Fribbels basicStats), so ATK% boots would raise only her ATK scaling and the 24% of it the holder gets."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: turn breakpoint, 20000/150 = 133.33 SPD, 2 turns in the first 150 AV cycle. 99 base + 5.94 (Sacerdos 2-piece, 6% of base) + 25.032 (boots) + 4.6 (2 fixed rolls) = 134.572, so no distributed SPD roll is needed. Her Skill adds 20 SPD in combat, not counted here. Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": {
+      "ATK": 10,
+      "ATK%": 6,
+      "Effect RES": 4,
+      "HP%": 4
+    },
+    "priority": [
+      "ATK",
+      "ATK%",
+      "Effect RES",
+      "HP%"
+    ],
+    "notes": "Fribbels substat list: ATK%, ATK, SPD, RES, HP%; buffStat ATK. ATK% is at its cap of 6 (three ATK% main stats) and ATK at its cap of 10 (flat ATK Hands). GUESS: the 8 rolls left are split evenly between Effect RES and HP% for survival; SPD past the target and CRIT DMG (scoring weight 0.75, but not in the supportSimulation list) get none. Priority follows the file counts."
+  }
+}

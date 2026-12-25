@@ -4,7 +4,7 @@ import type { Modifier } from './modifiers'
 export type UnitId = string
 
 /** Why an enemy's turn passed without an action. */
-export type SkipReason = 'frozen' | 'sublimation'
+export type SkipReason = 'frozen' | 'sublimation' | 'breakExtended'
 
 /** One turn of one unit. The same object is passed to turnStart, the turn handler and turnEnd. */
 export interface TurnInfo {
@@ -53,6 +53,8 @@ export interface EngineEvents {
   healed: { unit: UnitId, amount: number, overheal: number, source: UnitId }
   /** `amount` is energy actually added, after Energy Regeneration Rate and the cap. */
   energyGained: { unit: UnitId, amount: number }
+  /** Energy that did not fit under the cap, after Energy Regeneration Rate, for a kit that keeps it (Mortenax Blade stores up to 80). */
+  energyOverflowed: { unit: UnitId, amount: number }
   unitDowned: { unit: UnitId, at: number }
   /**
    * A knockdown guard (`Party.addKnockdownGuard`) held `unit` at `hp` instead of letting it be downed. `hpLost` for the
@@ -89,6 +91,13 @@ export interface EngineEvents {
 
   // ---- ally actions (src/battle/battle.ts)
   /**
+   * An action (`actionUsed`) is about to start. For what applies "when X uses its Skill / launches a Follow-Up ATK" and so already
+   * holds for that action's own damage (the game's `OnBeforeSkillUse` and `OnBeforeAttack`). What it hit is not known yet.
+   */
+  actionStarted: Pick<EngineEvents['actionUsed'], 'actor' | 'owner' | 'summon' | 'action' | 'kind' | 'followUp'>
+  /** An ally that has left the field (`Party.setDeparted`) would have acted now: its action did not happen. */
+  actionPrevented: Pick<EngineEvents['actionUsed'], 'actor' | 'action' | 'kind'>
+  /**
    * An ally finished a Basic ATK, Skill, Ultimate or follow-up. `debuffed` lists the enemies it put a
    * debuff on. `serial` numbers actions from 1.
    *
@@ -110,8 +119,23 @@ export interface EngineEvents {
      * (`damageDealt.attacker` is the owner); `actor` is the memosprite so the log shows who acted.
      */
     owner?: UnitId
+    /**
+     * Set when an untargetable summon did this on its own turn (Lightning-Lord, the Souldragon), which the log books under its owner.
+     * The game's scripts leave these out of "after an ally attacks" (`RemoveBattleEvent`), so a listener for that skips them.
+     */
+    summon?: UnitId
     action: string
-    kind: 'basic' | 'skill' | 'ultimate' | 'followUp'
+    /**
+     * 'trigger' is something an ally's effect does on its own that is not an attack (Jiaoqiu's Zone adding a stack when an
+     * enemy acts). It is an action so that listeners see its debuffs, but it is not a Follow-Up ATK and no action count has it.
+     */
+    kind: 'basic' | 'skill' | 'ultimate' | 'followUp' | 'elationSkill' | 'trigger'
+    /**
+     * Whether the game counts it as launching a Follow-Up ATK: every action of kind 'followUp', and those a kit's text also calls
+     * one ("is considered as launching a Follow-Up ATK", `Battle.countAsFollowUp`: Feixiao's Ultimate). A listener for "after a
+     * Follow-Up ATK" reads this, not `kind`.
+     */
+    followUp: boolean
     serial: number
     /** Action value when the action started (`timeline.now`). */
     at: number
@@ -142,11 +166,26 @@ export interface EngineEvents {
     debuffChance: Record<UnitId, number>
   }
   /**
+   * A `Battle.attack` call is about to be priced and dealt: enemies, breaks and buffs are as its first hit finds them. For damage that
+   * joins that attack ("the first hit on each enemy deals more", This Is Me!). Do not mutate the parts.
+   */
+  attackStarted: {
+    attacker: UnitId
+    ability: string
+    parts: readonly HitPart[]
+  }
+  /**
    * One `Battle.attack` call has resolved (after its `damageDealt` events), with the parts it was given, read-only.
    * `damageDealt` is one event per enemy with the parts summed, so it cannot say how many hits an attack had; a
    * listener that counts hits (The Ashblazing Grand Duke) reads the parts here. Do not mutate them.
    */
-  attackResolved: { attacker: UnitId, ability: string, parts: readonly HitPart[] }
+  attackResolved: {
+    attacker: UnitId
+    ability: string
+    parts: readonly HitPart[]
+    /** Per enemy, the toughness this attack call took off while the enemy was already broken (what Super Break DMG counts). Absent: none. */
+    brokenToughness?: Record<UnitId, number>
+  }
   /** One enemy's damage from one part of an attack. `scaling` is the ATK multiple that produced it. */
   damageDealt: {
     attacker: UnitId
@@ -170,12 +209,68 @@ export interface EngineEvents {
     cycle: number
   }
 
+  // ---- the Elation path (src/battle/elation.ts)
+  /** The team's Punchline moved. `by` is the character who gained it; absent for the rules' own changes. */
+  punchlineChanged: { before: number, after: number, by?: UnitId }
+  certifiedBangerGained: { unit: UnitId, points: number }
+  /**
+   * An Aha Instant starts. `punchline` is the count now: a natural one follows the live count from here, an `extra` one (an extra turn
+   * with a fixed amount, which consumes none) keeps it. `by`: who gave the extra turn; absent for the period's.
+   */
+  ahaInstantStart: { punchline: number, extra: boolean, by?: UnitId }
+  /**
+   * It has ended: Certified Banger given, Punchline consumed and the next ones gained. `punchline` is the count at its end (what the
+   * Certified Banger is worth), `dealt` the non-True DMG allies dealt in it.
+   */
+  ahaInstantEnd: { punchline: number, extra: boolean, by?: UnitId, participants: readonly UnitId[], dealt: number }
+  /** The path ascended to this level, or stopped (0). */
+  ascensionChanged: { level: 0 | 1 | 2 }
+
+  // ---- damage over time (src/battle/dots.ts)
+  /**
+   * One instance of DoT is about to hit an enemy, and has not been priced yet. For what the scripts hang on
+   * `OnBeforeBeingHitAll`, which that instance's own damage already has (Guinaifen's Firekiss).
+   */
+  dotDealing: Omit<EngineEvents['dotDealt'], 'damage'>
+  /**
+   * One instance of DoT hit an enemy. `source` inflicted it and is credited with `damage`; `by` set it off early, for reason
+   * 'detonated' ('extra': an instance an effect added, `by` its owner). `chance` is the chance the DoT was there (K22), already in `damage`.
+   */
+  dotDealt: {
+    enemy: UnitId
+    id: string
+    /** What the DoT counts as. Empty for an instance an effect added that is none of the four. */
+    types: readonly ('windShear' | 'bleed' | 'burn' | 'shock')[]
+    source: UnitId
+    reason: 'turn' | 'detonated' | 'extra'
+    share: number
+    chance: number
+    damage: number
+    by?: UnitId
+  }
+
+  // ---- Skill Points (src/battle/battle.ts)
+  /**
+   * The team recovered (`amount` above 0) or consumed (below 0) Skill Points. `amount` is what the count really moved by; what a
+   * recovery lost to the limit is `overflow`, so a recovery at the limit has `amount` 0 and still emits. `by` is the ally whose
+   * action it was; absent outside an action. Emitted at once, inside that action, so before its `actionUsed`.
+   */
+  skillPointsChanged: { by?: UnitId, amount: number, before: number, after: number, overflow: number }
+
   // ---- enemy turns (src/battle/enemies.ts)
   enemyAttack: { enemy: UnitId, attack: string }
-  /** The enemy's turn came and it did not act: Freeze, or a kit's `Enemies.skipNextTurn` (Anaxa's Sublimation). */
+  /**
+   * The enemy's turn came and it did not act: Freeze, a kit's `Enemies.skipNextTurn` (Anaxa's Sublimation), or a break that goes on
+   * (`Enemies.extendBreak`, Ruan Mei's Thanatoplum Rebloom).
+   */
   enemyTurnSkipped: { enemy: UnitId, reason: SkipReason }
 
   // ---- toughness (src/battle/enemies.ts, src/battle/battle.ts; DESIGN.md K7 and K7b)
+  /**
+   * An attack took the last of an enemy's toughness: the enemy counts as broken, and nothing else has happened yet. For what the
+   * scripts hang on `OnBeforeBeingBreak`, which the Break DMG itself already has (Long Road Leads Home's Charring).
+   */
+  weaknessBreaking: { enemy: UnitId, attacker: UnitId }
   /**
    * An attack took the last of an enemy's toughness. Emitted after the Break DMG has been dealt and the
    * delays and element effect applied. `element` is the breaker's element.

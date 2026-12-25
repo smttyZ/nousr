@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1223",
+  "ability_version": 0,
+  "name": "Moze",
+  "notes": "DRAFT. Source: Fribbels Moze scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1200/Moze.ts). Every GUESS is a choice Fribbels does not make. Usual light cone: Shadowed by Night (21047).",
+  "relic_sets": {
+    "four_piece": { "set_id": "117", "name": "Pioneer Diver of Dead Waters" },
+    "notes": "GUESS: the first-listed relic set (Fribbels also lists The Ashblazing Grand Duke). Not compared through the kernel."
+  },
+  "ornament_set": {
+    "set_id": "315",
+    "name": "Duran, Dynasty of Running Wolves",
+    "notes": "GUESS: the first-listed ornament; not compared."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "SPD",
+    "Planar Sphere": "Lightning DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet ATK%/SPD, Sphere ATK%/Lightning DMG, Rope ATK%. GUESS: Body CRIT DMG. GUESS: Feet SPD, following the other builds. GUESS: Lightning DMG sphere. Rope ATK% is Fribbels' only option."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: the same turn breakpoint as the Acheron and Jing Yuan builds. 111 base + 25.032 boots + 4.6 fixed rolls = 140.632, so no distributed SPD rolls are needed."
+  },
+  "distributed": {
+    "rolls": { "CRIT Rate": 12, "CRIT DMG": 10, "ATK%": 2 },
+    "priority": ["CRIT Rate", "CRIT DMG", "ATK%", "ATK"],
+    "notes": "GUESS: the split. CRIT Rate to its cap, CRIT DMG to its cap with a CRIT DMG body, the rest ATK%."
+  }
+}

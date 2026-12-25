@@ -175,7 +175,30 @@ describe('toughness reduction', () => {
     // 6 hits of 10 spread over 3 enemies: 20 each in expectation.
     const bounce = setup({ enemyCount: 3, parts: () => [{ shape: 'bounce', scaling: 1, hits: 6, hit: 0, toughness: 10 }] })
     bounce.attack()
-    expect(bounce.battle.enemies.ids.map((id) => bounce.battle.enemies.toughness(id))).toEqual([460, 460, 460])
+    // Taken off hit by hit, so to within rounding.
+    for (const id of bounce.battle.enemies.ids) expect(bounce.battle.enemies.toughness(id)).toBeCloseTo(460, 9)
+  })
+})
+
+describe("Break DMG dealt by an ability (Rappa's Talent)", () => {
+  it("is a multiple of the attacker's own Break DMG, at the enemy's state now, and breaks nothing", () => {
+    const s = setup({ toughness: 30 })
+    const dealt: Array<[string, number]> = []
+    s.battle.timeline.bus.on('damageDealt', (d) => dealt.push([d.ability, d.damage]))
+    expect(s.battle.dealBreakDamage('a', 'enemy1', 0.6)).toBeCloseTo(2700, 9)
+    expect(s.bar()).toBe(30)
+    s.attack()
+    dealt.length = 0
+    expect(s.battle.dealBreakDamage('a', 'enemy1', 0.6)).toBeCloseTo(3000, 9)
+    expect(dealt).toEqual([['BREAK', 3000]])
+    expect(s.battle.dealBreakDamage('a', 'enemy1', 0)).toBe(0)
+    expect(dealt).toHaveLength(1)
+  })
+
+  it('refuses a negative multiple and a target that is no enemy', () => {
+    const s = setup({ toughness: 30 })
+    expect(() => s.battle.dealBreakDamage('a', 'enemy1', -1)).toThrow(/negative/)
+    expect(() => s.battle.dealBreakDamage('a', 'a', 1)).toThrow(/not an enemy/)
   })
 })
 
@@ -190,6 +213,16 @@ describe('the break', () => {
     expect(s.bar()).toBe(0)
     expect(s.battle.enemies.isBroken('enemy1')).toBe(true)
     expect(s.log.filter((l) => l.type === 'weaknessBroken')).toHaveLength(1)
+  })
+
+  it('announces the break before its damage, with the enemy already broken, and again after it', () => {
+    const s = setup({ toughness: 30 })
+    const order: string[] = []
+    s.battle.timeline.bus.on('weaknessBreaking', ({ enemy, attacker }) => order.push(`breaking ${enemy} by ${attacker}, broken: ${s.battle.enemies.isBroken(enemy)}`))
+    s.battle.timeline.bus.on('damageDealt', (d) => { if (d.ability === 'BREAK') order.push('damage') })
+    s.battle.timeline.bus.on('weaknessBroken', () => order.push('broken'))
+    s.attack()
+    expect(order).toEqual(['breaking enemy1 by a, broken: true', 'damage', 'broken'])
   })
 
   it('breaks when a chain of float reductions lands on 0 within rounding', () => {

@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1015",
+  "ability_version": 0,
+  "name": "Archer",
+  "notes": "DRAFT. Source: Fribbels Archer scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1000/Archer.ts). Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "126", "name": "Wavestrider Captain" },
+    "notes": "GUESS: the first-listed relic set, Wavestrider Captain (Fribbels also lists Genius of Brilliant Stars). Its 4-piece needs teammates who target him; not compared through the kernel."
+  },
+  "ornament_set": {
+    "set_id": "309",
+    "name": "Rutilant Arena",
+    "notes": "GUESS: the first-listed ornament. Tengoku@Livestream is the other listed one; not compared."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "ATK%",
+    "Planar Sphere": "Quantum DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG/ATK%, Feet ATK%/SPD, Sphere ATK%/Quantum DMG, Rope ATK%. GUESS: Body CRIT Rate (Guardian gives CRIT DMG, and Rutilant Arena asks for 70%). GUESS: Feet ATK%, since his damage is limited by Skill Points more than by turns. GUESS: Quantum DMG sphere. Rope ATK% is Fribbels' only option."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS: no breakpoint aimed for (ATK% boots). Whether SPD boots and 133.34 or 134 do better is team dependent and not compared."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 12, "CRIT Rate": 10, "ATK%": 2 },
+    "priority": ["CRIT DMG", "CRIT Rate", "ATK%", "ATK"],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS: the split. CRIT DMG to its cap, CRIT Rate to its cap with a CRIT Rate body, the rest ATK%."
+  }
+}

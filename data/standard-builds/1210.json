@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1210",
+  "ability_version": 0,
+  "name": "Guinaifen",
+  "notes": "DRAFT. Fribbels has no stat simulation for her, only the scoring metadata (vendor/hsr-optimizer/src/lib/conditionals/character/1200/Guinaifen.ts). Intended light cone: Resolution Shines As Pearls of Sweat (21015), her default there. Nearly every choice is a GUESS.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "116",
+      "name": "Prisoner in Deep Confinement"
+    },
+    "notes": "Fribbels' Prisoner preset."
+  },
+  "ornament_set": {
+    "set_id": "322",
+    "name": "Revelry by the Sea",
+    "notes": "GUESS. Raises DoT DMG at its ATK thresholds."
+  },
+  "main_stats": {
+    "Body": "Effect Hit Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Fire DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels scoring: Body ATK% or EHR, Feet SPD, Sphere ATK% or Fire DMG, Rope ERR or ATK%. GUESS: Body EHR, Sphere Fire, Rope ATK%."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint 20000/150, two turns in the first cycle."
+  },
+  "distributed": {
+    "rolls": {
+      "SPD": 2,
+      "Effect Hit Rate": 6,
+      "ATK%": 6,
+      "ATK": 10
+    },
+    "priority": [
+      "ATK%",
+      "ATK",
+      "Effect Hit Rate",
+      "CRIT Rate",
+      "CRIT DMG"
+    ],
+    "notes": "GUESS: ATK% and ATK first, the rest on Effect Hit Rate."
+  }
+}

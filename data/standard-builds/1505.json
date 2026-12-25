@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1505",
+  "ability_version": 0,
+  "name": "Evanescia",
+  "notes": "DRAFT. Source: Fribbels Evanescia scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1500/Evanescia.ts). Written 2026-12-22 as a draft for Smitty to review; every GUESS is a choice Fribbels does not make. Its intended light cone is Until the Flowers Bloom Again (23058). The relic set is Ever-Glorious Magical Girl (129), whose equipment module is being written separately.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "129",
+      "name": "Ever-Glorious Magical Girl"
+    },
+    "notes": "First-listed relic set in Fribbels' simulation: Ever-Glorious Magical Girl 4-piece (CRIT DMG +16%; Elation DMG ignores 10% DEF, plus 1% per 5 Punchline allies gain, up to 10 times)."
+  },
+  "ornament_set": {
+    "set_id": "325",
+    "name": "Punklorde Stage Zero",
+    "notes": "First-listed ornament in Fribbels' simulation. The second, Tengoku Livestream (324), was not compared."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "SPD",
+    "Planar Sphere": "Physical DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet SPD/ATK%, Sphere Physical DMG/ATK%, Rope ATK%. GUESS: all three choices, from a proxy run through the kernel (1 Basic, 2 Skills, 2 Ultimates, 3 Master Fox, 3 Elation Skills; 3 enemies; 600 Certified Banger; 30 Punchline; no teammates; not ascended). Against this pick: Sphere ATK% -2.2%, Feet ATK% (with 9 SPD rolls) -12%, Body CRIT Rate -15% or worse."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: the 2 turns in the first cycle breakpoint (20000/150 = 133.33). SPD boots already pass it: 104 base + 5 traces + 25.032 boots + 4.6 fixed rolls = 138.63 before set and light cone SPD, so no distributed roll goes to SPD."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT Rate": 12,
+      "CRIT DMG": 10,
+      "ATK%": 2
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "Priority is Fribbels' substat list. The counts are the best of the same proxy run: CRIT Rate 12 and CRIT DMG 10 are both at their caps for these main stats (CRIT Rate 94.5% in combat)."
+  }
+}

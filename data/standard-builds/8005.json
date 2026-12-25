@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "8005",
+  "ability_version": 0,
+  "name": "Trailblazer (Harmony)",
+  "notes": "DRAFT. Source: Fribbels TrailblazerHarmony scoring().supportSimulation (vendor/hsr-optimizer/src/lib/conditionals/character/8000/TrailblazerHarmony.ts). Intended light cone: Memories of the Past (21004), Fribbels' default. Every GUESS is a choice Fribbels does not make. 8006, the other Trailblazer, has the same build.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "118",
+      "name": "Watchmaker, Master of Dream Machinations"
+    },
+    "notes": "Fribbels' first listed relic set (4 pieces)."
+  },
+  "ornament_set": {
+    "set_id": "308",
+    "name": "Sprightly Vonwacq",
+    "notes": "GUESS: not Fribbels' first listed (Forge of the Kalpagni Lantern, a Fire set that does nothing for an Imaginary wearer). Vonwacq gives Energy Regeneration Rate and, at 120 SPD, a 40% advance at battle start."
+  },
+  "main_stats": {
+    "Body": "HP%",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "Break Effect",
+    "notes": "Fribbels: Body and Sphere HP% or DEF%, Feet SPD, Rope Break Effect. GUESS: HP% over DEF% on both."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint 20000/150, two turns in the first cycle; also clears Vonwacq's 120. Fribbels states no target. The SPD boots and the fixed rolls already reach it."
+  },
+  "distributed": {
+    "rolls": {
+      "Break Effect": 10,
+      "SPD": 6,
+      "HP%": 4,
+      "DEF%": 4
+    },
+    "priority": [
+      "Break Effect",
+      "HP%",
+      "DEF%",
+      "Effect RES"
+    ],
+    "notes": "GUESS: Fribbels' substats (Break Effect, SPD, Effect RES, HP%, DEF%). Break Effect to its cap (her Super Break, Break DMG and E4), SPD 6, the rest split for survival."
+  }
+}

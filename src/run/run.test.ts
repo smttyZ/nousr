@@ -315,9 +315,9 @@ describe('what cannot be run yet is refused clearly', () => {
 
   it('the real registry lists every reviewed kit', () => {
     const file = scenarioFile()
-    file.teams[0]!.members[0]!.character = '1101' // no kit
+    file.teams[0]!.members[0]!.character = '9999' // nobody
     const { scenario, options } = setup(file)
-    expect(() => buildBattleSetup(scenario, 'solo', 1, { ...options, kits: undefined })).toThrow(/Kits that exist: 1308 \(Acheron\), 1403 \(Tribbie\), 1204 \(Jing Yuan\), 1006 \(Silver Wolf\), 1004 \(Welt\), 1414 \(Dan Heng • Permansor Terrae\), 1313 \(Sunday\), 1208 \(Fu Xuan\), 1512 \(Robin • Summeretto\), 1407 \(Castorice\), 1409 \(Hyacine\), 1415 \(Cyrene\), 1401 \(The Herta\), 1405 \(Anaxa\)$/m)
+    expect(() => buildBattleSetup(scenario, 'solo', 1, { ...options, kits: undefined })).toThrow(/Kits that exist: 1308 \(Acheron\), 1403 \(Tribbie\), 1204 \(Jing Yuan\), 1006 \(Silver Wolf\), 1004 \(Welt\), 1414 \(Dan Heng • Permansor Terrae\), 1313 \(Sunday\), 1208 \(Fu Xuan\), 1512 \(Robin • Summeretto\), 1407 \(Castorice\), 1409 \(Hyacine\), 1415 \(Cyrene\), 1401 \(The Herta\), 1405 \(Anaxa\), 1106 \(Pela\), 1218 \(Jiaoqiu\), 1510 \(Himeko • Nova\), 1507 \(Mortenax Blade\), 1504 \(Ashveil\), 1413 \(Evernight\), 1502 \(Yao Guang\), 1501 \(Sparxie\), 1505 \(Evanescia\), 1506 \(Silver Wolf LV\.999\), 1408 \(Phainon\), 1412 \(Cerydra\), 1410 \(Hysilens\), 1406 \(Cipher\), 1513 \(Aventurine • Waveflair\), 1511 \(Aeon ★ Aha\), 1503 \(Pearl\), 8009 \(Trailblazer • Elation\), 8010 \(Trailblazer • Elation\), 1404 \(Mydei\), 1402 \(Aglaea\), 1321 \(The Dahlia\), 1317 \(Rappa\), 1310 \(Firefly\), 1225 \(Fugue\), 1509 \(Gilgamesh\), 1508 \(Rin Tohsaka\), 1015 \(Archer\), 1014 \(Saber\), 1314 \(Jade\), 1312 \(Misha\), 1309 \(Robin\), 8005 \(Trailblazer • Harmony\), 8006 \(Trailblazer • Harmony\), 1103 \(Serval\), 1315 \(Boothill\), 8007 \(Trailblazer • Remembrance\), 8008 \(Trailblazer • Remembrance\), 1307 \(Black Swan\), 1108 \(Sampo\), 1306 \(Sparkle\), 1215 \(Hanya\), 1305 \(Dr\. Ratio\), 1223 \(Moze\), 1304 \(Aventurine\), 1104 \(Gepard\), 1303 \(Ruan Mei\), 1009 \(Asta\), 1302 \(Argenti\), 8001 \(Trailblazer • Destruction\), 8002 \(Trailblazer • Destruction\), 1301 \(Gallagher\), 1222 \(Lingsha\), 1224 \(March 7th • The Hunt\), 8003 \(Trailblazer • Preservation\), 8004 \(Trailblazer • Preservation\), 1221 \(Yunli\), 1107 \(Clara\), 1220 \(Feixiao\), 1112 \(Topaz & Numby\), 1005 \(Kafka\), 1210 \(Guinaifen\), 1111 \(Luka\), 1214 \(Xueyi\), 1109 \(Hook\), 1217 \(Huohuo\), 1105 \(Natasha\), 1213 \(Dan Heng • Imbibitor Lunae\), 1002 \(Dan Heng\), 1102 \(Seele\), 1206 \(Sushang\), 1203 \(Luocha\), 1211 \(Bailu\), 1110 \(Lynx\), 1101 \(Bronya\), 1202 \(Tingyun\), 1207 \(Yukong\), 1212 \(Jingliu\), 1205 \(Blade\), 1209 \(Yanqing\), 1001 \(March 7th\), 1008 \(Arlan\), 1003 \(Himeko\), 1013 \(Herta\), 1201 \(Qingque\)$/m)
   })
 
   describe('scanned relics', () => {
@@ -489,9 +489,9 @@ describe('what cannot be run yet is refused clearly', () => {
       )
     })
 
-    it('uses the real registry by default, which does not know the fake light cone', () => {
+    it('uses the real registry by default, which does not know the fake set', () => {
       const { scenario, options } = setup()
-      expect(() => buildBattleSetup(scenario, 'solo', 1, { ...options, equipment: undefined })).toThrow(/light cone 20000 has no equipment module/)
+      expect(() => buildBattleSetup(scenario, 'solo', 1, { ...options, equipment: undefined })).toThrow(/set "Set A" \(4 pieces\) has no equipment module/)
     })
   })
 
@@ -526,16 +526,18 @@ describe('what cannot be run yet is refused clearly', () => {
       )
     })
 
-    it('a team with an Elation-path member stops the run, naming the member', () => {
+    it("a period's own check stops the run, naming the team and the period", () => {
+      const picky: PeriodModule = { id: 'picky', name: 'Picky', check: (members) => members.map((m) => `member "${m.key}" (${m.kit.path}) is refused`), create: () => {} }
+      const { scenario, options } = setup(period('picky'))
+      expect(() => runScenario(scenario, { ...options, periods: createPeriodRegistry([picky]) })).toThrow(
+        /team "solo", period "picky": member "striker" \(Hunt\) is refused/,
+      )
+    })
+
+    it('Survival of the Fittest takes a team with an Elation-path member', () => {
       const elation: Kit = { ...Striker, path: 'Elation' }
       const { scenario, options } = setup(period('moc-2026-11-survival-of-the-fittest'))
-      const withElation = { ...options, kits: new Map([['9001', { name: 'Striker', kit: elation }]]) }
-      expect(() => runScenario(scenario, withElation)).toThrow(
-        /team "solo", period "moc-2026-11-survival-of-the-fittest": member "striker".*Elation's Punchlines and Aha are not modelled yet; this period would change the result/,
-      )
-      // The same team with no period is fine.
-      const none = setup(period(null))
-      expect(() => runScenario(none.scenario, { ...none.options, kits: withElation.kits })).not.toThrow()
+      expect(() => runScenario(scenario, { ...options, kits: new Map([['9001', { name: 'Striker', kit: elation }]]) })).not.toThrow()
     })
   })
 

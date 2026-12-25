@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1112",
+  "ability_version": 0,
+  "name": "Topaz & Numby",
+  "notes": "DRAFT. Source: Fribbels Topaz scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1100/Topaz.ts). Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "115", "name": "The Ashblazing Grand Duke" },
+    "notes": "GUESS: the first-listed relic set. Fribbels lists it first and then its general 4-piece spread. Not compared through the kernel."
+  },
+  "ornament_set": {
+    "set_id": "315",
+    "name": "Duran, Dynasty of Running Wolves",
+    "notes": "GUESS: the first-listed ornament (The Wondrous BananAmusement Park is second). Not compared through the kernel."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Fire DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet ATK%/SPD, Sphere ATK%/Fire DMG, Rope ATK% (Energy Regeneration Rate at E6, errRopeEidolon, not used here: the file is one build for all eidolons). GUESS: Body CRIT Rate. GUESS: Feet SPD. GUESS: Fire DMG sphere."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: the same turn breakpoint as the Acheron and Jing Yuan builds (2 turns in the first cycle). Numby has its own SPD and is not affected."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 12, "CRIT Rate": 10, "ATK%": 2 },
+    "priority": ["CRIT DMG", "CRIT Rate", "ATK%", "ATK"],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS: the split. CRIT DMG to its cap, CRIT Rate to its cap with a CRIT Rate body, the rest ATK%."
+  }
+}

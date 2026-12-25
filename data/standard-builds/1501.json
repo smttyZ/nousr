@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1501",
+  "ability_version": 0,
+  "name": "Sparxie",
+  "notes": "DRAFT. Source: Fribbels Sparxie scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1500/Sparxie.ts) for the set and main-stat options; the choice among them is a damage proxy run through the Fribbels kernel (no teammates, one level 95 enemy, E0, Dazzled by a Flowery World S1: one Ultimate, 2 farmed Basics with 8 Engagement Farming and 2 Elation Skills, at 20 Punchline). The proxy has no timing and no energy. Treat every GUESS as open.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "129",
+      "name": "Ever-Glorious Magical Girl"
+    },
+    "notes": "First-listed relic set in Fribbels. Its NouSR module is another agent's work; a run with this build needs that module."
+  },
+  "ornament_set": {
+    "set_id": "324",
+    "name": "Tengoku@Livestream",
+    "notes": "First-listed ornament in Fribbels. The other one it lists is Punklorde Stage Zero (325), another agent's."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "ATK%",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet SPD/ATK%, Sphere Fire/ATK%, Rope ERR/ATK%. Proxy: CRIT Rate body about 15% over CRIT DMG; ATK% sphere about 14% over Fire (Elation DMG takes no element DMG boost, and the atkToElation Trace reads ATK). GUESS: ATK% rope over Energy Regeneration Rate (proxy about 15% more per cast, but it cannot see the extra Ultimates ERR gives). GUESS: SPD feet over ATK% (proxy 0.7% more per cast, before turn count)."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint: 20000/150 = 133.33, so 133.34 gives 2 turns in the first 150 AV cycle. 107 base + 25.032 + 4.6 = 136.63 with 0 distributed rolls. Fribbels states no SPD target."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT Rate": 10,
+      "ATK%": 8,
+      "CRIT DMG": 6
+    },
+    "priority": [
+      "CRIT Rate",
+      "ATK%",
+      "CRIT DMG",
+      "ATK"
+    ],
+    "notes": "Best split in the proxy (every split of 24 over CRIT DMG, CRIT Rate and ATK% within the caps): CRIT Rate and ATK% both sit at their caps. GUESS: teammates' CRIT Rate would lower the CRIT Rate share."
+  }
+}

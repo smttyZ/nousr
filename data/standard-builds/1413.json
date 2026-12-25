@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1413",
+  "ability_version": 0,
+  "name": "Evernight",
+  "notes": "DRAFT. Source: Fribbels Evernight scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1400/Evernight.ts). Fribbels only lists options, so every main stat and the substat split are GUESS; none was compared with the kernel. Facts about set effects and the kit come from tools/gamedata/lc-text.mjs --set <id> and kit-text.mjs 1413.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "127",
+      "name": "World-Remaking Deliverer"
+    },
+    "notes": "First-listed relic set in Fribbels: World-Remaking Deliverer 4-piece (CRIT Rate +8%; after Basic ATK or Skill with her memosprite on the field, Max HP +24% and team DMG +15%). Poet of Mourning Collapse is the other listed set."
+  },
+  "ornament_set": {
+    "set_id": "319",
+    "name": "Bone Collection's Serene Demesne",
+    "notes": "First-listed ornament in Fribbels: +12% Max HP; CRIT DMG +28% at 5000 Max HP or more, wearer and memosprite. Arcadia of Woven Dreams is listed second."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "HP%",
+    "Planar Sphere": "HP%",
+    "Link Rope": "HP%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG/HP%, Feet HP%/SPD, Sphere HP%/Ice DMG, Rope HP%/Energy Regeneration Rate. GUESS: Body CRIT DMG (her CRIT DMG also feeds the Skill's memosprite share, and CRIT Rate is already high from Trace B1's 35%). GUESS: Feet HP% and not SPD (Evey has a fixed 160 SPD; Evernight gets SPD when Evey leaves). GUESS: Sphere HP% over Ice DMG (her DMG boosts are already large in Darkest Riddle). GUESS: Rope HP% over Energy Regeneration Rate."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS: no target. No trace, set or light cone here has a SPD threshold, and Fribbels sets no SPD breakpoint for her."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 10,
+      "CRIT Rate": 9,
+      "HP%": 5
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "HP%",
+      "HP"
+    ],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, HP%, HP. GUESS: CRIT Rate 9 (5% base + 18.7% minor traces + 35% Trace B1 + 8% set + 2 fixed rolls 5.8% = 72.5%; 9 rolls give 98.8%), CRIT DMG 10 (the cap with a CRIT DMG body), the other 5 in HP%."
+  }
+}

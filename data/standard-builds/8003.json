@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "8003",
+  "ability_version": 0,
+  "name": "Trailblazer (Preservation, Caelus)",
+  "notes": "DRAFT. Source: Fribbels TrailblazerPreservation shield simulation (vendor/hsr-optimizer/src/lib/conditionals/character/8000/TrailblazerPreservation.ts). Biggest guess: the SPD target and the substat split. No Fire or Physical DMG Boost anywhere: the kit refuses it (Fribbels counts his Fire damage as Physical). Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "128",
+      "name": "Self-Enshrouded Recluse"
+    },
+    "notes": "First-listed relic set in Fribbels' shield simulation. Its Shield Effect bonus is not modelled."
+  },
+  "ornament_set": {
+    "set_id": "317",
+    "name": "Lushaka, the Sunken Seas",
+    "notes": "The ornament Fribbels lists first."
+  },
+  "main_stats": {
+    "Body": "DEF%",
+    "Feet": "SPD",
+    "Planar Sphere": "DEF%",
+    "Link Rope": "DEF%",
+    "notes": "Fribbels options: Body DEF%, Feet DEF% or SPD, Sphere DEF%, Rope DEF% (the character scoring also lists Energy Regeneration Rate). GUESS: SPD Feet."
+  },
+  "spd_target": {
+    "value": 134,
+    "reason": "GUESS: the 133.34 turn breakpoint. Fribbels states no SPD target."
+  },
+  "distributed": {
+    "rolls": {
+      "SPD": 6,
+      "DEF%": 6,
+      "DEF": 8,
+      "Effect RES": 4
+    },
+    "priority": [
+      "DEF%",
+      "DEF",
+      "Effect RES",
+      "HP%"
+    ],
+    "notes": "Fribbels' substat list is DEF%, DEF, SPD, Effect RES, HP%; SPD is set by the target. GUESS: the order and the counts; SPD has what the target needs."
+  }
+}

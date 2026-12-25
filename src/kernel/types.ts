@@ -133,6 +133,8 @@ export type InjectedStat =
   | 'TRUE_DMG'
   | 'FINAL_DMG'
   | 'BREAK_EFFECT'
+  | 'ELATION'
+  | 'MERRYMAKE'
   | 'EFFECT_HIT_RATE'
   | 'ATK_PERCENT'
   | 'HP_PERCENT'
@@ -151,7 +153,10 @@ export type InjectedStat =
   | 'UNCONVERTIBLE_BREAK_EFFECT'
   | 'UNCONVERTIBLE_EFFECT_HIT_RATE'
 
-/** The kind of damage a hit-level filter selects. Only stats that apply per hit accept one. */
+/**
+ * The kind of damage a hit-level filter selects. Only stats that apply per hit accept one.
+ * 'BREAK' covers Super Break DMG as well, as in Fribbels (buffBuilder.ts); 'SUPER_BREAK' is Super Break DMG alone. Never give both.
+ */
 export type InjectedDamageType =
   | 'BASIC'
   | 'SKILL'
@@ -189,6 +194,9 @@ export interface InjectedBuff {
 /** The kernel's ability kind for the hits a request's `extraHits` name, in the order the request lists them. */
 export const EXTRA_ABILITY = 'EXTRA'
 
+/** The kernel's ability kind for the hit a request's `superBreak` asks for. */
+export const SUPER_BREAK_ABILITY = 'SUPER_BREAK'
+
 /** The element of an extra hit when it is not the attacker's own. Fribbels' own element names. */
 export type ExtraHitElement = 'Physical' | 'Fire' | 'Ice' | 'Lightning' | 'Wind' | 'Quantum' | 'Imaginary'
 
@@ -198,7 +206,43 @@ export type ExtraHitElement = 'Physical' | 'Fire' | 'Ice' | 'Lightning' | 'Wind'
  * stat, CRIT, element and buffs, including hit-level buffs aimed at Additional DMG) and returns it in
  * `DamageResult.hits.EXTRA`, at the position it has in the request's list.
  */
-export interface ExtraHit {
+export type ExtraHit = AdditionalExtraHit | ElationExtraHit | CopiedExtraHit
+
+/**
+ * A hit of Elation DMG that a teammate gives the attacker (Yao Guang's Great Boon on every ally attack), priced as the attacker's: its
+ * element, CRIT, merrymake and Elation, or `minElation` when that is higher. Returned in `DamageResult.hits.EXTRA` like the others.
+ */
+export interface ElationExtraHit {
+  id: string
+  damageType: 'ELATION'
+  /** 1.0 is 100% Elation DMG. */
+  multiple: number
+  /** The Punchline (or Certified Banger) taken into account. */
+  punchline: number
+  /** The Elation used when the attacker's own is lower, as a fraction. */
+  minElation?: number
+}
+
+/**
+ * A hit priced like one the attacker's Fribbels file already has, but scaling on something else: "increases the DMG of the wearer's
+ * Ultimate by 60% of its DEF" (This Is Me!), or a memosprite's own Additional DMG. It takes the copied hit's owner (the character or its
+ * memosprite, whose CRIT and DMG count) and element, and sits on the same ability, so the buffs of that ability reach it.
+ */
+export interface CopiedExtraHit {
+  id: string
+  /**
+   * 'SAME': the copied hit's own damage type (more damage of that hit). 'ADDITIONAL_OF': Additional DMG dealt by the copied hit's owner,
+   * memosprite DMG when the copied hit is.
+   */
+  damageType: 'SAME' | 'ADDITIONAL_OF'
+  /** Fribbels' ability kind and the hit's position in it, as in a `HitPart`. A direct damage hit for 'SAME'. */
+  copyOf: { ability: string, hit: number }
+  /** A stat of the copied hit's scaling owner, or 'FLAT': `multiple` is then the base damage itself. */
+  scalingStat: 'ATK' | 'HP' | 'DEF' | 'FLAT'
+  multiple: number
+}
+
+export interface AdditionalExtraHit {
   /** Names the hit in messages and for `Battle.extraHitIndex`. Unique within one request. */
   id: string
   damageType: 'ADDITIONAL'
@@ -229,6 +273,11 @@ export interface DamageRequest {
    * only here are different requests. Priced as the attacker's, returned as `hits.EXTRA` (and `damage.EXTRA`).
    */
   extraHits?: ExtraHit[]
+  /**
+   * Also price the attacker's Super Break DMG: one hit, for 30 toughness in the profile's units (Fribbels' 10) at 100%, returned as
+   * `hits.SUPER_BREAK`. The battle asks for it (src/battle/superBreak.ts) and multiplies.
+   */
+  superBreak?: true
 }
 
 export interface CombatStats {
@@ -249,6 +298,10 @@ export interface CombatStats {
    * `StatKey.BREAK_EFFICIENCY_BOOST`, and `FribbelsKernel` copies it into `stats`.
    */
   breakEfficiency?: number
+  /** Elation, as a fraction. Optional so a fake kernel in a test may leave it out. */
+  ELATION?: number
+  /** The part of ELATION that came out of someone's Elation (Yao Guang's Zone), which must not be shared on again. As a fraction. */
+  SHARED_ELATION?: number
 }
 
 /**

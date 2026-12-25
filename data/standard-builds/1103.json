@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1103",
+  "ability_version": 0,
+  "name": "Serval",
+  "notes": "DRAFT. Source: Fribbels Serval.ts scoring.simulation(); every GUESS is a choice Fribbels does not make. Light cone for it: Today Is Another Peaceful Day (21034); Fribbels default (Make the World Clamor) has no module. Sets: Fribbels lists Pioneer Diver first, but Serval inflicts only one debuff type; GUESS: Scholar (second-listed).",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "122",
+      "name": "Scholar Lost in Erudition"
+    },
+    "notes": "GUESS: second-listed in Serval.ts."
+  },
+  "ornament_set": {
+    "set_id": "311",
+    "name": "Firmament Frontline: Glamoth",
+    "notes": "First-listed ornament set in Serval.ts."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Lightning DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet ATK%/SPD, Sphere ATK%/Lightning DMG, Rope ATK%. GUESS: Body CRIT Rate, Feet SPD, Sphere Lightning DMG."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: 2 turns in the first 150 AV cycle. 104 base + 25.032 (boots) + 4.6 (2 fixed rolls) = 133.632."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 12,
+      "CRIT Rate": 9,
+      "ATK%": 3
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS: the split 12 / 9 / 3 was not scored with Fribbels or the kernel. No distributed SPD rolls."
+  }
+}

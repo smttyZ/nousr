@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1502",
+  "ability_version": 0,
+  "name": "Yao Guang",
+  "notes": "DRAFT. Source: the simulation metadata in vendor/hsr-optimizer/src/lib/conditionals/character/1500/Yaoguang.ts (parts, substats, relicSets, ornamentSets, hard breakpoint SPD 120). Every GUESS is a choice Fribbels does not make. Written 2026-12-22 for Smitty to review.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "129",
+      "name": "Ever-Glorious Magical Girl"
+    },
+    "notes": "First-listed relic set in Fribbels. GUESS: over Diviner of Distant Reach (listed second), which gives the team 10% Elation."
+  },
+  "ornament_set": {
+    "set_id": "324",
+    "name": "Tengoku@Livestream",
+    "notes": "First-listed ornament in Fribbels. Its module is another agent's kit batch. GUESS: she rarely consumes 3 Skill Points in a turn, so only its 16% CRIT DMG is likely to count for her own attacks; Punklorde Stage Zero (325, also another agent's) may be better and Smitty should say."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "ATK%",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet SPD, Sphere ATK%/Physical DMG, Rope ERR/ATK%. GUESS: Body CRIT Rate (her traces already give 60% CRIT DMG). GUESS: Sphere ATK% (neither changes her Elation DMG; only her Basic ATK). GUESS: Rope ERR, for more Ultimates."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS. Fribbels' only breakpoint is 120 (her trace B1), which SPD boots and her light cone pass with no SPD roll. Every SPD above it adds 1% Elation, so no minimum is set and the 4 SPD rolls below are used as written."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 12,
+      "CRIT Rate": 8,
+      "SPD": 4
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "GUESS, not computed with the kernel: CRIT DMG to its cap, CRIT Rate 8 (with Great Fortune's 10% that lands near 95%), the last 4 in SPD for Elation and turns. ATK does nothing for Elation DMG."
+  }
+}

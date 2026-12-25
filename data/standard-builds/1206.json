@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1206",
+  "ability_version": 0,
+  "name": "Sushang",
+  "notes": "DRAFT. Sushang. Sources: Fribbels Sushang.ts scoring.simulation() (substats CRIT Rate, CRIT DMG, ATK%, Break Effect, ATK); every GUESS is a choice Fribbels does not make. Written 2026-12-22 for Smitty to review.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "105",
+      "name": "Champion of Streetwise Boxing"
+    },
+    "notes": "GUESS among the sets Fribbels lists (Scholar and Champion 2+2 among others): Champion of Streetwise Boxing 4-piece."
+  },
+  "ornament_set": {
+    "set_id": "311",
+    "name": "Firmament Frontline: Glamoth",
+    "notes": "First-listed ornament in Sushang.ts. Its second DMG step needs 160 SPD; the first needs 135."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Physical DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "GUESS: CRIT Rate body (Fribbels also lists CRIT DMG), SPD boots (also lists ATK%). Sphere Physical, rope ATK% (also lists Break Effect)."
+  },
+  "spd_target": {
+    "value": 135,
+    "reason": "GUESS. Glamoth gives its first DMG bonus at 135 SPD."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 12,
+      "CRIT Rate": 10,
+      "ATK%": 2
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "GUESS. CRIT DMG and CRIT Rate at their caps, the rest ATK%. Break Effect left out."
+  }
+}

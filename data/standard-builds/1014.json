@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1014",
+  "ability_version": 0,
+  "name": "Saber",
+  "notes": "DRAFT for Smitty to review. Source: Fribbels Saber simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1000/Saber.ts). Main stats and rolls were ranked with the Fribbels kernel on one state: A Thankless Coronation S1 with both ATK buffs, Talent DMG, Skill and Core Resonance CRIT DMG, Wavestrider ATK on, no teammates, 3 enemies; score = 1 Ultimate + 1 Golden Scepter + 1 enhanced Skill with 8 Core Resonance. Teammate CRIT buffs would move the CRIT Rate / CRIT DMG balance. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "126", "name": "Wavestrider Captain" },
+    "notes": "First-listed relic set in Fribbels: Wavestrider Captain 4-piece (CRIT DMG +16%; ATK +48% for 1 turn after being targeted twice by allies, on using the Ultimate). The other one it names is Scholar Lost in Erudition."
+  },
+  "ornament_set": {
+    "set_id": "306",
+    "name": "Inert Salsotto",
+    "notes": "First-listed ornament in Fribbels: Inert Salsotto (CRIT Rate +8%; Ultimate and Follow-Up DMG +15% at 50% CRIT Rate). It also ranks above Firmament Frontline: Glamoth (0.959 of it)."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "ATK%",
+    "Planar Sphere": "Wind DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG/ATK%, Feet ATK%/SPD, Sphere ATK%/Wind DMG, Rope ATK%. Ranked (best of each, share of the winner): Body CRIT Rate + Wind 1.000, CRIT DMG + Wind 0.968, ATK% body 0.936, ATK% sphere 0.929. GUESS: Feet ATK% and not SPD (SPD boots rank 0.882 on damage per action, which does not measure extra turns)."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS: none. Fribbels lists no SPD breakpoint; how much SPD is worth against ATK is left for the sim to compare."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 12, "CRIT Rate": 7, "ATK%": 5 },
+    "priority": ["CRIT DMG", "CRIT Rate", "ATK%", "ATK"],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. Split from the kernel ranking above (CRIT Rate 7 reaches 100% with the Body, Trace and Inert Salsotto)."
+  }
+}

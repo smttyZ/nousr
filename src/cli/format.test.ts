@@ -27,8 +27,8 @@ function run(team: string, enemies: number, total: number, damages: [number, num
     total,
     per_cycle: cycles,
     by_member: [
-      { member: 'acheron', damage: damages[0], share: damages[0] / total, actions: { basic: 1, skill: 2, ultimate: 1, follow_up: 3 }, by_ability: {} },
-      { member: 'welt', damage: damages[1], share: damages[1] / total, actions: { basic: 4, skill: 0, ultimate: 0, follow_up: 0 }, by_ability: {} },
+      { member: 'acheron', damage: damages[0], share: damages[0] / total, actions: { basic: 1, skill: 2, ultimate: 1, follow_up: 3, elation_skill: 0 }, by_ability: {} },
+      { member: 'welt', damage: damages[1], share: damages[1] / total, actions: { basic: 4, skill: 0, ultimate: 0, follow_up: 0, elation_skill: 0 }, by_ability: {} },
     ],
     downed: [],
     objectives: { no_downed: true },

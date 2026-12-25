@@ -11,6 +11,7 @@ import {
   testStatSpread,
 } from '../../../vendor/hsr-optimizer/src/lib/simulations/tests/simTestUtils'
 import { getGameMetadata } from '../../../vendor/hsr-optimizer/src/lib/state/gameMetadata'
+import { KITS } from '../../kits'
 import { buildBattleSetup, runScenario } from '../../run/run'
 import { loadScenarioFile } from '../../scenario/load'
 import type { DamageRequest, InjectedBuff, KernelBuild, KernelTeammate, KernelUnit } from '../types'
@@ -146,6 +147,37 @@ describe('single actions match Fribbels', () => {
 
   it('gives the same answer when asked twice', () => {
     expect(kernel.actionDamage(acheronRequest())).toEqual(kernel.actionDamage(acheronRequest()))
+  })
+})
+
+describe('every registered character deals damage of its own element', () => {
+  it.each([...KITS.values()].map(({ name, kit }) => [name, kit] as const))('%s', (_name, kit) => {
+    const kernel = new FribbelsKernel()
+    const price = (planarSphere: string) =>
+      kernel.actionDamage({
+        attacker: { characterId: kit.characterId, lightConeId: '21018', eidolon: 0, superimposition: 1 },
+        teammates: [],
+        build: { relicSet1: '', relicSet2: '', ornamentSet: '', body: '', feet: '', planarSphere, linkRope: '', substatRolls: {} },
+      }).damage
+    // Elation and Break DMG take no DMG Boost, so an ability with a share of them gains less, and Aeon ★ Aha, who deals nothing else, nothing.
+    const none = price('')
+    const gain = (planarSphere: string) => Math.max(...Object.entries(price(planarSphere)).map(([ability, x]) => (none[ability]! > 0 ? x / none[ability]! : 1)))
+    if (kit.characterId === '1511') expect(gain(`${kit.element} DMG Boost`)).toBeCloseTo(1, 9)
+    else expect(gain(`${kit.element} DMG Boost`)).toBeGreaterThan(1.03)
+    expect(gain(kit.element === 'Ice' ? 'Wind DMG Boost' : 'Ice DMG Boost')).toBeCloseTo(1, 9)
+  })
+})
+
+describe('a live stat above the top of its slider', () => {
+  it("Fu Xuan's share of 11,346 Max HP reaches a teammate in full", () => {
+    const kernel = new FribbelsKernel()
+    const hp = (teammateHPValue: number) =>
+      kernel.actionDamage({
+        attacker: { characterId: ACHERON, lightConeId: ALONG_THE_PASSING_SHORE, eidolon: 0, superimposition: 1 },
+        teammates: [{ characterId: FU_XUAN, lightConeId: SHE_ALREADY_SHUT_HER_EYES, eidolon: 0, superimposition: 1, characterConditionals: { skillActive: true, teammateHPValue } }],
+        build: { relicSet1: '', relicSet2: '', ornamentSet: '', body: '', feet: '', planarSphere: '', linkRope: '', substatRolls: {} },
+      }).stats.HP
+    expect(hp(11_346) - hp(0)).toBeCloseTo(0.06 * 11_346, 2)
   })
 })
 

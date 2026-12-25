@@ -99,7 +99,8 @@ export function recordingKernel(stats: (request: DamageRequest) => CombatStats |
     actionDamage(request) {
       requests.push(request)
       const hit = [{ damage: 1000, scaling: 1 }]
-      return fakeResult({ BASIC: hit, SKILL: hit, ULT: hit, FUA: hit }, stats(request))
+      const extra = request.extraHits && { EXTRA: request.extraHits.map((h) => ({ damage: 1000 * h.multiple, scaling: h.multiple })) }
+      return fakeResult({ BASIC: hit, SKILL: hit, ULT: hit, FUA: hit, ...extra }, stats(request))
     },
   }
   return { kernel, requests }

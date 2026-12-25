@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1008",
+  "ability_version": 0,
+  "name": "Arlan",
+  "notes": "DRAFT for Smitty to review. Relic sets are the first entries of Fribbels' simulation list for Arlan. Where Fribbels lists several main stats the choice is a GUESS, and so is the roll split: nothing was ranked by damage.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "122",
+      "name": "Scholar Lost in Erudition"
+    },
+    "notes": "Fribbels simulation, first relic set."
+  },
+  "ornament_set": {
+    "set_id": "309",
+    "name": "Rutilant Arena",
+    "notes": "Fribbels simulation, first ornament set."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "SPD",
+    "Planar Sphere": "Lightning DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Rope is Fribbels' only option. GUESS: CRIT DMG Body, SPD boots, Lightning Sphere."
+  },
+  "spd_target": {
+    "value": 134,
+    "reason": "GUESS. Two turns in the first cycle. Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT Rate": 12,
+      "CRIT DMG": 8,
+      "ATK%": 2,
+      "SPD": 2
+    },
+    "priority": [
+      "CRIT Rate",
+      "CRIT DMG",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "GUESS. Substat list is Fribbels'."
+  }
+}

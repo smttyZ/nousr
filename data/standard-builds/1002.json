@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1002",
+  "ability_version": 0,
+  "name": "Dan Heng",
+  "notes": "DRAFT. Source: Fribbels scoring in vendor/hsr-optimizer/src/lib/conditionals/character/1000/DanHeng.ts (parts, substats, first-listed sets). Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "122", "name": "Scholar Lost in Erudition" },
+    "notes": "First-listed relic set of the Fribbels simulation."
+  },
+  "ornament_set": {
+    "set_id": "309",
+    "name": "Rutilant Arena",
+    "notes": "First-listed ornament of the Fribbels simulation."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Wind DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet ATK%/SPD, Sphere ATK%/Wind DMG, Rope ATK%. GUESS: Body CRIT Rate. GUESS: Feet SPD (Fribbels gives SPD a weight of 1). GUESS: Sphere Wind DMG."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: turn breakpoint, 2 turns in the first 150 AV cycle (20000/150). Base SPD 110 with SPD boots already passes it."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 12, "CRIT Rate": 10, "ATK%": 2 },
+    "priority": ["CRIT DMG", "CRIT Rate", "ATK%", "ATK"],
+    "notes": "GUESS: the split. Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. CRIT DMG to its cap (12), CRIT Rate to its cap with a CRIT Rate body (10), the rest ATK%."
+  }
+}

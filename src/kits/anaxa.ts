@@ -144,7 +144,7 @@ const EPSILON = 1e-9
 
 const IMPLANT = 'anaxa.weakness_implant'
 const SUBLIMATION = 'anaxa.sublimation'
-const E1_DEF = 'anaxa.e1_def_down'
+export const E1_DEF = 'anaxa.e1_def_down'
 const E2_RES = 'anaxa.e2_res_down'
 const E4_ATK = 'anaxa.e4_atk'
 const TRUE_KNOWLEDGE = 'anaxa.true_knowledge'

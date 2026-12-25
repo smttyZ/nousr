@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1001",
+  "ability_version": 0,
+  "name": "March 7th",
+  "notes": "DRAFT for Smitty to review. Relic sets are the first entries of Fribbels' shield simulation list for March 7th (Preservation). Main stats and roll split are GUESS choices; nothing was ranked.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "128",
+      "name": "Self-Enshrouded Recluse"
+    },
+    "notes": "Fribbels simulation, first relic set."
+  },
+  "ornament_set": {
+    "set_id": "317",
+    "name": "Lushaka, the Sunken Seas",
+    "notes": "Fribbels simulation, first ornament set."
+  },
+  "main_stats": {
+    "Body": "DEF%",
+    "Feet": "SPD",
+    "Planar Sphere": "DEF%",
+    "Link Rope": "DEF%",
+    "notes": "Body, Sphere and Rope follow Fribbels' shield simulation. GUESS: SPD boots."
+  },
+  "spd_target": {
+    "value": 134,
+    "reason": "GUESS. Two turns in the first cycle. Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": {
+      "DEF": 12,
+      "DEF%": 6,
+      "SPD": 2,
+      "Effect RES": 4
+    },
+    "priority": [
+      "DEF%",
+      "DEF",
+      "Effect RES",
+      "HP%"
+    ],
+    "notes": "GUESS. Substat list is Fribbels'."
+  }
+}

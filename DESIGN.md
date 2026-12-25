@@ -276,10 +276,10 @@ the known ones, and the module's `check` runs while each team is planned. `Battl
 *To add a period:* write `src/periods/<name>.ts` exporting a `PeriodModule`, add it to the list in
 `src/periods/index.ts`, and set `battle.period` in the scenario to its ID. Nothing else changes.
 
-*`moc-2026-11-survival-of-the-fittest`:* its rule is about Punchlines and Aha, which are the Elation path's
-mechanic and not modelled. A team with no Elation-path character (kit `path` is `'Elation'`, the same word
-Fribbels uses) runs exactly as with `period: null`; a team with one stops with an error naming the member.
-The in-game text is in the module's header.
+*`moc-2026-11-survival-of-the-fittest`:* its rule is about Punchlines and Aha, the Elation path's mechanic
+(`src/battle/elation.ts`): 5 Punchline per ally Ultimate, and an extra Aha turn with a fixed 20 at the start of each
+cycle. A team with no Elation-path character (kit `path` is `'Elation'`, the same word Fribbels uses) runs exactly as
+with `period: null`. The in-game text is in the module's header.
 
 ## Enemy profiles
 
@@ -351,7 +351,7 @@ For step 7, the current period's rule text (Game8, read 2026-11-11): an ally gai
 their Ultimate; at the start of each cycle Aha takes an extra turn counted at a fixed 20 Punchlines, which
 does not consume Punchlines. Runs 2026-11-02 to 2026-12-14.
 
-**Settled by Smitty 2026-11-16** (in-game text: "When an ally target uses their Ultimate, they gain 5 Punchlines. At the start of each Cycle, Aha immediately gains 1 extra turn with a fixed 20 Punchlines taken into account. This turn does not consume Punchlines."): Punchlines and Aha's turn are the Elation path's mechanic (the period's banner is Aha with three Elation characters). For teams with no Elation character the period changes nothing, so the module is a documented no-op for them; a team with an Elation character stops with an error naming it until Elation is modelled.
+**Settled by Smitty 2026-11-16** (in-game text: "When an ally target uses their Ultimate, they gain 5 Punchlines. At the start of each Cycle, Aha immediately gains 1 extra turn with a fixed 20 Punchlines taken into account. This turn does not consume Punchlines."): Punchlines and Aha's turn are the Elation path's mechanic (the period's banner is Aha with three Elation characters). For teams with no Elation character the period changes nothing, so the module does nothing for them. A team with an Elation character was refused until Elation was modelled (2026-12-22).
 
 ## Step 6 notes (2026-11-12, in progress)
 
@@ -510,10 +510,67 @@ Following hsr-simulator: one HP-loss pipeline. Every point of HP lost by an ally
 pipeline, and an `on_hp_loss` event lets other effects react. Enemy targeting is split fractionally by aggro
 (character + memosprite aggro; Taunt forces the target).
 
-## Where things stand (2026-11-16)
+## Where things stand (2026-12-22)
+
+**Every released character has a kit** (branch `kits-newest-1`, not merged): 94 characters in 99 entries, up to version 4.7. The 4.8 guests, Ellen Joe
+and Astra Yao, are left. All 64 relic and planar sets and all 172 light cones have a module,
+and each runs on its own Path.
+
+- **How far to trust them.** The 16 kits of the v1 roster were reviewed one by one. The 78 others were written by Sonnet agents from the text and the
+  ability scripts, tested against the kernel with mutation checks, and merged by the lead. `everyKit.integration.test.ts` runs each from
+  scenario to result. Nobody has yet compared them with the game. Their standard builds are drafts, mostly `GUESS`, and decide how characters compare.
+- **Open:** `docs/open-design-questions.md` (one list), `node tools/in-game-checks.mjs` (what to look at in the game), checks 69 to 77 first.
+- **Who wrote what, and what it cost:** `docs/agent-ledger.md`.
+- **Shared mechanics added with these kits** (a kit uses them, never its own copy):
+  - A kit lends an action to teammates (`lends`; a policy names it `himeko.assist`), which registered Himeko • Nova.
+  - `Battle.countAsFollowUp` and `followUp` on the action events: actions that also count as launching a Follow-Up ATK.
+  - `Battle.dealBreakDamage`, the event `weaknessBreaking` (before the Break DMG), and `Enemies.extendBreak` (Ruan Mei's Rebloom).
+  - `Party.setDeparted`: a character off the field, whose actions do not happen (`actionPrevented`).
+  - `dotDealing` before each damage-over-time instance, and `dots.detonate` for one type.
+  - Light cones and sets can inject buffs that Fribbels has no switch for.
+  - They can also add hits (`extraHits`, as kits do), or a copy of one of the wearer's own hits that scales on something else (`CopiedExtraHit`).
+  - A light cone for another Path gives its base stats only (`light-cone-path-mismatch` in the result).
+- **Where Fribbels was corrected:** the Preservation Trailblazer deals Fire, not Physical (`ELEMENT_CORRECTIONS`); sliders whose top is only the length
+  of the control are lifted (`UNCAPPED_SLIDERS`). Differences inside one kit are in its header.
+- **Result format:** `sp_before` and `sp_after` may be fractions (Sparxie's and Silver Wolf LV.999's random gifts are averages).
+
+### Before the kit waves (2026-11-16)
+
 
 Branch `castorice-team` (not pushed). `main` has everything through PR #3 (Jing Yuan's team). The three side branches (The Herta and Anaxa; Sunday's and Dan Heng PT's relic sets; the results-report draft) are merged in (2026-11-16). All 14 roster kits are registered, all 14 standard builds run, and all 1,823 tests pass.
 
+- **Pela and Jiaoqiu added (2026-12-22, branch `acheron-kits`):** both written by Sonnet agents and reviewed by the lead. Pela comes
+  with Resolution Shines As Pearls of Sweat, Jiaoqiu with Those Many Springs and Prisoner in Deep Confinement. All 16 roster kits
+  are registered. Ashen Roast's Burn is the first damage over time from a kit, priced by the kernel's DOT hit (K7b still leaves
+  weakness-break DoT out). Both standard builds are drafts, mostly GUESS, for Smitty to review.
+  - Not modelled: Pela's buff removal (so Wipe Out and E2), her E1; Jiaoqiu's E4, E6 stack transfer; both Techniques' damage.
+  - Decided by Smitty, 2026-12-22: the game's ability scripts are the second source for kits, after the in-game text
+    (`tools/gamedata/ability-script.mjs`), and an effect that sets itself off without being an attack is an action of kind `trigger`,
+    left out of the action counts.
+  - In-game checks 46 to 54.
+- **Shared mechanics (2026-12-22, branch `kits-newest-1`; Smitty: build what several kits share once, in this order).** Kits use
+  these instead of keeping their own copy:
+  1. **Skill Points** (`src/battle/battle.ts`): every change announces `skillPointsChanged` (who, how many, how many were lost to the
+     limit), and a kit raises the limit with `raiseMaxSkillPoints`.
+  2. **Damage over time** (`src/battle/dots.ts`, `battle.dots`): a kit defines its DoT once, and the module ticks it at the enemy's turn
+     start, detonates a share of it (Kafka), adds extra ticks and answers "does this enemy have a DoT". Weakness-break DoT is still
+     out (K7b).
+  3. **Elation** (`src/battle/elation.ts`, `battle.elation`): Punchline, Aha and its SPD, Aha Instants (regular and fixed), Certified
+     Banger, Elation Skills, ascension. Read from the game's own script (`StageAbility_Elation.json`), except Aha's SPD numbers, which
+     are players' measurements. In-game check 55 (settled by the script).
+  4. **Super Break** (`src/battle/superBreak.ts`, `battle.superBreak`): a kit grants a percentage; the battle counts the toughness and
+     deals the damage after the attack, at Fribbels' price. From the game's script: a hit counts only if the enemy was broken before
+     it, so the hit that breaks does not, and later hits of the same attack do. A part says how its toughness is split over its hits
+     (`toughnessHits`); left out, it is one hit.
+- **Four kits (2026-12-22, same branch):** Mortenax Blade, Ashveil and Evernight are registered; **Himeko • Nova** followed
+  once a kit could lend an action to its teammates (Smitty: option A). Their standard builds are drafts, mostly GUESS. In-game checks 56 to 68.
+  - Engine: `actionStarted` (a buff that already holds for the action that grants it), `energyOverflowed`, and an action keeps its owner
+    when the memosprite leaves during it.
+  - The scripts of light cones and relic sets (`ability-script.mjs --lc / --set`) corrected 3 of the 10 new items.
+  - Known gap: Weakness Break Efficiency that only memosprites get (Evernight's E4) reaches Evey but not teammates' memosprites.
+- **The kernel adapter refuses a stack count outside Fribbels' slider range** (2026-12-22). Fribbels clamps it without a word, so a kit
+  bug showed up as slightly wrong damage. Punchline, Certified Banger and the party Max HP that Tribbie reads are the exception:
+  the game does not cap them, so their slider maximum is taken off.
 - **Results report and command line built (2026-11-16, branch `cli-results`, K33/K34):** `nousr run | validate | version` (`npm run build`, then `node dist/cli.js`), writing `nousr-result` JSON that follows `schema/result.schema.json` (version 1) and printing the totals, ratios and per-member tables; the action log now carries action value, cycle, damage and Skill Points. The example scenario runs.
 - **Kits registered and reviewed:** Acheron, Tribbie, Jing Yuan, Silver Wolf, Welt, Dan Heng • PT, Sunday, Fu Xuan,
   Robin • Summeretto.

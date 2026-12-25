@@ -6,3 +6,4 @@ coverage/
 
 # game data tables downloaded by tools/gamedata/fetch.mjs
 .gamedata/
+.scratch/

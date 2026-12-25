@@ -86,13 +86,21 @@ export const TheAshblazingGrandDuke: SetModule = {
     /** Follow-Up hits of the wearer since its last Follow-Up ended. */
     let instances = 0
 
+    /** For each action of the wearer in progress, whether it counts as a Follow-Up ATK (Feixiao's Ultimate does). */
+    const followUps: boolean[] = []
+    timeline.bus.on('actionStarted', (action) => {
+      if (action.actor === me) followUps.push(action.followUp)
+    })
+
     timeline.bus.on('attackResolved', (attack) => {
-      if (attack.attacker !== me || attack.ability !== 'FUA') return
+      if (attack.attacker !== me || (attack.ability !== 'FUA' && followUps.at(-1) !== true)) return
       instances += hitsOfParts(battle, attack.parts)
     })
 
     timeline.bus.on('actionUsed', (action) => {
-      if (action.actor !== me || action.kind !== 'followUp') return
+      if (action.actor !== me) return
+      followUps.pop()
+      if (!action.followUp) return
       const stacks = Math.min(MAX_STACKS, instances)
       instances = 0
       if (stacks === 0) {

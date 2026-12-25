@@ -1,0 +1,153 @@
+{
+  "format": "nousr-level-table",
+  "version": 1,
+  "game_version": "4.7",
+  "game_data_commit": "fe15a954eba1f24bf1bcd4003848710eced44996",
+  "character": "1302",
+  "ability_version": 0,
+  "abilities": {
+    "basic": {
+      "point": 1302001,
+      "tree_max_level": 6,
+      "eidolon_levels": [
+        { "eidolon": 5, "levels": 1 }
+      ],
+      "skills": {
+        "130201": {
+          "levels": [
+            [0.5],
+            [0.6],
+            [0.7],
+            [0.8],
+            [0.9],
+            [1],
+            [1.1],
+            [1.2],
+            [1.3],
+            [1.4]
+          ]
+        }
+      }
+    },
+    "skill": {
+      "point": 1302002,
+      "tree_max_level": 10,
+      "eidolon_levels": [
+        { "eidolon": 3, "levels": 2 }
+      ],
+      "skills": {
+        "130202": {
+          "levels": [
+            [0.6],
+            [0.66],
+            [0.72],
+            [0.78],
+            [0.84],
+            [0.9],
+            [0.975],
+            [1.05],
+            [1.125],
+            [1.2],
+            [1.26],
+            [1.32],
+            [1.38],
+            [1.44],
+            [1.5]
+          ]
+        }
+      }
+    },
+    "ult": {
+      "point": 1302003,
+      "tree_max_level": 10,
+      "eidolon_levels": [
+        { "eidolon": 5, "levels": 2 }
+      ],
+      "skills": {
+        "130203": {
+          "levels": [
+            [0.96, 90],
+            [1.024, 90],
+            [1.088, 90],
+            [1.152, 90],
+            [1.216, 90],
+            [1.28, 90],
+            [1.36, 90],
+            [1.44, 90],
+            [1.52, 90],
+            [1.6, 90],
+            [1.664, 90],
+            [1.728, 90],
+            [1.792, 90],
+            [1.856, 90],
+            [1.92, 90]
+          ]
+        },
+        "130214": {
+          "levels": [
+            [1.68, 6, 0.57, 180],
+            [1.792, 6, 0.608, 180],
+            [1.904, 6, 0.646, 180],
+            [2.016, 6, 0.684, 180],
+            [2.128, 6, 0.722, 180],
+            [2.24, 6, 0.76, 180],
+            [2.38, 6, 0.8075, 180],
+            [2.52, 6, 0.855, 180],
+            [2.66, 6, 0.9025, 180],
+            [2.8, 6, 0.95, 180],
+            [2.912, 6, 0.988, 180],
+            [3.024, 6, 1.026, 180],
+            [3.136, 6, 1.064, 180],
+            [3.248, 6, 1.102, 180],
+            [3.36, 6, 1.14, 180]
+          ]
+        }
+      }
+    },
+    "talent": {
+      "point": 1302004,
+      "tree_max_level": 10,
+      "eidolon_levels": [
+        { "eidolon": 3, "levels": 2 }
+      ],
+      "skills": {
+        "130204": {
+          "levels": [
+            [3, 0.01, 10],
+            [3, 0.0115, 10],
+            [3, 0.013, 10],
+            [3, 0.0145, 10],
+            [3, 0.015999999, 10],
+            [3, 0.0175, 10],
+            [3, 0.019375, 10],
+            [3, 0.02125, 10],
+            [3, 0.023125, 10],
+            [3, 0.025, 10],
+            [3, 0.0265, 10],
+            [3, 0.027999999, 10],
+            [3, 0.0295, 10],
+            [3, 0.031, 10],
+            [3, 0.0325, 10]
+          ]
+        }
+      }
+    }
+  },
+  "major_traces": [
+    { "key": "B1", "point": 1302101, "requires": [] },
+    { "key": "B2", "point": 1302102, "requires": [] },
+    { "key": "B3", "point": 1302103, "requires": [] }
+  ],
+  "minor_traces": [
+    { "key": "S1", "point": 1302201, "requires": [], "stat": "AttackAddedRatio", "value": 0.04 },
+    { "key": "S2", "point": 1302202, "requires": [1302101], "stat": "PhysicalAddedRatio", "value": 0.032 },
+    { "key": "S3", "point": 1302203, "requires": [1302202], "stat": "AttackAddedRatio", "value": 0.04 },
+    { "key": "S4", "point": 1302204, "requires": [1302202], "stat": "HPAddedRatio", "value": 0.04 },
+    { "key": "S5", "point": 1302205, "requires": [1302102], "stat": "AttackAddedRatio", "value": 0.06 },
+    { "key": "S6", "point": 1302206, "requires": [1302205], "stat": "PhysicalAddedRatio", "value": 0.048 },
+    { "key": "S7", "point": 1302207, "requires": [1302205], "stat": "AttackAddedRatio", "value": 0.06 },
+    { "key": "S8", "point": 1302208, "requires": [1302103], "stat": "HPAddedRatio", "value": 0.06 },
+    { "key": "S9", "point": 1302209, "requires": [1302103], "stat": "PhysicalAddedRatio", "value": 0.064 },
+    { "key": "S10", "point": 1302210, "requires": [], "stat": "AttackAddedRatio", "value": 0.08 }
+  ]
+}

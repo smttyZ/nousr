@@ -1,0 +1,134 @@
+{
+  "format": "nousr-level-table",
+  "version": 1,
+  "game_version": "4.7",
+  "game_data_commit": "fe15a954eba1f24bf1bcd4003848710eced44996",
+  "character": "1206",
+  "ability_version": 0,
+  "abilities": {
+    "basic": {
+      "point": 1206001,
+      "tree_max_level": 6,
+      "eidolon_levels": [
+        { "eidolon": 5, "levels": 1 }
+      ],
+      "skills": {
+        "120601": {
+          "levels": [
+            [0.5],
+            [0.6],
+            [0.7],
+            [0.8],
+            [0.9],
+            [1],
+            [1.1],
+            [1.2],
+            [1.3],
+            [1.4]
+          ]
+        }
+      }
+    },
+    "skill": {
+      "point": 1206002,
+      "tree_max_level": 10,
+      "eidolon_levels": [
+        { "eidolon": 5, "levels": 2 }
+      ],
+      "skills": {
+        "120602": {
+          "levels": [
+            [1.05, 0.5, 0.33],
+            [1.155, 0.55, 0.33],
+            [1.26, 0.6, 0.33],
+            [1.365, 0.65, 0.33],
+            [1.47, 0.7, 0.33],
+            [1.575, 0.75, 0.33],
+            [1.70625, 0.8125, 0.33],
+            [1.8375, 0.875, 0.33],
+            [1.96875, 0.9375, 0.33],
+            [2.1, 1, 0.33],
+            [2.205, 1.05, 0.33],
+            [2.31, 1.1, 0.33],
+            [2.415, 1.15, 0.33],
+            [2.52, 1.2, 0.33],
+            [2.625, 1.25, 0.33]
+          ]
+        }
+      }
+    },
+    "ult": {
+      "point": 1206003,
+      "tree_max_level": 10,
+      "eidolon_levels": [
+        { "eidolon": 3, "levels": 2 }
+      ],
+      "skills": {
+        "120603": {
+          "levels": [
+            [1.92, 2, 0.5, 0.18],
+            [2.048, 2, 0.5, 0.192],
+            [2.176, 2, 0.5, 0.204],
+            [2.304, 2, 0.5, 0.216],
+            [2.432, 2, 0.5, 0.228],
+            [2.56, 2, 0.5, 0.24],
+            [2.72, 2, 0.5, 0.255],
+            [2.88, 2, 0.5, 0.27],
+            [3.04, 2, 0.5, 0.285],
+            [3.2, 2, 0.5, 0.3],
+            [3.328, 2, 0.5, 0.312],
+            [3.456, 2, 0.5, 0.324],
+            [3.584, 2, 0.5, 0.336],
+            [3.712, 2, 0.5, 0.348],
+            [3.84, 2, 0.5, 0.36]
+          ]
+        }
+      }
+    },
+    "talent": {
+      "point": 1206004,
+      "tree_max_level": 10,
+      "eidolon_levels": [
+        { "eidolon": 3, "levels": 2 }
+      ],
+      "skills": {
+        "120604": {
+          "levels": [
+            [0.15, 2],
+            [0.155, 2],
+            [0.16, 2],
+            [0.165, 2],
+            [0.17, 2],
+            [0.175, 2],
+            [0.18125, 2],
+            [0.1875, 2],
+            [0.19375, 2],
+            [0.2, 2],
+            [0.205, 2],
+            [0.21, 2],
+            [0.215, 2],
+            [0.22, 2],
+            [0.225, 2]
+          ]
+        }
+      }
+    }
+  },
+  "major_traces": [
+    { "key": "B1", "point": 1206101, "requires": [] },
+    { "key": "B2", "point": 1206102, "requires": [] },
+    { "key": "B3", "point": 1206103, "requires": [] }
+  ],
+  "minor_traces": [
+    { "key": "S1", "point": 1206201, "requires": [], "stat": "AttackAddedRatio", "value": 0.04 },
+    { "key": "S2", "point": 1206202, "requires": [1206101], "stat": "HPAddedRatio", "value": 0.04 },
+    { "key": "S3", "point": 1206203, "requires": [1206202], "stat": "AttackAddedRatio", "value": 0.04 },
+    { "key": "S4", "point": 1206204, "requires": [], "stat": "DefenceAddedRatio", "value": 0.05 },
+    { "key": "S5", "point": 1206205, "requires": [1206102], "stat": "AttackAddedRatio", "value": 0.06 },
+    { "key": "S6", "point": 1206206, "requires": [1206205], "stat": "HPAddedRatio", "value": 0.06 },
+    { "key": "S7", "point": 1206207, "requires": [], "stat": "AttackAddedRatio", "value": 0.06 },
+    { "key": "S8", "point": 1206208, "requires": [1206103], "stat": "DefenceAddedRatio", "value": 0.075 },
+    { "key": "S9", "point": 1206209, "requires": [1206208], "stat": "HPAddedRatio", "value": 0.08 },
+    { "key": "S10", "point": 1206210, "requires": [1206208], "stat": "AttackAddedRatio", "value": 0.08 }
+  ]
+}

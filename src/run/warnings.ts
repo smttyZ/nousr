@@ -22,6 +22,8 @@ export type WarningCode =
   | 'levels-scan-missing'
   /** A battle reached a choice turn past the end of a kit option's list (K26; e.g. `demiurge_order`). */
   | 'kit-option-list-exhausted'
+  /** The light cone is for another Path than its wearer's, so its passive does nothing. */
+  | 'light-cone-path-mismatch'
 
 export interface RunWarning {
   /** `'warning'`: the numbers may be off or a choice is undecided. `'info'`: for the reader only. */

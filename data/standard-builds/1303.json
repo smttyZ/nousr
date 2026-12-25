@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1303",
+  "ability_version": 0,
+  "name": "Ruan Mei",
+  "notes": "DRAFT. Fribbels has no scoring().simulation for Ruan Mei (vendor/hsr-optimizer/src/lib/conditionals/character/1300/RuanMei.ts has only substat weights and Link Rope options). Intended light cone: Past Self in Mirror (23019), Fribbels' default. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "118", "name": "Watchmaker, Master of Dream Machinations" },
+    "notes": "GUESS: the usual Break support set (team Break Effect after her Ultimate on an ally)."
+  },
+  "ornament_set": {
+    "set_id": "308",
+    "name": "Sprightly Vonwacq",
+    "notes": "GUESS: Energy Regeneration Rate and the opening advance."
+  },
+  "main_stats": {
+    "Body": "HP%",
+    "Feet": "SPD",
+    "Planar Sphere": "HP%",
+    "Link Rope": "Break Effect",
+    "notes": "Fribbels lists only Link Rope (Energy Regeneration Rate, Break Effect). GUESS: Break Effect rope to pass the trace's 180%, SPD boots, HP% elsewhere."
+  },
+  "spd_target": {
+    "value": 134,
+    "reason": "GUESS. Two turns in the first cycle. Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": { "Break Effect": 10, "SPD": 8, "HP%": 3, "DEF%": 3 },
+    "priority": ["Break Effect", "HP%", "DEF%", "Effect RES"],
+    "notes": "GUESS. Break Effect to the trace's 180%, then SPD (Fribbels weighs both at 1), then survival."
+  }
+}

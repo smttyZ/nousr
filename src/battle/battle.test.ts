@@ -631,6 +631,17 @@ describe('extra hits for teammates (K23)', () => {
     expect(requests[0]).not.toHaveProperty('extraHits')
   })
 
+  it("puts the attacker's own extra hits first", () => {
+    const requests: DamageRequest[] = []
+    const own: Kit = { ...Striker, create: (bt, self) => ({ ...Striker.create(bt, self), attackerState: () => ({ extraHits: [hit('a.own')] }) }) }
+    const { b } = battle({ members: [{ ...striker('a'), kit: own }, { ...striker('b', 90), kit: giving([hit('b.one')]) }], kernel: extraKernel(requests) })
+    b.member('a').instance.actions.basic!.use()
+    expect(requests[0]!.extraHits!.map((h) => h.id)).toEqual(['a.own', 'b.one'])
+    expect([b.extraHitIndex('a', 'a.own'), b.extraHitIndex('a', 'b.one')]).toEqual([0, 1])
+    // Not a gift: the teammate does not have it.
+    expect(() => b.extraHitIndex('b', 'a.own')).toThrow(/No extra hit "a.own" for b/)
+  })
+
   it('a bare attack of ability EXTRA is priced per 100% from the named extra hit and credited to the attacker, with no action', () => {
     const { b, dealt } = battle({
       members: [striker('a'), { ...striker('b', 90), kit: giving([hit('b.one')]) }],
@@ -648,7 +659,7 @@ describe('extra hits for teammates (K23)', () => {
       members: [striker('a'), { ...striker('b', 90), kit: giving([hit('x')]) }, { ...striker('c', 80), kit: giving([hit('x')]) }],
       kernel: extraKernel(),
     })
-    expect(() => b.member('a').instance.actions.basic!.use()).toThrow(/extra hit with the id "x"/)
+    expect(() => b.member('a').instance.actions.basic!.use()).toThrow(/two extra hits with the id "x"/)
   })
 
   it('without an extra hit the kernel has no EXTRA ability: asking for it is the usual error', () => {
@@ -779,5 +790,162 @@ describe('reaction damage in the action log (K35)', () => {
     const r = b.run()
     expect(r.unattributedDamage).toBeCloseTo(1000, 6)
     expect(r.actions.reduce((sum, x) => sum + x.damage, 0) + r.unattributedDamage).toBeCloseTo(r.totalDamage, 6)
+  })
+})
+
+describe('actionStarted, summons and repeating an action', () => {
+  it('announces an action before it does anything, with the same names as actionUsed', () => {
+    const { b } = battle({ members: [striker('a')] })
+    const order: string[] = []
+    b.timeline.bus.on('actionStarted', (e) => order.push(`started ${JSON.stringify(e)}`))
+    b.timeline.bus.on('actionUsed', () => order.push('used'))
+    b.performAction('a', 'x', 'skill', () => order.push('body'))
+    expect(order).toEqual(['started {"actor":"a","action":"x","kind":"skill","followUp":false}', 'body', 'used'])
+  })
+
+  it("marks what a summon does on its turn, not the reactions to it nor its owner's own actions", () => {
+    const { b } = battle({ members: [striker('a'), striker('b', 90)], policy: ['a', 'b'].map((unit) => ({ unit, use: 'basic', when: [] })) })
+    const seen: Array<[string, string | undefined, string | undefined]> = []
+    const started = new Map<string, string | undefined>()
+    b.timeline.bus.on('actionStarted', (e) => started.set(e.action, e.summon))
+    b.timeline.bus.on('actionUsed', (e) => {
+      seen.push([e.action, e.summon, started.get(e.action)])
+      if (e.action === 'lord') {
+        b.performAction('b', 'reply', 'followUp', () => {})
+        b.performAction('a', 'own_reply', 'followUp', () => {})
+      }
+    })
+    b.addSummon({ id: 'a.lord', owner: 'a', baseSpd: 100_000, takeTurn: () => {
+      b.performAction('a', 'lord', 'followUp', () => b.performAction('a', 'inner', 'followUp', () => {}))
+      b.removeSummon('a.lord')
+    } })
+    b.run()
+    const of = (action: string) => seen.filter(([name]) => name === action).map(([, ...rest]) => rest)
+    expect(of('lord')).toEqual([['a.lord', 'a.lord']])
+    for (const action of ['reply', 'own_reply', 'inner']) expect(of(action)).toEqual([[undefined, undefined]])
+    expect(seen.filter(([, summon]) => summon !== undefined)).toHaveLength(1)
+  })
+
+  /** Repeats a's Skill from `actionStarted`, once each time. */
+  function repeating() {
+    const targets: unknown[] = []
+    const aimed: Kit = {
+      ...Striker,
+      create: (bt, self) => {
+        const instance = Striker.create(bt, self)
+        const skill = instance.actions.skill!
+        return { ...instance, actions: { ...instance.actions, skill: { ...skill, use: (target) => { targets.push(target); skill.use(target) } } } }
+      },
+    }
+    const { b } = battle({ enemyCount: 3, members: [{ ...striker('a'), kit: aimed }, striker('b', 90)], policy: [{ unit: 'a', use: 'skill', target: 'enemy3', when: [{ what: 'team.skill_points', min: 1 }] }, { unit: 'a', use: 'basic', when: [] }, { unit: 'b', use: 'basic', when: [] }] as never })
+    const log: string[] = []
+    const answers: boolean[] = []
+    let copying = false
+    b.timeline.bus.on('skillPointsChanged', (e) => log.push(`sp ${e.amount}`))
+    b.timeline.bus.on('actionUsed', (e) => log.push(e.action))
+    b.timeline.bus.on('actionStarted', (e) => {
+      if (copying || e.actor !== 'a' || e.kind !== 'skill') return
+      copying = true
+      answers.push(b.repeatAction('a'))
+      copying = false
+    })
+    return { b, log, answers, targets }
+  }
+
+  it('repeats the action of the turn before the original, free of Skill Points', () => {
+    const { b, log, answers, targets } = repeating()
+    const stop = new Error('one turn')
+    b.timeline.bus.on('turnEnd', ({ unit }) => {
+      if (unit === 'a') throw stop
+    })
+    expect(() => b.run()).toThrow(stop)
+    expect(answers).toEqual([true])
+    expect(targets).toEqual(['enemy3', 'enemy3'])
+    // The copy first, unpaid; then the original pays.
+    expect(log.filter((l) => l === 'skill' || l.startsWith('sp -'))).toEqual(['skill', 'sp -1', 'skill'])
+  })
+
+  it('cannot repeat what is not an action of a turn', () => {
+    const { b, answers } = repeating()
+    b.performAction('a', 'technique', 'skill', () => {})
+    expect(answers).toEqual([false])
+    expect(b.repeatAction('b')).toBe(false)
+  })
+
+  it('repeats nothing for another member, nor once the action is over', () => {
+    const { b } = repeating()
+    const during: boolean[] = []
+    const after: boolean[] = []
+    b.timeline.bus.on('actionStarted', (e) => {
+      if (e.actor === 'a') during.push(b.repeatAction('b'))
+    })
+    b.timeline.bus.on('turnEnd', ({ unit }) => after.push(b.repeatAction(unit === 'b' ? 'b' : 'a')))
+    b.run()
+    expect(during.length).toBeGreaterThan(0)
+    expect(during).not.toContain(true)
+    expect(after.length).toBeGreaterThan(0)
+    expect(after).not.toContain(true)
+  })
+
+  it("does not mark another member's action during a summon's turn", () => {
+    const { b } = battle({ members: [striker('a'), striker('b', 90)], policy: ['a', 'b'].map((unit) => ({ unit, use: 'basic', when: [] })) })
+    const seen: Array<[string, string | undefined]> = []
+    b.timeline.bus.on('actionUsed', (e) => seen.push([e.action, e.summon]))
+    b.addSummon({ id: 'a.lord', owner: 'a', baseSpd: 100_000, takeTurn: () => {
+      b.performAction('b', 'other', 'followUp', () => {})
+      b.removeSummon('a.lord')
+    } })
+    b.run()
+    expect(seen.filter(([action]) => action === 'other')).toEqual([['other', undefined]])
+  })
+})
+
+describe('departed allies', () => {
+  it('do not act, by policy or in reaction, and a rule aimed at one does not apply; a trigger goes on', () => {
+    const { b } = battle({
+      members: [striker('a'), striker('b', 90)],
+      policy: [{ unit: 'a', use: 'skill', target: 'b', when: [] }, { unit: 'a', use: 'basic', when: [] }, { unit: 'b', use: 'basic', when: [] }] as never,
+    })
+    b.party.setDeparted('b', true)
+    b.timeline.suspend('b')
+    const prevented: unknown[] = []
+    const used: Array<[string, string]> = []
+    b.timeline.bus.on('actionPrevented', (e) => prevented.push(e))
+    b.timeline.bus.on('actionUsed', (e) => used.push([e.actor, e.action]))
+    let body = 0
+    b.timeline.bus.on('turnEnd', ({ unit }) => {
+      if (unit !== 'a' || body > 0) return
+      b.performAction('b', 'reply', 'followUp', () => { body += 100 })
+      b.performAction('b', 'zone', 'trigger', () => { body += 1 })
+    })
+    const result = b.run()
+    expect(prevented).toEqual([{ actor: 'b', action: 'reply', kind: 'followUp' }])
+    expect(body).toBe(1)
+    expect(used.filter(([actor]) => actor === 'b')).toEqual([['b', 'zone']])
+    expect(used.some(([actor, action]) => actor === 'a' && action === 'skill')).toBe(false)
+    expect(result.damageByMember.b).toBe(0)
+  })
+
+  it("covers a departed member's memosprite", () => {
+    const { b } = battle({ members: [striker('a'), striker('b', 90)] })
+    b.addMemosprite({ id: 'b.memo', owner: 'b', name: 'memo', maxHp: 100, def: 0, baseAggro: 100, takeTurn: () => {} } as never)
+    b.party.setDeparted('b', true)
+    let ran = false
+    b.performAction('b.memo', 'hit', 'followUp', () => { ran = true })
+    expect(ran).toBe(false)
+    b.party.setDeparted('b', false)
+    b.performAction('b.memo', 'hit', 'followUp', () => { ran = true })
+    expect(ran).toBe(true)
+  })
+
+  it('gives no turn of the policy an Ultimate of a departed member', () => {
+    const { b } = battle({ members: [striker('a'), striker('b', 90)], policy: [{ unit: 'b', use: 'ultimate', when: [] }, { unit: 'a', use: 'basic', when: [] }, { unit: 'b', use: 'basic', when: [] }] as never })
+    b.party.setEnergy('b', b.party.get('b').maxEnergy)
+    b.party.setDeparted('b', true)
+    b.timeline.suspend('b')
+    const prevented: unknown[] = []
+    b.timeline.bus.on('actionPrevented', (e) => prevented.push(e))
+    b.run()
+    expect(prevented).toEqual([])
   })
 })

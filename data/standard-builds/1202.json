@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1202",
+  "ability_version": 0,
+  "name": "Tingyun",
+  "notes": "DRAFT for Smitty to review. Source: Fribbels scoring() in vendor/hsr-optimizer/src/lib/conditionals/character/1200/Tingyun.ts, which lists main stats and weights but no sets and no simulation. Every choice Fribbels does not make is marked GUESS.",
+  "relic_sets": {
+    "four_piece": { "set_id": "121", "name": "Sacerdos' Relived Ordeal" },
+    "notes": "GUESS: Fribbels names no set. Her Skill and Ultimate each target one ally, which is what the set buffs."
+  },
+  "ornament_set": {
+    "set_id": "302",
+    "name": "Fleet of the Ageless",
+    "notes": "GUESS: team ATK +8% at 120 SPD."
+  },
+  "main_stats": {
+    "Body": "ATK%",
+    "Feet": "SPD",
+    "Planar Sphere": "ATK%",
+    "Link Rope": "Energy Regeneration Rate",
+    "notes": "Feet and Rope are Fribbels' only options; Body ATK% is its first-listed. Sphere: GUESS ATK% among its three, because Benediction is capped by a share of Tingyun's own ATK."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS of the breakpoint to aim for: 2 turns in the first 150 AV (20000/150 = 133.33). Base SPD 112 with SPD boots already passes it."
+  },
+  "distributed": {
+    "rolls": { "ATK%": 8, "ATK": 10, "HP%": 3, "DEF%": 3 },
+    "priority": ["ATK%", "ATK", "HP%", "DEF%"],
+    "notes": "GUESS. ATK% to its cap (8 with two ATK% main stats), flat ATK to its cap, the rest to HP% and DEF%."
+  }
+}

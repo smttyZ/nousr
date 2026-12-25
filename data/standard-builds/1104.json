@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1104",
+  "ability_version": 0,
+  "name": "Gepard",
+  "notes": "DRAFT. Source: Fribbels shieldSimulation (he has no damage simulation). Biggest guesses: SPD boots and the split between DEF, Effect RES and HP. Fribbels file: vendor/hsr-optimizer/src/lib/conditionals/character/1100/Gepard.ts (shieldSimulation, scoring). Facts about set effects and kits come from tools/gamedata/lc-text.mjs --set <id> and kit-text.mjs output. Written 2026-12-22 as a draft for Smitty to review; every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "128",
+      "name": "Self-Enshrouded Recluse"
+    },
+    "notes": "First-listed relic set of the shieldSimulation: Self-Enshrouded Recluse 4-piece (+Shield effect, not modelled; +15% CRIT DMG to allies holding his Shield)."
+  },
+  "ornament_set": {
+    "set_id": "317",
+    "name": "Lushaka, the Sunken Seas",
+    "notes": "First-listed ornament of the shieldSimulation: Lushaka, the Sunken Seas (+5% ERR; +12% ATK to the first character in the lineup when the wearer is not first)."
+  },
+  "main_stats": {
+    "Body": "DEF%",
+    "Feet": "SPD",
+    "Planar Sphere": "DEF%",
+    "Link Rope": "DEF%",
+    "notes": "shieldSimulation: Body DEF%, Feet DEF%/SPD, Sphere DEF%, Rope DEF%. GUESS: SPD on the Feet (for the 133.34 line)."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint: 20000/150 = 133.33 SPD gives 2 turns in the first 150 AV cycle. Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": {
+      "DEF%": 6,
+      "DEF": 10,
+      "SPD": 6,
+      "HP%": 2
+    },
+    "priority": [
+      "DEF%",
+      "DEF",
+      "HP%",
+      "Effect RES"
+    ],
+    "notes": "All GUESS. The shieldSimulation substats: DEF%, DEF, SPD, Effect RES, HP%. DEF% is filled to its cap of 6 (three DEF% main stats) and DEF gets 10, because the shield and (by B3) his ATK scale on DEF. SPD: 92 base + 25.032 + 4.6 (2 fixed rolls) = 121.632; 6 distributed rolls of 2.3 give 135.432, 5 give 133.132 (short of 133.34). The 2 left over go to HP%."
+  }
+}

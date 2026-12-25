@@ -15,6 +15,8 @@ const TABLES = [
   // characters
   'AvatarConfig', 'AvatarPromotionConfig', 'AvatarSkillConfig',
   'AvatarSkillTreeConfig', 'AvatarRankConfig', 'AvatarExRankConfig',
+  // the guests from other games, in tables of their own (lib.mjs adds them to the ones above)
+  'AvatarConfigLD', 'AvatarPromotionConfigLD', 'AvatarSkillConfigLD', 'AvatarSkillTreeConfigLD', 'AvatarRankConfigLD',
   // buffed ("Nova Flare") kits: per character and version, the replacement ability and eidolon lists
   'AvatarConfigEnhanced',
   // memosprites: the unit, its abilities, and which teammate each teammate-specific ability belongs to

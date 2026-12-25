@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1310",
+  "ability_version": 1,
+  "name": "Firefly (Nova Flare, ability version 1)",
+  "notes": "DRAFT for Smitty to review. Sets and main stats follow Fribbels' scoring.simulation() for 1310b1 (vendor/hsr-optimizer/src/lib/conditionals/character/1300/FireflyB1.ts); every choice Fribbels does not make is marked GUESS.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "119",
+      "name": "Iron Cavalry Against the Scourge"
+    },
+    "notes": "Fribbels simulation() lists Iron Cavalry 4-piece first."
+  },
+  "ornament_set": {
+    "set_id": "316",
+    "name": "Forge of the Kalpagni Lantern",
+    "notes": "Fribbels simulation() lists this ornament only."
+  },
+  "main_stats": {
+    "Body": "ATK%",
+    "Feet": "SPD",
+    "Planar Sphere": "ATK%",
+    "Link Rope": "Break Effect",
+    "notes": "Body, Sphere and Rope are Fribbels' only options. Feet: Fribbels allows ATK% or SPD; GUESS SPD, to reach the SPD target below."
+  },
+  "spd_target": {
+    "value": 150.01,
+    "reason": "GUESS of which breakpoint to aim for (arithmetic is Computed). The countdown (SPD 70) acts at 10000/70 = 142.86 AV. With the Ultimate's +60 SPD and its 100% advance, a fourth action fits before it when 30000/SPD < 142.86, so SPD in the state above 210, out of combat above 150. Ignores countdown delays from Weakness Breaks, which make room for more, and team SPD."
+  },
+  "distributed": {
+    "rolls": {
+      "Break Effect": 10,
+      "ATK%": 8,
+      "ATK": 6
+    },
+    "priority": [
+      "Break Effect",
+      "ATK%",
+      "ATK",
+      "CRIT DMG",
+      "CRIT Rate"
+    ],
+    "notes": "GUESS. Fribbels' weights give Break Effect 1, ATK% and ATK 0.5, CRIT 0 (FireflyB1.ts scoring()). Break Effect to its cap, then ATK% to its cap, then flat ATK (above 1800 ATK it becomes Break Effect). SPD rolls are solved by the loader and come out of the last stats in the priority that have rolls."
+  }
+}

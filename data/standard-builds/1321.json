@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1321",
+  "ability_version": 0,
+  "name": "The Dahlia",
+  "notes": "DRAFT for Smitty to review; every GUESS is a choice Fribbels does not make. Fribbels file: vendor/hsr-optimizer/src/lib/conditionals/character/1300/TheDahlia.ts (simulation() and scoring()). Its sets and main-stat options are used; the single choice among the options, the SPD target and the roll split are guesses.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "119",
+      "name": "Iron Cavalry Against the Scourge"
+    },
+    "notes": "First of simulation().relicSets; Thief of Shooting Meteor is second. GUESS that the first listed is the preferred one. Needs the set 119 module, written separately."
+  },
+  "ornament_set": {
+    "set_id": "316",
+    "name": "Forge of the Kalpagni Lantern",
+    "notes": "First of simulation().ornamentSets. Needs the set 316 module, written separately."
+  },
+  "main_stats": {
+    "Body": "ATK%",
+    "Feet": "SPD",
+    "Planar Sphere": "Fire DMG Boost",
+    "Link Rope": "Break Effect",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG/ATK%, Feet SPD/ATK%, Sphere ATK%/Fire DMG, Rope Break Effect (scoring() also allows an Energy Regeneration Rate rope). GUESS: ATK% body (every one of her multiples is an ATK multiple, and CRIT does nothing for Super Break DMG), SPD boots (scoring() lists only SPD for Feet), Fire DMG sphere."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint 20000/150 = 133.33 SPD, two turns in the first 150 AV cycle. Fribbels gives no SPD target (SPD weight 1 only). Met by the boots, traces, Forge of the Kalpagni Lantern's 6% and the 2 fixed rolls."
+  },
+  "distributed": {
+    "rolls": {
+      "Break Effect": 10,
+      "ATK%": 8,
+      "CRIT Rate": 3,
+      "CRIT DMG": 3
+    },
+    "priority": [
+      "Break Effect",
+      "ATK%",
+      "CRIT Rate",
+      "CRIT DMG",
+      "ATK"
+    ],
+    "notes": "All GUESS. The stats are simulation().substats (BE, ATK%, CR, CD, ATK); Fribbels states no split. Break Effect to its cap of 10 (scoring weight 1), ATK% 8, the rest to CRIT, which her direct hits use."
+  }
+}

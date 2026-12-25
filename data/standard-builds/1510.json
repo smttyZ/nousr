@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1510",
+  "ability_version": 0,
+  "name": "Himeko • Nova",
+  "notes": "DRAFT. Source: Fribbels HimekoNova.ts scoring.simulation() and defaultLightCone (A Star That Lights the Night, 23060). File: vendor/hsr-optimizer/src/lib/conditionals/character/1500/HimekoNova.ts. Set and kit facts from tools/gamedata/lc-text.mjs and kit-text.mjs. Written 2026-12-22; every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "131", "name": "As Navigator Isee Sees It" },
+    "notes": "First-listed relic set in Fribbels: As Navigator Isee Sees It 4-piece."
+  },
+  "ornament_set": {
+    "set_id": "327",
+    "name": "Fallen Star Anchorage",
+    "notes": "First-listed ornament in Fribbels. Its CRIT DMG needs another Trailblaze Companion in the team."
+  },
+  "main_stats": {
+    "Body": "CRIT DMG",
+    "Feet": "SPD",
+    "Planar Sphere": "Fire DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG/ATK%, Feet ATK%/SPD, Sphere ATK%/Fire DMG, Rope ATK% (and Energy Regeneration Rate for scoring parts only). GUESS: Body CRIT DMG, Feet SPD, Sphere Fire DMG."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint: 20000/150 = 133.33 SPD, so 133.34 gives 2 turns in the first 150 AV cycle (src/engine/breakpoints.test.ts). Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 10, "CRIT Rate": 11, "ATK%": 3 },
+    "priority": ["CRIT DMG", "CRIT Rate", "ATK%", "ATK"],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS: the split (not computed with the kernel). CRIT Rate gets the most because the body is CRIT DMG."
+  }
+}

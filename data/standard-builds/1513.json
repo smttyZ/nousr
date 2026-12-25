@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1513",
+  "ability_version": 0,
+  "name": "Aventurine \u2022 Waveflair",
+  "notes": "DRAFT. Source: Fribbels AventurineWaveflair scoring.simulation() for the sets and main-stat options; the choice among them is a damage proxy run through the Fribbels kernel (no teammates, one level 95 enemy, E0, Summer Rides the Surf S1 with both buffs: one Ultimate, 2 Skills, 2 Cheers! and one All In! with 20 Fervor, 60 Certified Banger, 20 Punchline). The proxy has no timing and no energy. Treat every GUESS as open.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "129",
+      "name": "Ever-Glorious Magical Girl"
+    },
+    "notes": "First-listed relic set in Fribbels."
+  },
+  "ornament_set": {
+    "set_id": "325",
+    "name": "Punklorde Stage Zero",
+    "notes": "First-listed ornament in Fribbels."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Quantum DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet SPD/ATK%, Sphere Quantum/ATK%, Rope ERR/ATK%. GUESS: CRIT Rate body (proxy about 3% over CRIT DMG). GUESS: SPD feet over ATK% (Trace B1). GUESS: Quantum sphere (proxy 0.6% over ATK%; only the Skill's and Ultimate's ATK hits read either). GUESS: ATK% rope over Energy Regeneration Rate (proxy about 1.3% more per cast, but it cannot see the extra Ultimates ERR gives)."
+  },
+  "spd_target": {
+    "value": 154.8,
+    "reason": "GUESS. The proxy's best split puts 4 distributed rolls on SPD (Trace B1 turns every point of SPD from 140 into 1% Elation): 116 + 25.032 + 6 x 2.3 = 154.83. In combat with the Ultimate (+30% of 107) and the light cone's Updraft (+24%) that is 212.6, over the 200 SPD of 3 turns in the first 150 AV cycle. Fribbels states only a breakpoint of 140 (Trace B1's threshold), which the SPD boots and the 2 fixed rolls already pass."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 12,
+      "CRIT Rate": 7,
+      "ATK%": 5
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "Proxy at these main stats, with the 2 fixed rolls per substat: CRIT DMG at its cap, CRIT Rate 7 reaches 100% with no teammates, 4 of the ATK% rolls go to SPD to reach the target. GUESS: teammates' CRIT Rate would lower the CRIT Rate share."
+  }
+}

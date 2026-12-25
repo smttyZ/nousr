@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1402",
+  "ability_version": 0,
+  "name": "Aglaea",
+  "notes": "DRAFT. Source: Fribbels Aglaea scoring.simulation() and scoring() (vendor/hsr-optimizer/src/lib/conditionals/character/1400/Aglaea.ts). Biggest guess: SPD boots over ATK% boots, and the split of CRIT rolls. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "123",
+      "name": "Hero of Triumphant Song"
+    },
+    "notes": "First-listed relic set: Hero of Triumphant Song 4-piece (2-piece +12% ATK; with a memosprite on the field +6% SPD, and +30% CRIT DMG for 2 turns when it attacks)."
+  },
+  "ornament_set": {
+    "set_id": "309",
+    "name": "Rutilant Arena",
+    "notes": "Second-listed ornament: Rutilant Arena (+8% CRIT Rate; at 70% CRIT Rate or more +20% Basic ATK and Skill DMG). The first-listed one, The Wondrous BananAmusement Park (318), is refused by its module for a memosprite wearer. GUESS."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Lightning DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet ATK%/SPD, Sphere ATK%/Lightning DMG, Rope ATK%. GUESS: Body CRIT Rate, to reach Rutilant's 70% with few rolls. GUESS: Feet SPD (her ATK in Supreme Stance scales with her SPD and Garmentmaker's, and Fribbels weights SPD 1). GUESS: Sphere Lightning DMG."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS: no SPD breakpoint in her kit text or in Fribbels; SPD boots only."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 12,
+      "CRIT Rate": 8,
+      "ATK%": 4
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS: the split (not optimised): CRIT Rate rolls enough to pass 70% with Rutilant and the CRIT Rate body, CRIT DMG at its cap of 12, the rest ATK%."
+  }
+}

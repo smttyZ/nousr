@@ -112,6 +112,34 @@ describe('a skipped turn that is not Freeze (Sublimation, K29)', () => {
   })
 })
 
+describe('a break that goes on (Thanatoplum Rebloom)', () => {
+  it('the turn passes without an action, the enemy stays broken, and the next turn comes after the delay alone', () => {
+    const { timeline, enemies, run } = setup(generic)
+    const log: string[] = []
+    const at = () => timeline.now.toFixed(2)
+    timeline.bus.on('enemyAttack', () => log.push(`attack ${at()}`))
+    timeline.bus.on('enemyTurnSkipped', (e) => log.push(`${e.reason} ${at()} broken ${enemies.isBroken('enemy1')}`))
+    timeline.bus.on('toughnessRecovered', () => log.push(`recovered ${at()}`))
+    enemies.reduceToughness('enemy1', enemies.maxToughness('enemy1'))
+    let once = false
+    timeline.bus.on('turnStart', () => {
+      if (!once) enemies.extendBreak('enemy1', 0.46)
+      once = true
+    }, { priority: 10 })
+    run(2)
+    const turn = 10_000 / 158.4
+    const times = [turn, turn * 1.46, turn * 2.46].map((x) => x.toFixed(2))
+    expect(log.slice(0, 4)).toEqual([`breakExtended ${times[0]} broken true`, `recovered ${times[1]}`, `attack ${times[1]}`, `attack ${times[2]}`])
+  })
+
+  it('refuses an enemy that is not broken, and a negative delay', () => {
+    const { enemies } = setup(generic)
+    expect(() => enemies.extendBreak('enemy1', 0.1)).toThrow(/not Weakness Broken/)
+    enemies.reduceToughness('enemy1', enemies.maxToughness('enemy1'))
+    expect(() => enemies.extendBreak('enemy1', -0.1)).toThrow(/negative/)
+  })
+})
+
 describe('a single-target attack', () => {
   it('is split across the allies by aggro, and the shares add up to one full hit', () => {
     const { enemies, hits, timeline } = setup(only({ target: 'single', multiplier: 2.5 }))

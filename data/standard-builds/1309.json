@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1309",
+  "ability_version": 0,
+  "name": "Robin",
+  "notes": "DRAFT. Fribbels has no scoring.simulation() for Robin, only a supportSimulation (vendor/hsr-optimizer/src/lib/conditionals/character/1300/Robin.ts). Biggest guess: the ornament. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "two_piece": [
+      { "set_id": "116", "name": "Prisoner in Deep Confinement" },
+      { "set_id": "120", "name": "The Wind-Soaring Valorous" }
+    ],
+    "notes": "Fribbels' first-listed relic pair (supportSimulation.relicSets): 2-piece Prisoner + 2-piece Wind-Soaring, each ATK +12%."
+  },
+  "ornament_set": {
+    "set_id": "312",
+    "name": "Penacony, Land of the Dreams",
+    "notes": "GUESS. Fribbels lists Lushaka, the Sunken Seas first (+12% ATK for the first character in the lineup) and Penacony among its spread of other support ornaments. Penacony is the one the kit task named; its team DMG +10% reaches Physical allies only, so for a team without one Lushaka is the better choice."
+  },
+  "main_stats": {
+    "Body": "ATK%",
+    "Feet": "ATK%",
+    "Planar Sphere": "ATK%",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels supportSimulation parts: Body ATK%, Feet ATK%/SPD, Sphere ATK%, Rope ATK%. GUESS: ATK% boots over SPD boots (ATK is what her Concerto and her Additional DMG scale with). Energy Regeneration Rate rope is in scoring.parts but not in supportSimulation."
+  },
+  "spd_target": {
+    "value": "none",
+    "reason": "GUESS. Robin takes no turns in Concerto, whose countdown has a fixed 90 SPD, and her first turn is advanced 25%. Fribbels lists SPD in her substats with no target."
+  },
+  "distributed": {
+    "rolls": {
+      "ATK%": 4,
+      "ATK": 10,
+      "SPD": 6,
+      "HP%": 2,
+      "Effect RES": 2
+    },
+    "priority": [
+      "ATK",
+      "ATK%",
+      "HP%",
+      "Effect RES"
+    ],
+    "notes": "GUESS throughout; Fribbels' substats are ATK%, ATK, SPD, RES, HP% and buffStat ATK. ATK% is capped at 4 by rule (b) with ATK% on four slots (2 x (6 - 4 other mains)); ATK (flat) is at 10; SPD 6, then survival."
+  }
+}

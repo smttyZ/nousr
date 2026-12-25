@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1225",
+  "ability_version": 0,
+  "name": "Fugue",
+  "notes": "DRAFT. Source: Fribbels Fugue scoring().simulation (vendor/hsr-optimizer/src/lib/conditionals/character/1200/Fugue.ts). Intended light cone: Long Road Leads Home (23035), Fribbels' default. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "111", "name": "Thief of Shooting Meteor" },
+    "notes": "Fribbels' first listed relic set (2 + 2 of Thief of Shooting Meteor, so 4 pieces)."
+  },
+  "ornament_set": {
+    "set_id": "316",
+    "name": "Forge of the Kalpagni Lantern",
+    "notes": "Fribbels' first listed ornament."
+  },
+  "main_stats": {
+    "Body": "ATK%",
+    "Feet": "SPD",
+    "Planar Sphere": "ATK%",
+    "Link Rope": "Break Effect",
+    "notes": "Fribbels: Body CRIT Rate, ATK% or Effect Hit Rate; Feet SPD or ATK%; Sphere ATK% or Fire DMG; Rope Break Effect. GUESS: Body ATK% (debuffs always land, so Effect Hit Rate would add nothing here), Feet SPD, Sphere ATK%."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint 20000/150, two turns in the first cycle. Fribbels states no target. The SPD boots and traces already clear it, so no distributed roll is needed."
+  },
+  "distributed": {
+    "rolls": { "Break Effect": 10, "ATK%": 8, "HP%": 3, "DEF%": 3 },
+    "priority": ["Break Effect", "ATK%", "HP%", "DEF%", "CRIT Rate", "CRIT DMG", "Effect Hit Rate"],
+    "notes": "Break Effect to its cap (it drives Super Break and the 220% trace), then ATK% to its cap. GUESS: the last 6 on HP% and DEF% for survival; no CRIT, since most of her damage is Break and Super Break."
+  }
+}

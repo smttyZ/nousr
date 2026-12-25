@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1304",
+  "ability_version": 0,
+  "name": "Aventurine",
+  "notes": "DRAFT. Source: Fribbels shieldSimulation (no damage simulation). Biggest guesses: the split between DEF and CRIT, and DEF% over CRIT DMG on the Body. Fribbels file: vendor/hsr-optimizer/src/lib/conditionals/character/1300/Aventurine.ts (shieldSimulation, scoring). Facts about set effects and kits come from tools/gamedata/lc-text.mjs --set <id> and kit-text.mjs output. Written 2026-12-22 as a draft for Smitty to review; every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "128",
+      "name": "Self-Enshrouded Recluse"
+    },
+    "notes": "First-listed relic set of the shieldSimulation: Self-Enshrouded Recluse 4-piece (+Shield effect, not modelled; +15% CRIT DMG to allies holding his Shield)."
+  },
+  "ornament_set": {
+    "set_id": "317",
+    "name": "Lushaka, the Sunken Seas",
+    "notes": "First-listed ornament of the shieldSimulation: Lushaka, the Sunken Seas (+5% ERR; +12% ATK to the first character in the lineup when the wearer is not first)."
+  },
+  "main_stats": {
+    "Body": "DEF%",
+    "Feet": "SPD",
+    "Planar Sphere": "DEF%",
+    "Link Rope": "DEF%",
+    "notes": "shieldSimulation: Body DEF%, Feet DEF%/SPD, Sphere DEF%, Rope DEF%. GUESS: SPD on the Feet (for the 133.34 line). The scoring options also allow CRIT Rate or CRIT DMG Body, an Imaginary Sphere and an Energy Regeneration Rope; DEF also gives CRIT Rate through his trace, up to 48% at 4000 DEF."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint: 20000/150 = 133.33 SPD gives 2 turns in the first 150 AV cycle. Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": {
+      "DEF%": 6,
+      "DEF": 10,
+      "CRIT Rate": 4,
+      "CRIT DMG": 4
+    },
+    "priority": [
+      "DEF%",
+      "DEF",
+      "CRIT DMG",
+      "CRIT Rate"
+    ],
+    "notes": "All GUESS. Scoring weights: DEF 1, DEF% 1, SPD 1, CRIT Rate 0.25, CRIT DMG 0.25; the shieldSimulation lists DEF%, DEF, SPD, Effect RES, HP%. DEF% is filled to its cap of 6 (three DEF% main stats), DEF gets 10, and 8 go to CRIT because his Follow-Up ATK, Ultimate and trace CRIT Rate make CRIT the next damage stat. SPD: 106 base + 25.032 + 4.6 (2 fixed rolls) = 135.632 with 0 distributed rolls."
+  }
+}

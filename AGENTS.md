@@ -10,8 +10,8 @@ The five most important rules:
    Options / Recommendation" demo, labelled `[Design · big]` or `[Design · small]`); never choose silently.
 2. **Deterministic expected value, Fribbels as the damage kernel, MIT.** No randomness. Never copy srsim code (it has
    no license); credit MIT sources you port.
-3. **Transcribe from the game's own text** (`node tools/gamedata/kit-text.mjs <id>`, `lc-text.mjs`). Mark readings the
-   text does not settle as `IN-GAME CHECK`, and list what a module leaves out under `NOT MODELLED`.
+3. **Transcribe from the game's own text** (`node tools/gamedata/kit-text.mjs <id>`, `lc-text.mjs`), then its ability scripts where
+   the text is ambiguous (`ability-script.mjs <id>`). Mark readings neither settles as `IN-GAME CHECK`, and list what a module leaves out under `NOT MODELLED`.
 4. **Test your tests:** break the code on purpose and check a test fails. Before a PR run `npm run typecheck`,
    `npm test` and `npm run build`. One topic per PR.
 5. **Label factual claims** as **Recalled**, **Searched** (with a link) or **Computed** (re-runnable). Commit and push

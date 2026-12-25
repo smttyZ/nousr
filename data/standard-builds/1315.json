@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1315",
+  "ability_version": 0,
+  "name": "Boothill",
+  "notes": "DRAFT. Source: Fribbels Boothill scoring simulation (vendor/hsr-optimizer/src/lib/conditionals/character/1300/Boothill.ts). Every GUESS is a choice Fribbels does not make; none was compared with a damage calculation.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "119",
+      "name": "Iron Cavalry Against the Scourge"
+    },
+    "notes": "GUESS: the 4-piece among Boothill.ts's options. Its first-listed option is 2-piece Thief of Shooting Meteor with 2-piece Watchmaker."
+  },
+  "ornament_set": {
+    "set_id": "307",
+    "name": "Talia: Kingdom of Banditry",
+    "notes": "The ornament Boothill.ts lists."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Physical DMG Boost",
+    "Link Rope": "Break Effect",
+    "notes": "Fribbels options: Body CRIT Rate, CRIT DMG or ATK%, Feet SPD, Sphere Physical DMG or ATK%, Rope Break Effect or ATK%. GUESS: Body CRIT Rate and Sphere Physical DMG Boost (first listed), Rope Break Effect."
+  },
+  "spd_target": {
+    "value": 145,
+    "reason": "GUESS: Talia: Kingdom of Banditry's threshold. It also passes the 133.34 turn breakpoint. Fribbels states no SPD target."
+  },
+  "distributed": {
+    "rolls": {
+      "SPD": 4,
+      "Break Effect": 10,
+      "CRIT DMG": 10
+    },
+    "priority": [
+      "Break Effect",
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "Priority is Fribbels' substat list in its order. GUESS: the counts. Break Effect fills its cap of 10 (Rope is Break Effect), CRIT DMG takes the rest, SPD has what 145 needs."
+  }
+}

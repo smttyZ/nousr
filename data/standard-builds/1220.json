@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1220",
+  "ability_version": 0,
+  "name": "Feixiao",
+  "notes": "DRAFT. Source: Fribbels Feixiao scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1200/Feixiao.ts). Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "120", "name": "The Wind-Soaring Valorous" },
+    "notes": "GUESS: the first-listed relic set, The Wind-Soaring Valorous (Fribbels also lists The Ashblazing Grand Duke and Eagle of Twilight Line). Not compared through the kernel."
+  },
+  "ornament_set": {
+    "set_id": "315",
+    "name": "Duran, Dynasty of Running Wolves",
+    "notes": "GUESS: the first-listed ornament. Not compared through the kernel."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Wind DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet ATK%/SPD, Sphere ATK%/Wind DMG, Rope ATK%. GUESS: Body CRIT Rate. GUESS: Feet SPD, following the Acheron and Jing Yuan builds. GUESS: Wind DMG sphere. Rope ATK% is Fribbels' only option."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: the same turn breakpoint as the Acheron and Jing Yuan builds (2 turns in the first cycle)."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 12, "CRIT Rate": 10, "ATK%": 2 },
+    "priority": ["CRIT DMG", "CRIT Rate", "ATK%", "ATK"],
+    "notes": "Fribbels substat list: ATK%, CRIT Rate, CRIT DMG, ATK. GUESS: the split and the priority order. CRIT DMG to its cap, CRIT Rate to its cap with a CRIT Rate body, the rest ATK%."
+  }
+}

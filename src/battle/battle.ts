@@ -6,11 +6,15 @@ import type { Modifier, ModifierSpec } from '../engine/modifiers'
 import { CHANCE_EPSILON } from '../engine/modifiers'
 import { Timeline } from '../engine/timeline'
 import type { EnemyProfile } from '../enemy/profile'
+import { SUPER_BREAK_ABILITY } from '../kernel/types'
 import type { CombatStats, DamageKernel, DamageRequest, DamageResult, ExtraHit, HitResult, InjectedBuff, KernelBuild, KernelTeammate, KernelUnit } from '../kernel/types'
 import type { Kit, KitInstance } from '../kits/kit'
 import type { LevelView } from '../levels/levels'
 import type { RunWarning } from '../run/warnings'
 import type { Condition, Element, Rule } from '../scenario/types'
+import { Dots } from './dots'
+import { AHA, Elation } from './elation'
+import { SuperBreak } from './superBreak'
 import { BREAK_BASE_DELAY, ENTANGLEMENT_DELAY, Enemies, IMPRISONMENT_DELAY, IMPRISONMENT_SLOW } from './enemies'
 import { BASE_AGGRO, Party, removeDownedFromTimeline } from './party'
 
@@ -34,6 +38,7 @@ import { BASE_AGGRO, Party, removeDownedFromTimeline } from './party'
  * Enemy HP (K10): every hit lowers the hit enemy's current HP, which may go below 0.
  */
 
+/** The team's Skill Point limit before any character raises it (`Battle.raiseMaxSkillPoints`). */
 export const MAX_SKILL_POINTS = 5
 
 /** The shared Imprisoned state (K24): a break's Imprisonment, Welt's Ultimate and technique all apply this one modifier. */
@@ -154,6 +159,9 @@ export interface SummonSpec {
  */
 export const UNTARGETABLE_MEMOSPRITES: Set<string> = new Set(['netherwing', 'demiurge'])
 
+/** Whether an action counts as launching a Follow-Up ATK (`Battle.countAsFollowUp`). */
+export type FollowUpRule = (action: Pick<EngineEvents['actionUsed'], 'actor' | 'owner' | 'summon' | 'action' | 'kind'>) => boolean
+
 /**
  * A memosprite (DESIGN.md, K6, second kind): a party member with its own HP and aggro, and, when it has SPD, a unit on the
  * timeline. Its turn is run by the owner's kit through `takeTurn`, never by the policy. What it deals is priced as the owner's
@@ -252,6 +260,11 @@ export type HitPart = HitShape & {
    * target, b every enemy and c the adjacent ones. Left out: 0. Before Weakness Break Efficiency.
    */
   toughness?: number
+  /**
+   * How `toughness` is split over the part's hits, in order, as shares that add up to 1 ([0.3, 0.3, 0.4]). It matters only for Super
+   * Break DMG: when a hit breaks the enemy, the later ones count. Left out: one hit (a bounce: its `hits`, evenly).
+   */
+  toughnessHits?: readonly number[]
   /** Blast only: toughness the adjacent enemies lose (c in the in-game list). Left out: 0. */
   adjacentToughness?: number
   /**
@@ -345,6 +358,7 @@ interface TieRecord {
 }
 
 interface ActionInProgress {
+  actor: UnitId
   serial: number
   at: number
   cycle: number
@@ -357,17 +371,26 @@ interface ActionInProgress {
   miss: Map<UnitId, number>
   /** Per enemy, the probability that NO debuff has landed on it so far in the action (K22). Absent: none applied. */
   debuffMiss: Map<UnitId, number>
+  /** Per attacker and enemy, the toughness taken off while the enemy was already broken (Super Break). */
+  brokenToughness: Map<string, Map<UnitId, number>>
 }
 
 export class Battle {
   readonly timeline = new Timeline()
   readonly party: Party
   readonly enemies: Enemies
+  /** Damage over time, from every kit and light cone (src/battle/dots.ts). */
+  readonly dots = new Dots(this)
+  /** Super Break DMG, for every kit that grants it (src/battle/superBreak.ts). */
+  readonly superBreak = new SuperBreak(this)
+  /** The Elation path's shared rules (src/battle/elation.ts). */
+  readonly elation = new Elation(this)
   readonly members: Member[]
   /** The enemy that single-target and blast attacks aim at: the middle one. */
   readonly primary: UnitId
 
   private skillPointCount: number
+  private readonly skillPointRaises = new Map<string, number>()
   private actionSerial = 0
   private current: ActionInProgress | undefined
   /**
@@ -382,11 +405,18 @@ export class Battle {
   private readonly damageByCycle: number[]
   private readonly damageByMember: Record<string, number> = {}
   private readonly actionLog: EngineEvents['actionUsed'][] = []
+  private readonly followUpRules: FollowUpRule[] = []
   private readonly downed: string[] = []
   private readonly downedAt: { member: string, at: number, cycle: number }[] = []
   private readonly damageByAbility: Record<string, Record<string, number>> = {}
   private readonly tieRecords = new Map<string, TieRecord>()
   private readonly summonMap = new Map<UnitId, SummonSpec>()
+  /** The summon whose turn it is. */
+  private summonActing: SummonSpec | undefined
+  /** The Basic ATK, Skill or other action the policy has a member use now, for `repeatAction`. */
+  private using: { unit: string, action: string, target: UnitId | undefined } | undefined
+  /** The member whose Skill Point costs are waived, during `repeatAction`. */
+  private free: string | undefined
   /** Cyrene's effect per ally (`cyreneEffect`, `setCyreneEffect`). */
   private readonly cyreneEffects = new Map<string, { active: boolean, source: string }>()
   private readonly memospriteMap = new Map<UnitId, MemospriteSpec>()
@@ -446,6 +476,12 @@ export class Battle {
     // when they are asked for state, never while they are created.
     for (const member of this.members) member.equipmentInstances = createEquipment(this, member)
     for (const member of this.members) member.instance = member.kit.create(this, member)
+    // After the kits, so that what they do at the start of an enemy's turn is in place, and after `Enemies` (the toughness refill).
+    this.timeline.bus.on('turnStart', (turn) => {
+      if (this.enemies.has(turn.unit)) this.dots.tick(turn.unit)
+    })
+    // A kit may have raised the Skill Point limit just now, so a start above the usual 5 fits after all.
+    this.skillPointCount = Math.min(setup.start.skillPoints, this.maxSkillPoints)
     // The period last: it may look at every kit and equipment module.
     setup.period?.create(this)
     this.checkPolicy()
@@ -457,13 +493,45 @@ export class Battle {
     return this.skillPointCount
   }
 
-  gainSkillPoints(n: number): void {
-    this.skillPointCount = Math.min(MAX_SKILL_POINTS, this.skillPointCount + n)
+  /** The current limit: 5, plus every raise in place. */
+  get maxSkillPoints(): number {
+    let max = MAX_SKILL_POINTS
+    for (const extra of this.skillPointRaises.values()) max += extra
+    return max
   }
 
-  spendSkillPoints(n: number): void {
-    if (n > this.skillPointCount + 1e-9) throw new Error(`Tried to spend ${n} skill points with ${this.skillPointCount}`)
-    this.skillPointCount = Math.max(0, this.skillPointCount - n)
+  /**
+   * Raises the team's Skill Point limit by `extra` ("While Sparkle is on the battlefield, additionally increases the max number of
+   * Skill Points by 2"). Raises under different keys add up; the same key replaces its own, and 0 takes it back. Points above a
+   * lowered limit are lost, without an event: nobody consumed them.
+   */
+  raiseMaxSkillPoints(key: string, extra: number): void {
+    if (!(extra >= 0)) throw new Error(`Skill Point limit ${key}: the raise must not be negative, got ${extra}`)
+    if (extra === 0) this.skillPointRaises.delete(key)
+    else this.skillPointRaises.set(key, extra)
+    this.skillPointCount = Math.min(this.skillPointCount, this.maxSkillPoints)
+  }
+
+  /** The team recovers `n` Skill Points. `by` is who did it: the actor of the action in progress unless given. Emits `skillPointsChanged`. */
+  gainSkillPoints(n: number, by: UnitId | undefined = this.current?.actor): void {
+    const before = this.skillPointCount
+    this.skillPointCount = Math.min(this.maxSkillPoints, before + n)
+    const amount = this.skillPointCount - before
+    this.emitSkillPoints(amount, before, n - amount, by)
+  }
+
+  /** The team consumes `n` Skill Points. `by` as for `gainSkillPoints`. */
+  spendSkillPoints(n: number, by: UnitId | undefined = this.current?.actor): void {
+    if (this.free !== undefined && by === this.free) return
+    const before = this.skillPointCount
+    if (n > before + 1e-9) throw new Error(`Tried to spend ${n} skill points with ${before}`)
+    this.skillPointCount = Math.max(0, before - n)
+    this.emitSkillPoints(this.skillPointCount - before, before, 0, by)
+  }
+
+  private emitSkillPoints(amount: number, before: number, overflow: number, by: UnitId | undefined): void {
+    if (amount === 0 && !(overflow > 0)) return
+    this.timeline.bus.emit('skillPointsChanged', { ...(by !== undefined && { by }), amount, before, after: this.skillPointCount, overflow })
   }
 
   /** Puts an untargetable summon on the timeline (see `SummonSpec`). */
@@ -630,12 +698,12 @@ export class Battle {
   }
 
   /**
-   * Where the extra hit `id` (an `ExtraHit` a teammate's `teammateState` gives `attacker`, K23) stands in the kernel's
-   * 'EXTRA' hit list for `attacker`, for a part's `hit`. Stops with an error when no teammate gives that hit now.
+   * Where the extra hit `id` (an `ExtraHit` from `attacker`'s own `attackerState`, or one a teammate's `teammateState` gives it, K23)
+   * stands in the kernel's 'EXTRA' hit list for `attacker`, for a part's `hit`. Stops with an error when nothing gives that hit now.
    */
   extraHitIndex(attacker: string, id: string, enemy: UnitId = this.primary): number {
     const index = this.collectExtraHits(this.member(attacker), enemy).findIndex((hit) => hit.id === id)
-    if (index < 0) throw new Error(`No extra hit "${id}" for ${attacker}: no teammate's teammateState gives it in the current state`)
+    if (index < 0) throw new Error(`No extra hit "${id}" for ${attacker}: neither its own attackerState, nor its equipment's, nor a teammate's teammateState gives it in the current state`)
     return index
   }
 
@@ -699,12 +767,28 @@ export class Battle {
   }
 
   /**
+   * "... is considered as launching a Follow-Up ATK": a kit says which actions, its own or its team's, count as one besides those of
+   * kind 'followUp'. Asked once per action, before it starts; the answer is `followUp` on `actionStarted` and `actionUsed`. This is
+   * about launching one. That the DAMAGE counts as Follow-Up DMG is the kernel's side (the ability's damage tags).
+   */
+  countAsFollowUp(rule: FollowUpRule): void {
+    this.followUpRules.push(rule)
+  }
+
+  /**
    * Wraps one Basic ATK, Skill, Ultimate or follow-up. Everything the body does counts as that one
-   * action; `actionUsed` is emitted when it has fully resolved.
+   * action; `actionStarted` is emitted before it and `actionUsed` when it has fully resolved. Nothing happens, `actionPrevented`
+   * aside, when the actor has departed (`Party.setDeparted`): the body is not run.
    */
   performAction(actor: string, action: string, kind: EngineEvents['actionUsed']['kind'], body: () => void): void {
+    // An effect that is not an action (a Zone's trigger) goes on without its owner.
+    if (kind !== 'trigger' && this.party.isDeparted(this.memospriteMap.get(actor)?.owner ?? actor)) {
+      this.timeline.bus.emit('actionPrevented', { actor, action, kind })
+      return
+    }
     const outer = this.current
     const mine: ActionInProgress = {
+      actor,
       serial: ++this.actionSerial,
       at: this.timeline.now,
       cycle: this.timeline.cycle,
@@ -714,12 +798,25 @@ export class Battle {
       debuffed: new Set(),
       miss: new Map(),
       debuffMiss: new Map(),
+      brokenToughness: new Map(),
     }
     const outerReaction = this.reactingTo
     this.current = mine
     this.reactingTo = undefined
+    // Read before the body: a memosprite can leave during its own action (Evey's Dew).
+    const owner = this.memospriteMap.get(actor)?.owner
+    // The summon's own action, not a reaction to it by someone else.
+    const acting = outer === undefined && outerReaction === undefined ? this.summonActing : undefined
+    const summon = acting !== undefined && (actor === acting.id || actor === acting.owner) ? acting.id : undefined
+    const who = { actor, ...(owner !== undefined && { owner }), ...(summon !== undefined && { summon }) }
+    const followUp = kind === 'followUp' || this.followUpRules.some((rule) => rule({ ...who, action, kind }))
     try {
+      this.timeline.bus.emit('actionStarted', { ...who, action, kind, followUp })
       body()
+      // "After ... attacks": once per action, however many attack calls it made, and part of the action.
+      for (const [attacker, enemies] of mine.brokenToughness) {
+        for (const [enemy, amount] of enemies) this.superBreak.resolve({ attacker, actor, enemy }, amount)
+      }
     } finally {
       this.current = outer
       this.reactingTo = outerReaction
@@ -733,12 +830,11 @@ export class Battle {
     }
     const debuffChance: Record<UnitId, number> = {}
     for (const enemy of mine.debuffed) debuffChance[enemy] = Math.min(1, Math.max(0, 1 - (mine.debuffMiss.get(enemy) ?? 1)))
-    const owner = this.memospriteMap.get(actor)?.owner
     const event = {
-      actor,
-      ...(owner !== undefined && { owner }),
+      ...who,
       action,
       kind,
+      followUp,
       serial: mine.serial,
       at: mine.at,
       cycle: mine.cycle,
@@ -884,6 +980,7 @@ export class Battle {
   /** Deals an attack's damage. Returns the total across all enemies. */
   attack(spec: AttackSpec): number {
     const attacker = this.member(spec.attacker)
+    this.timeline.bus.emit('attackStarted', { attacker: spec.attacker, ability: spec.ability, parts: spec.parts })
     const ids = this.enemies.ids
     /** Per enemy: the multiple each kernel hit is asked for, plain and with a debuff-state weight (`HitPart.worldWeight`). */
     interface Asked { plain: number, weighted: Array<{ scaling: number, weight: () => number }> }
@@ -961,6 +1058,8 @@ export class Battle {
     }
 
     const toughness = this.toughnessByEnemy(attacker, spec.parts)
+    const actor = this.current?.actor ?? attacker.key
+    const brokenToughness = new Map<UnitId, number>()
 
     let total = 0
     for (const enemy of ids) {
@@ -998,48 +1097,67 @@ export class Battle {
         }
         this.recordDamage(attacker, enemy, spec.ability, scaling, damage, 1 - missChance(enemy))
       }
-      if (base !== undefined && base > 0) {
+      if (base !== undefined) {
         // Weakness Break Efficiency raises what the attack removes (K7). Toughness vulnerability is not modelled.
-        const removed = base * (1 + (result.stats.breakEfficiency ?? 0))
-        if (this.enemies.reduceToughness(enemy, removed)) total += this.weaknessBreak(attacker, enemy)
+        const efficiency = 1 + (result.stats.breakEfficiency ?? 0)
+        for (const amount of base) {
+          const removed = amount * efficiency
+          if (this.superBreak.counts({ attacker: attacker.key, actor, enemy })) {
+            brokenToughness.set(enemy, (brokenToughness.get(enemy) ?? 0) + removed)
+          }
+          if (this.enemies.reduceToughness(enemy, removed)) total += this.weaknessBreak(attacker, enemy)
+        }
       }
     }
-    this.timeline.bus.emit('attackResolved', { attacker: spec.attacker, ability: spec.ability, parts: spec.parts })
+    if (this.current) {
+      const tally = this.current.brokenToughness.get(attacker.key) ?? new Map<UnitId, number>()
+      for (const [enemy, amount] of brokenToughness) tally.set(enemy, (tally.get(enemy) ?? 0) + amount)
+      this.current.brokenToughness.set(attacker.key, tally)
+    } else {
+      for (const [enemy, amount] of brokenToughness) total += this.superBreak.resolve({ attacker: attacker.key, actor, enemy }, amount)
+    }
+    this.timeline.bus.emit('attackResolved', { attacker: spec.attacker, ability: spec.ability, parts: spec.parts, ...(brokenToughness.size > 0 && { brokenToughness: Object.fromEntries(brokenToughness) }) })
     return total
   }
 
   /**
-   * Per enemy, the base toughness (internal units, before Weakness Break Efficiency) the attack's parts remove.
+   * Per enemy, the base toughness (internal units, before Weakness Break Efficiency) the attack's parts remove, hit by hit.
    * A part removes toughness only from an enemy weak to the attacker's element, unless it ignores weakness;
    * with `weaknesses: 'all'` every element is a weakness (S5). An enemy no part touches has no entry.
    */
-  private toughnessByEnemy(attacker: Member, parts: readonly HitPart[]): Map<UnitId, number> {
-    const out = new Map<UnitId, number>()
+  private toughnessByEnemy(attacker: Member, parts: readonly HitPart[]): Map<UnitId, number[]> {
+    const out = new Map<UnitId, number[]>()
     const { weaknesses } = this.setup
     const ids = this.enemies.ids
-    const add = (enemy: UnitId, amount: number | undefined) => {
+    const add = (enemy: UnitId, amount: number | undefined, shares: readonly number[]) => {
       if (amount === undefined) return
       if (!(amount >= 0)) throw new Error(`${attacker.key} has a part with negative toughness ${amount}`)
-      out.set(enemy, (out.get(enemy) ?? 0) + amount)
+      const hits = out.get(enemy) ?? []
+      for (const share of shares) if (amount * share > 0) hits.push(amount * share)
+      out.set(enemy, hits)
     }
     for (const part of parts) {
+      const shares = part.toughnessHits ?? (part.shape === 'bounce' ? Array.from({ length: part.hits }, () => 1 / part.hits) : [1])
+      if (!shares.every((share) => share >= 0) || Math.abs(shares.reduce((a, b) => a + b, 0) - 1) > 1e-6) {
+        throw new Error(`${attacker.key} has a part whose toughnessHits [${shares.join(', ')}] do not add up to 1`)
+      }
       const weak = part.ignoresWeakness === true || weaknesses === 'all' || weaknesses.includes(attacker.kit.element)
       if (!weak) continue
       switch (part.shape) {
         case 'single':
-          add(part.target ?? this.primary, part.toughness)
+          add(part.target ?? this.primary, part.toughness, shares)
           break
         case 'blast': {
           const target = part.target ?? this.primary
-          add(target, part.toughness)
-          for (const neighbour of this.adjacentEnemies(target)) add(neighbour, part.adjacentToughness)
+          add(target, part.toughness, shares)
+          for (const neighbour of this.adjacentEnemies(target)) add(neighbour, part.adjacentToughness, shares)
           break
         }
         case 'aoe':
-          for (const enemy of ids) add(enemy, part.toughness)
+          for (const enemy of ids) add(enemy, part.toughness, shares)
           break
         case 'bounce':
-          for (const enemy of ids) add(enemy, part.toughness === undefined ? undefined : (part.toughness * part.hits) / ids.length)
+          for (const enemy of ids) add(enemy, part.toughness === undefined ? undefined : (part.toughness * part.hits) / ids.length, shares)
           break
       }
     }
@@ -1095,7 +1213,44 @@ export class Battle {
   }
 
   /**
-   * An enemy has just been broken by `attacker` (K7, K7b). In order: Break DMG, the base delay, the element's
+   * Books Super Break DMG: `units` times the kernel's price for `SUPER_BREAK_UNIT` toughness at 100%, for this attacker against this
+   * enemy as they are now. Called by `SuperBreak.deal`, which kits use.
+   */
+  dealSuperBreak(attackerKey: string, enemy: UnitId, units: number): number {
+    const attacker = this.member(attackerKey)
+    const damage = this.hitsOf(attacker, SUPER_BREAK_ABILITY, this.kernelResult(attacker, enemy))[0]!.damage * units
+    this.recordDamage(attacker, enemy, SUPER_BREAK_ABILITY, 0, damage, 1)
+    return damage
+  }
+
+  /**
+   * Deals `multiple` times `attackerKey`'s own Break DMG to an enemy as an ability's damage, without breaking it ("deals Break DMG
+   * equal to 60% of Rappa's Imaginary Break DMG"): the kernel's BREAK number for the two as they are now, so an enemy that is not
+   * broken takes the 0.9 of its toughness bar. Listed as 'BREAK' like a Weakness Break's damage. Returns the damage.
+   */
+  dealBreakDamage(attackerKey: string, enemy: UnitId, multiple: number): number {
+    if (!(multiple >= 0)) throw new Error(`dealBreakDamage: the multiple must not be negative, got ${multiple}`)
+    if (!this.enemies.has(enemy)) throw new Error(`dealBreakDamage: "${enemy}" is not an enemy`)
+    const attacker = this.member(attackerKey)
+    const damage = this.breakPrice(attacker, enemy) * multiple
+    if (damage > 0) this.recordDamage(attacker, enemy, 'BREAK', 0, damage, 1)
+    return damage
+  }
+
+  /** The kernel's Break DMG for this attacker against this enemy now. */
+  private breakPrice(attacker: Member, enemy: UnitId): number {
+    const result = this.kernelResult(attacker, enemy)
+    const breakHits = result.hits.BREAK
+    if (breakHits === undefined) {
+      throw new Error(
+        `The kernel has no BREAK ability for ${attacker.key}, so its Break DMG cannot be priced (it has: ${Object.keys(result.hits).join(', ')})`,
+      )
+    }
+    return breakHits.reduce((sum, hit) => sum + hit.damage, 0)
+  }
+
+  /**
+   * An enemy has just been broken by `attacker` (K7, K7b). In order: the `weaknessBreaking` event, Break DMG, the base delay, the element's
    * effect, then the `weaknessBroken` event. Returns the Break DMG.
    *
    * Break DMG is the kernel's own BREAK number for this attacker against this enemy, priced with the enemy
@@ -1112,17 +1267,12 @@ export class Battle {
    * The damage-over-time break effects (Shock, Burn, Bleed, Wind Shear) are not modelled at all, not even as debuffs.
    */
   private weaknessBreak(attacker: Member, enemy: UnitId): number {
-    const result = this.kernelResult(attacker, enemy)
-    const breakHits = result.hits.BREAK
-    if (breakHits === undefined) {
-      throw new Error(
-        `The kernel has no BREAK ability for ${attacker.key}, so its Break DMG cannot be priced (it has: ${Object.keys(result.hits).join(', ')})`,
-      )
-    }
-    const damage = breakHits.reduce((sum, hit) => sum + hit.damage, 0)
+    this.timeline.bus.emit('weaknessBreaking', { enemy, attacker: attacker.key })
+    const { stats } = this.kernelResult(attacker, enemy)
+    const damage = this.breakPrice(attacker, enemy)
     this.recordDamage(attacker, enemy, 'BREAK', 0, damage, 1)
 
-    const be = result.stats.BE
+    const be = stats.BE
     this.timeline.delay(enemy, BREAK_BASE_DELAY)
     const element = attacker.kit.element
     switch (element) {
@@ -1239,6 +1389,7 @@ export class Battle {
   // ---------------------------------------------------------------- running
 
   run(): BattleResult {
+    this.elation.start()
     for (const member of this.members) member.instance.onBattleStart?.({ techniques: member.technique ?? this.setup.start.techniques })
     this.ultimateWindow()
     this.timeline.run({ cycles: this.setup.cycles, takeTurn: (turn) => this.takeTurn(turn) })
@@ -1264,11 +1415,22 @@ export class Battle {
       this.ultimateWindow()
       return
     }
+    if (turn.unit === AHA) {
+      this.ultimateWindow()
+      this.elation.takeTurn(turn)
+      this.ultimateWindow()
+      return
+    }
     const summon = this.summonMap.get(turn.unit)
     if (summon) {
       // The owner's kit runs it; no policy rule is read for a summon.
       this.ultimateWindow()
-      if (this.summonMap.has(summon.id)) summon.takeTurn(turn)
+      this.summonActing = summon
+      try {
+        if (this.summonMap.has(summon.id)) summon.takeTurn(turn)
+      } finally {
+        this.summonActing = undefined
+      }
       this.ultimateWindow()
       return
     }
@@ -1289,8 +1451,31 @@ export class Battle {
           `${this.skillPointCount} skill points). Add an unconditional fallback such as a basic attack.`,
       )
     }
-    member.instance.actions[rule.use]!.use(rule.target)
+    this.using = { unit: member.key, action: rule.use, target: rule.target }
+    try {
+      this.actionFor(member, rule.use)!.use(rule.target)
+    } finally {
+      this.using = undefined
+    }
     this.ultimateWindow()
+  }
+
+  /**
+   * Has `unit` use the action it is using on its turn once more, on the same target and at no Skill Point cost (Cerydra's Coup de Main,
+   * from `actionStarted`: the copy comes before the original). It is the kit's own action, so its damage, energy and everything that
+   * reacts to it come with it. The caller must not answer the copy's own `actionStarted`. Returns false when `unit` is not using an
+   * action of its turn (a technique, a follow-up), which cannot be repeated.
+   */
+  repeatAction(unit: string): boolean {
+    const { using, free } = this
+    if (using === undefined || using.unit !== unit) return false
+    this.free = unit
+    try {
+      this.actionFor(this.member(unit), using.action)!.use(using.target)
+    } finally {
+      this.free = free
+    }
+    return true
   }
 
   private ultimateWindow(): void {
@@ -1303,17 +1488,34 @@ export class Battle {
   }
 
   private applies(rule: Rule): boolean {
-    if (this.party.get(rule.unit).downed) return false
+    if (this.party.get(rule.unit).downed || this.party.isDeparted(rule.unit)) return false
     // K36: a rule whose target is downed (or not on the field) does not apply, like an unmet condition.
     if (rule.target !== undefined && !this.onField(rule.target)) return false
-    const action = this.member(rule.unit).instance.actions[rule.use]!
+    const action = this.actionFor(this.member(rule.unit), rule.use)!
     return action.canUse() && rule.when.every((c) => this.holds(c))
   }
 
-  /** An enemy, or an ally that is in the party and not downed. */
+  /**
+   * What `use` names for a member: an action of its own kit, or `<member>.<action>`, one a teammate's kit lends it (`KitInstance.lends`),
+   * which it can use while that teammate is on the field.
+   */
+  private actionFor(member: Member, use: string): { canUse(): boolean, use(target?: string): void } | undefined {
+    const own = member.instance.actions[use]
+    if (own !== undefined) return own
+    const dot = use.indexOf('.')
+    const lender = dot > 0 ? this.members.find((m) => m !== member && m.key === use.slice(0, dot)) : undefined
+    const lent = lender?.instance.lends?.[use.slice(dot + 1)]
+    if (lender === undefined || lent === undefined) return undefined
+    return {
+      canUse: () => this.onField(lender.key) && lent.canUse(member.key),
+      use: (target) => lent.use(member.key, target),
+    }
+  }
+
+  /** An enemy, or an ally that is in the party, not downed and not departed. */
   private onField(target: UnitId): boolean {
     if (this.enemies.has(target)) return true
-    return this.party.has(target) && !this.party.get(target).downed
+    return this.party.has(target) && !this.party.get(target).downed && !this.party.isDeparted(target)
   }
 
   private holds(condition: Condition): boolean {
@@ -1349,9 +1551,10 @@ export class Battle {
     for (const [i, rule] of this.setup.policy.entries()) {
       const member = this.members.find((m) => m.key === rule.unit)
       if (!member) throw new Error(`policy[${i}]: no member "${rule.unit}"`)
-      if (!member.instance.actions[rule.use]) {
+      if (!this.actionFor(member, rule.use)) {
+        const lent = this.members.flatMap((m) => (m === member ? [] : Object.keys(m.instance.lends ?? {}).map((name) => `${m.key}.${name}`)))
         throw new Error(
-          `policy[${i}]: ${rule.unit} has no action "${rule.use}" (it has: ${Object.keys(member.instance.actions).join(', ')})`,
+          `policy[${i}]: ${rule.unit} has no action "${rule.use}" (it has: ${[...Object.keys(member.instance.actions), ...lent].join(', ')})`,
         )
       }
       for (const condition of rule.when) {
@@ -1449,7 +1652,8 @@ export class Battle {
       // Injected buffs (K15a): the attacker's own, then each teammate's that are aimed at the team. A teammate's
       // 'self' buff changes only that teammate, so it does not reach the attacker's damage. Extra hits (K23) are the
       // teammates' gifts to the attacker, merged in the same pass.
-      injectedBuffs.push(...(state.injectedBuffs ?? []))
+      injectedBuffs.push(...(state.injectedBuffs ?? []), ...(gear.injectedBuffs ?? []))
+      extraHits.push(...(state.extraHits ?? []), ...(gear.extraHits ?? []))
       teammates = this.members
         .filter((m) => m !== attacker)
         .map((m) => {
@@ -1457,6 +1661,7 @@ export class Battle {
           injectedBuffs.push(...(own.injectedBuffs ?? []).filter((b) => b.target === 'team'))
           extraHits.push(...(own.extraHits ?? []))
           const worn = teammateEquipmentState(m.equipmentInstances, attacker, enemy, m.key)
+          injectedBuffs.push(...(worn.injectedBuffs ?? []))
           return {
             ...m.kernel.unit,
             ...(own.characterConditionals && { characterConditionals: own.characterConditionals }),
@@ -1482,6 +1687,7 @@ export class Battle {
       ...(gear.setConditionals && { setConditionals: gear.setConditionals }),
       ...(injectedBuffs.length > 0 && { injectedBuffs }),
       ...(extraHits.length > 0 && { extraHits }),
+      ...(this.superBreak.active && { superBreak: true as const }),
       enemy: {
         count: enemyCount,
         level: profile.level,
@@ -1501,14 +1707,16 @@ export class Battle {
     return result
   }
 
-  /** The extra hits the teammates give `attacker` against `enemy` now, in the order a request lists them (K23). */
+  /** The extra hits `attacker` has against `enemy` now, its own and then those the teammates give it, in the order a request lists them (K23). */
   private collectExtraHits(attacker: Member, enemy: UnitId): ExtraHit[] {
     if (this.collectingState) {
-      throw new Error("Battle.extraHitIndex was called while the battle was collecting a kit's teammateState: ask it from an action instead")
+      throw new Error("Battle.extraHitIndex was called while the battle was collecting a kit's attackerState or teammateState: ask it from an action instead")
     }
     this.collectingState = true
     const extraHits: ExtraHit[] = []
     try {
+      extraHits.push(...(attacker.instance.attackerState(enemy).extraHits ?? []))
+      extraHits.push(...(attackerEquipmentState(attacker.equipmentInstances, enemy, attacker.key).extraHits ?? []))
       for (const m of this.members) if (m !== attacker) extraHits.push(...(m.instance.teammateState(attacker, enemy).extraHits ?? []))
     } finally {
       this.collectingState = false
@@ -1520,7 +1728,7 @@ export class Battle {
   private checkExtraHits(attacker: Member, extraHits: readonly ExtraHit[]): void {
     const seen = new Set<string>()
     for (const hit of extraHits) {
-      if (seen.has(hit.id)) throw new Error(`Two teammates give ${attacker.key} an extra hit with the id "${hit.id}": ids must be unique`)
+      if (seen.has(hit.id)) throw new Error(`${attacker.key} has two extra hits with the id "${hit.id}": ids must be unique`)
       seen.add(hit.id)
     }
   }

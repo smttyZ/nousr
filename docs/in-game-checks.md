@@ -217,6 +217,70 @@ Short procedures. Same idea: write down what you see.
     SPD 120.0, and does it follow a temporary SPD buff over 120 (a Messenger Ultimate) and drop when the buff ends? The sim: yes
     at exactly 120, and yes it follows. **Result:**
 
+46. **Pela: does her Ultimate's own damage get Exposed?** Ultimate a clean enemy, then again while Exposed is up; compare non-crit
+    hits. The sim: yes, both the same. **Result:**
+47. **Resolution Shines As Pearls of Sweat with Pela: does the hit that applies Ensnared also get Bash's +20% DMG to debuffed
+    enemies?** Basic a clean enemy, then again before its turn. The sim: no. (That the hit gets the DEF reduction is settled by the
+    ability script, `OnBeforeHit`, 2026-12-22.) **Result:**
+48. **Pela E4: does the Skill's own hit get the -12% Ice RES?** The sim: yes. **Result:**
+49. **Pela's Technique: does its DEF debuff give Acheron a Slashed Dream?** The sim: no. **Result:**
+50. **Jiaoqiu: how long does one Ashen Roast last?** Apply it once and count the Burn ticks and when the icon leaves. The sim: 2 ticks,
+    gone at the start of the enemy's second turn. **Result:** settled by the ability script, 2026-12-22: as the sim.
+51. **Jiaoqiu: do a Skill's or Ultimate's own stacks raise that same hit?** Compare it on a fresh and an already roasted enemy. The
+    sim: no, stacks land after the damage. **Result:**
+52. **Jiaoqiu's Zone: does its stack give Acheron a Slashed Dream?** The sim: yes. (It lands before the enemy's attack: settled by the
+    ability script, 2026-12-22.) **Result:**
+53. **Ashen Roast: one debuff or two?** With Good Night and Sleep Well or Pioneer Diver on an ally, does Ashen Roast plus its Burn
+    count as 1 or 2? The sim: 1. **Result:**
+54. **Those Many Springs.** After one attack on a fresh enemy with Jiaoqiu, is it Unarmored or already Cornered? Do more attacks
+    refresh Cornered's 2 turns? The sim: Cornered, and no. **Result:**
+55. **Elation: does Punchline gained during an Aha Instant survive it?** Use a team where an Elation Skill or an attack inside the
+    Instant gives Punchline, and read the counter just after Aha's turn. The sim: no, only the +1 per Elation character is left.
+    **Result:** settled by the ability script, 2026-12-22: as the sim.
+56. **Mortenax Blade: does his first Ultimate (Fornax Ex Corpore) refill his energy to full?** Watch the bar right
+    after it. The sim: yes, from the game's script; the text does not say it. **Result:**
+57. **Mortenax Blade's Balefire Bind and Acheron:** in his Zone, does an ally's debuffing attack give Acheron 1
+    Slashed Dream or 2? The sim: 2 (the ally's debuff, and the Bind after it). **Result:**
+58. **Mortenax Blade: does Charge stay when the Zone ends?** The sim: yes. **Result:**
+59. **Balefire Bind, his Taunt and Purgatory (Reforged in Hellfire): when do they count down?** The sim: at the end of
+    the enemy's turn. **Result:**
+60. **Ashveil: does a summon's or memosprite's attack on the Bait make her follow up?** For example Lightning-Lord.
+    The sim: yes. **Result:** settled by the ability script, 2026-12-22: as the sim.
+61. **Ashveil E2:** use the enhanced Follow-Up at 18 Gluttony and read the stacks after. The sim: 9. **Result:**
+62. **The Finale of a Lie: does the 4th Follow-Up restart the 3 turns while the buff is still up?** The sim: yes.
+    **Result:**
+63. **Evernight: when Evey uses Dream, Dissolving, as Dew, does losing her HP give 2 more Memoria?** Read the counter
+    just after. The sim: yes, it starts again at 2. **Result:**
+64. **Evernight E6: how is 30% of the Memoria rounded?** The sim: not rounded. **Result:**
+65. **Arcadia of Woven Dreams: does Netherwing count as an ally on the field?** The sim: yes. **Result:**
+66. **Himeko • Nova: is the Assist Skill use one for the whole team, or one per ally?** Use her Skill, then have two
+    allies try it in a row. The sim: one for the team. **Result:**
+67. **Himeko • Nova: which companions give Verdict and which Decimation?** The sim: Trailblazer, Dan Heng and Sunday
+    give Verdict; March 7th, Welt, Himeko and Evernight give Decimation (from a guide, the text names none).
+    **Result:**
+68. **Himeko • Nova: when are her CRIT DMG and RES PEN from the Talent active?** Look at her CRIT DMG before her first
+    Assist Skill and some turns after. The sim: from the first Assist Skill on, for good. **Result:**
+
+69. **An Ultimate that advances its own user by 100%, used in her own turn before she acts.** Try Sushang, Hook or Aglaea: use the Ultimate
+    first, then act. Is she next in the action order again? The sim: no for these three and Imbibitor Lunae's E2 (the advance is lost),
+    yes for Saber. One answer settles all of them. **Result:**
+70. **Himeko: how many Charges does breaking an Elite or Boss give?** Break one with another character and read her Charge. The sim: 1, as the
+    text; the script has a rule that fills all 3. **Result:**
+71. **Two characters Freeze the same enemy** (for example March 7th and Yanqing). How many damage numbers appear at its turn? The sim: two.
+    **Result:**
+72. **Past and Future or But the Battle Isn't Over: who gets the buff** when the action order changes between the Skill and the next turn (an advance
+    in between)? The sim: whoever starts the next turn. The script: whoever was first when the Skill was used. **Result:**
+73. **Ruan Mei: does damage over time tick on the turn that Thanatoplum Rebloom takes from an enemy?** The sim: yes. **Result:**
+74. **Arlan at 50% HP: is his Talent's bonus 36% or 50%?** Compare the non-crit damage with the same hit at full HP. The sim: 36%. **Result:**
+75. **A Max HP buff: does it raise current HP too?** Lynx's Skill on a hurt ally shows it best. The sim: no for Lynx and Bailu, yes for Blade's E4.
+    **Result:**
+76. **Sampo E4 next to Black Swan:** with 5 or more Arcana and no Wind Shear of Sampo's, does his Skill set the Arcana off? The sim: no. **Result:**
+77. **Jingliu: does reaching the Syzygy limit give the DEF ignore,** or only gaining more than fits? The sim: only going past it. **Result:**
+78. **Life Should Be Cast to Flames (Anaxa's light cone): whose turns count down its DEF reduction?** Hit an enemy once, then watch the turns left on
+    its status. The sim: the enemy's, at the end of its turn. **Result:**
+79. **Ninja Record: Sound Hunt: does a teammate's heal give the CRIT DMG,** or only the wearer's own healing? The sim: any heal. **Result:**
+80. **It's Showtime: does a Weakness Break's debuff give a stack of Trick?** The sim: yes. **Result:**
+
 ---
 
 ## Tier 3: everything else
@@ -227,8 +291,11 @@ The rest are smaller or affect teams that aren't the current focus:
 - Every `IN-GAME CHECK` note in the code. List them with:
 
 ```bash
-grep -rn "IN-GAME CHECK" src --include=*.ts
+node tools/in-game-checks.mjs            # how many per character, light cone and set
+node tools/in-game-checks.mjs seele      # the notes for one of them
 ```
+
+There are more than 400; about a fifth only ask when a buff ends. Playing a character anyway? Then ask for that one.
 
 When you get to these, ask Claude to write Tier-1-style steps for whichever ones you want to do. It's better to do that
 when you're about to play than to write all of them now.

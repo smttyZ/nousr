@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1509",
+  "ability_version": 0,
+  "name": "Gilgamesh",
+  "notes": "DRAFT. Source: Fribbels Gilgamesh.ts scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1500/Gilgamesh.ts). Its light cone is I Am As You Behold (23062). Written 2026-12-22 for Smitty to review; every GUESS is a choice Fribbels does not make. Nothing here was compared by damage.",
+  "relic_sets": {
+    "four_piece": { "set_id": "122", "name": "Scholar Lost in Erudition" },
+    "notes": "First-listed relic set in Fribbels' simulation."
+  },
+  "ornament_set": {
+    "set_id": "328",
+    "name": "Cosmic Life Sciences Institute",
+    "notes": "First-listed ornament in Fribbels' simulation. At 360 Max Energy it gives its full 32% DMG."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Lightning DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG/ATK%, Feet ATK%/SPD, Sphere ATK%/Lightning DMG, Rope ATK%. GUESS: all four. CRIT Rate on the Body because B2 and B3 already give +270% CRIT DMG."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS. Turn breakpoint 20000/150 = 133.33 (2 turns in the first cycle). Interest raises his SPD in battle, so this may not be needed. Fribbels states no target."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 11, "CRIT Rate": 10, "SPD": 3 },
+    "priority": ["CRIT DMG", "CRIT Rate", "ATK%", "ATK"],
+    "notes": "Priority is Fribbels' substat list (CRIT DMG, CRIT Rate, ATK%, ATK). GUESS: the split. CRIT Rate 10 is the cap with a CRIT Rate Body. SPD: 3 rolls reach the target before any set or light cone SPD."
+  }
+}

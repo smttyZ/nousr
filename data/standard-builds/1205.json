@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1205",
+  "ability_version": 1,
+  "name": "Blade (Nova Flare, ability version 1)",
+  "notes": "DRAFT for Smitty to review. Source: Fribbels BladeB1 scoring.simulation() (vendor/hsr-optimizer/src/lib/conditionals/character/1200/BladeB1.ts). The roll split was not ranked with the kernel. Every GUESS is a choice Fribbels does not make.",
+  "relic_sets": {
+    "four_piece": { "set_id": "113", "name": "Longevous Disciple" },
+    "notes": "First-listed relic set in Fribbels: Longevous Disciple 4-piece."
+  },
+  "ornament_set": {
+    "set_id": "319",
+    "name": "Bone Collection's Serene Demesne",
+    "notes": "First-listed ornament in Fribbels."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Wind DMG Boost",
+    "Link Rope": "HP%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG/HP%, Feet HP%/SPD, Sphere HP%/Wind DMG, Rope HP%. GUESS: Body CRIT Rate, Feet SPD, Sphere Wind DMG."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: 20000/150 = 133.33 SPD gives 2 turns in the first 150 AV cycle. Fribbels' substat list has no SPD."
+  },
+  "distributed": {
+    "rolls": { "CRIT DMG": 12, "CRIT Rate": 7, "HP%": 5 },
+    "priority": ["CRIT DMG", "CRIT Rate", "HP%", "HP"],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, HP%, HP. GUESS split; the resolver moves rolls to SPD to reach the target."
+  }
+}

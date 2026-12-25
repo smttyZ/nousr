@@ -6,6 +6,86 @@ import { Hyacine } from './hyacine'
 import { DanHengPT } from './danHengPT'
 import { FuXuan } from './fuXuan'
 import { JingYuan } from './jingYuan'
+import { Jiaoqiu } from './jiaoqiu'
+import { HimekoNova } from './himekoNova'
+import { MortenaxBlade } from './mortenaxBlade'
+import { Ashveil } from './ashveil'
+import { Evernight } from './evernight'
+import { YaoGuang } from './yaoGuang'
+import { Sparxie } from './sparxie'
+import { Evanescia } from './evanescia'
+import { SilverWolfLv999 } from './silverWolfLv999'
+import { Phainon } from './phainon'
+import { Cerydra } from './cerydra'
+import { Hysilens } from './hysilens'
+import { Cipher } from './cipher'
+import { AventurineWaveflair } from './aventurineWaveflair'
+import { AeonAha } from './aeonAha'
+import { Pearl } from './pearl'
+import { Mydei } from './mydei'
+import { Aglaea } from './aglaea'
+import { TheDahlia } from './theDahlia'
+import { Rappa } from './rappa'
+import { Firefly } from './firefly'
+import { Fugue } from './fugue'
+import { TrailblazerElation, TrailblazerElationStelle } from './trailblazerElation'
+import { Gilgamesh } from './gilgamesh'
+import { RinTohsaka } from './rinTohsaka'
+import { Archer } from './archer'
+import { Saber } from './saber'
+import { Jade } from './jade'
+import { Misha } from './misha'
+import { Robin } from './robin'
+import { TrailblazerHarmony, TrailblazerHarmonyStelle } from './trailblazerHarmony'
+import { Serval } from './serval'
+import { Boothill } from './boothill'
+import { TrailblazerRemembrance, TrailblazerRemembranceStelle } from './trailblazerRemembrance'
+import { BlackSwan } from './blackSwan'
+import { Sampo } from './sampo'
+import { Sparkle } from './sparkle'
+import { Hanya } from './hanya'
+import { DrRatio } from './drRatio'
+import { Moze } from './moze'
+import { Aventurine } from './aventurine'
+import { Gepard } from './gepard'
+import { RuanMei } from './ruanMei'
+import { Asta } from './asta'
+import { Argenti } from './argenti'
+import { TrailblazerDestruction, TrailblazerDestructionStelle } from './trailblazerDestruction'
+import { Gallagher } from './gallagher'
+import { Lingsha } from './lingsha'
+import { March7thHunt } from './march7thHunt'
+import { TrailblazerPreservation, TrailblazerPreservationStelle } from './trailblazerPreservation'
+import { Yunli } from './yunli'
+import { Clara } from './clara'
+import { Feixiao } from './feixiao'
+import { Topaz } from './topaz'
+import { Kafka } from './kafka'
+import { Guinaifen } from './guinaifen'
+import { Luka } from './luka'
+import { Xueyi } from './xueyi'
+import { Hook } from './hook'
+import { Huohuo } from './huohuo'
+import { Natasha } from './natasha'
+import { ImbibitorLunae } from './imbibitorLunae'
+import { DanHeng } from './danHeng'
+import { Seele } from './seele'
+import { Sushang } from './sushang'
+import { Luocha } from './luocha'
+import { Bailu } from './bailu'
+import { Lynx } from './lynx'
+import { Bronya } from './bronya'
+import { Tingyun } from './tingyun'
+import { Yukong } from './yukong'
+import { Jingliu } from './jingliu'
+import { Blade } from './blade'
+import { Yanqing } from './yanqing'
+import { March7th } from './march7th'
+import { Arlan } from './arlan'
+import { Himeko } from './himeko'
+import { Herta } from './herta'
+import { Qingque } from './qingque'
+import { Pela } from './pela'
 import { RobinSummeretto } from './robinSummeretto'
 import { SilverWolf } from './silverWolf'
 import { Sunday } from './sunday'
@@ -68,6 +148,93 @@ export const KITS: ReadonlyMap<string, RegisteredKit> = new Map(
     // kit (K28); The Herta aims her Enhanced Skill at the most Interpretation (K30).
     { name: 'The Herta', kit: TheHerta },
     { name: 'Anaxa', kit: Anaxa },
+    // Reviewed 2026-12-22. Readings awaiting an in-game check are marked IN-GAME CHECK.
+    { name: 'Pela', kit: Pela },
+    { name: 'Jiaoqiu', kit: Jiaoqiu },
+    // From version 4.7 backwards.
+    { name: 'Himeko • Nova', kit: HimekoNova },
+    { name: 'Mortenax Blade', kit: MortenaxBlade },
+    { name: 'Ashveil', kit: Ashveil },
+    { name: 'Evernight', kit: Evernight },
+    { name: 'Yao Guang', kit: YaoGuang },
+    { name: 'Sparxie', kit: Sparxie },
+    { name: 'Evanescia', kit: Evanescia },
+    { name: 'Silver Wolf LV.999', kit: SilverWolfLv999 },
+    { name: 'Phainon', kit: Phainon },
+    { name: 'Cerydra', kit: Cerydra },
+    { name: 'Hysilens', kit: Hysilens },
+    { name: 'Cipher', kit: Cipher },
+    { name: 'Aventurine • Waveflair', kit: AventurineWaveflair },
+    { name: 'Aeon ★ Aha', kit: AeonAha },
+    { name: 'Pearl', kit: Pearl },
+    { name: 'Trailblazer • Elation', kit: TrailblazerElation },
+    { name: 'Trailblazer • Elation', kit: TrailblazerElationStelle },
+    { name: 'Mydei', kit: Mydei },
+    { name: 'Aglaea', kit: Aglaea },
+    { name: 'The Dahlia', kit: TheDahlia },
+    { name: 'Rappa', kit: Rappa },
+    { name: 'Firefly', kit: Firefly },
+    { name: 'Fugue', kit: Fugue },
+    { name: 'Gilgamesh', kit: Gilgamesh },
+    { name: 'Rin Tohsaka', kit: RinTohsaka },
+    { name: 'Archer', kit: Archer },
+    { name: 'Saber', kit: Saber },
+    { name: 'Jade', kit: Jade },
+    { name: 'Misha', kit: Misha },
+    { name: 'Robin', kit: Robin },
+    { name: 'Trailblazer • Harmony', kit: TrailblazerHarmony },
+    { name: 'Trailblazer • Harmony', kit: TrailblazerHarmonyStelle },
+    { name: 'Serval', kit: Serval },
+    { name: 'Boothill', kit: Boothill },
+    { name: 'Trailblazer • Remembrance', kit: TrailblazerRemembrance },
+    { name: 'Trailblazer • Remembrance', kit: TrailblazerRemembranceStelle },
+    { name: 'Black Swan', kit: BlackSwan },
+    { name: 'Sampo', kit: Sampo },
+    { name: 'Sparkle', kit: Sparkle },
+    { name: 'Hanya', kit: Hanya },
+    { name: 'Dr. Ratio', kit: DrRatio },
+    { name: 'Moze', kit: Moze },
+    { name: 'Aventurine', kit: Aventurine },
+    { name: 'Gepard', kit: Gepard },
+    { name: 'Ruan Mei', kit: RuanMei },
+    { name: 'Asta', kit: Asta },
+    { name: 'Argenti', kit: Argenti },
+    { name: 'Trailblazer • Destruction', kit: TrailblazerDestruction },
+    { name: 'Trailblazer • Destruction', kit: TrailblazerDestructionStelle },
+    { name: 'Gallagher', kit: Gallagher },
+    { name: 'Lingsha', kit: Lingsha },
+    { name: 'March 7th • The Hunt', kit: March7thHunt },
+    { name: 'Trailblazer • Preservation', kit: TrailblazerPreservation },
+    { name: 'Trailblazer • Preservation', kit: TrailblazerPreservationStelle },
+    { name: 'Yunli', kit: Yunli },
+    { name: 'Clara', kit: Clara },
+    { name: 'Feixiao', kit: Feixiao },
+    { name: 'Topaz & Numby', kit: Topaz },
+    { name: 'Kafka', kit: Kafka },
+    { name: 'Guinaifen', kit: Guinaifen },
+    { name: 'Luka', kit: Luka },
+    { name: 'Xueyi', kit: Xueyi },
+    { name: 'Hook', kit: Hook },
+    { name: 'Huohuo', kit: Huohuo },
+    { name: 'Natasha', kit: Natasha },
+    { name: 'Dan Heng • Imbibitor Lunae', kit: ImbibitorLunae },
+    { name: 'Dan Heng', kit: DanHeng },
+    { name: 'Seele', kit: Seele },
+    { name: 'Sushang', kit: Sushang },
+    { name: 'Luocha', kit: Luocha },
+    { name: 'Bailu', kit: Bailu },
+    { name: 'Lynx', kit: Lynx },
+    { name: 'Bronya', kit: Bronya },
+    { name: 'Tingyun', kit: Tingyun },
+    { name: 'Yukong', kit: Yukong },
+    { name: 'Jingliu', kit: Jingliu },
+    { name: 'Blade', kit: Blade },
+    { name: 'Yanqing', kit: Yanqing },
+    { name: 'March 7th', kit: March7th },
+    { name: 'Arlan', kit: Arlan },
+    { name: 'Himeko', kit: Himeko },
+    { name: 'Herta', kit: Herta },
+    { name: 'Qingque', kit: Qingque },
   ].map((entry): [string, RegisteredKit] => [entry.kit.characterId, entry]),
 )
 

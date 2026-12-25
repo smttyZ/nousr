@@ -70,6 +70,21 @@ describe('buildResult', () => {
     }
   })
 
+  it('keeps a trigger in the log and out of every action count', () => {
+    const { scenario, runs } = runFake()
+    const before = build({ runs, scenario }).runs[0]!
+    // Turn the run's first action into a trigger: the log keeps it, its member's count loses it, nothing else moves.
+    const first = runs[0]!.result.actions[0]!
+    const kind = first.kind as 'basic' | 'skill' | 'ultimate'
+    first.kind = 'trigger'
+    const result = build({ runs, scenario })
+    const after = result.runs[0]!
+    expect(after.actions![0]!.kind).toBe('trigger')
+    expect(after.actions).toHaveLength(before.actions!.length)
+    expect(after.by_member[0]!.actions).toEqual({ ...before.by_member[0]!.actions, [kind]: before.by_member[0]!.actions[kind] - 1 })
+    expect(resultProblems(result)).toEqual([])
+  })
+
   it('counts actions by kind per member and lists members in team order', () => {
     const pair = build().runs.find((r) => r.team === 'pair' && r.enemy_count === 1)!
     expect(pair.by_member.map((m) => m.member)).toEqual(['striker', 'cas'])

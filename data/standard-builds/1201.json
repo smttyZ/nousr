@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/standard-build.schema.json",
+  "format": "nousr-standard-build",
+  "version": 1,
+  "game_version": "4.7",
+  "character": "1201",
+  "ability_version": 0,
+  "name": "Qingque",
+  "notes": "DRAFT. Source: Fribbels Qingque.ts scoring.simulation(); every GUESS is a choice Fribbels does not make. Light cone for it: Today Is Another Peaceful Day (21034), her Fribbels default.",
+  "relic_sets": {
+    "four_piece": {
+      "set_id": "122",
+      "name": "Scholar Lost in Erudition"
+    },
+    "notes": "First-listed relic set in the simulation."
+  },
+  "ornament_set": {
+    "set_id": "309",
+    "name": "Rutilant Arena",
+    "notes": "First-listed ornament set in the simulation."
+  },
+  "main_stats": {
+    "Body": "CRIT Rate",
+    "Feet": "SPD",
+    "Planar Sphere": "Quantum DMG Boost",
+    "Link Rope": "ATK%",
+    "notes": "Fribbels options: Body CRIT Rate/CRIT DMG, Feet ATK%/SPD, Sphere ATK%/Quantum DMG, Rope ATK%. GUESS: Body CRIT Rate, Feet SPD, Sphere Quantum DMG."
+  },
+  "spd_target": {
+    "value": 133.34,
+    "reason": "GUESS: 2 turns in the first 150 AV cycle. 98 base + 25.032 (boots) + 4.6 (2 fixed rolls) = 127.632; 3 rolls of 2.3 make 134.532."
+  },
+  "distributed": {
+    "rolls": {
+      "CRIT DMG": 10,
+      "CRIT Rate": 9,
+      "ATK%": 2,
+      "SPD": 3
+    },
+    "priority": [
+      "CRIT DMG",
+      "CRIT Rate",
+      "ATK%",
+      "ATK"
+    ],
+    "notes": "Fribbels substat list: CRIT DMG, CRIT Rate, ATK%, ATK. GUESS: the split was not scored with Fribbels or the kernel. Fribbels has no SPD substat; the 3 SPD rolls are for spd_target. 9 CRIT Rate rolls keep Rutilant Arena above 70%."
+  }
+}

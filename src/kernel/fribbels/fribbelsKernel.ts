@@ -13,6 +13,7 @@ import { generateContext } from '../../../vendor/hsr-optimizer/src/lib/optimizat
 import type { ActionModifier } from '../../../vendor/hsr-optimizer/src/lib/optimization/context/calculateActions'
 import { HitDefinitionBuilder } from '../../../vendor/hsr-optimizer/src/lib/conditionals/hitDefinitionBuilder'
 import { characterOptionMapping } from '../../../vendor/hsr-optimizer/src/lib/conditionals/resolver/characterConditionalsResolver'
+import { LightConeConditionalsResolver } from '../../../vendor/hsr-optimizer/src/lib/conditionals/resolver/lightConeConditionalsResolver'
 import { AToHKey, StatKey } from '../../../vendor/hsr-optimizer/src/lib/optimization/engine/config/keys'
 import { Source } from '../../../vendor/hsr-optimizer/src/lib/optimization/buffSource'
 import { DamageTag, ElementTag, TargetTag } from '../../../vendor/hsr-optimizer/src/lib/optimization/engine/config/tag'
@@ -26,7 +27,8 @@ import { useScoringStore } from '../../../vendor/hsr-optimizer/src/lib/stores/sc
 import { getGameMetadata } from '../../../vendor/hsr-optimizer/src/lib/state/gameMetadata'
 import { Metadata } from '../../../vendor/hsr-optimizer/src/lib/state/metadataInitializer'
 import type { CharacterId } from '../../../vendor/hsr-optimizer/src/types/character'
-import type { HealTallyHit, Hit } from '../../../vendor/hsr-optimizer/src/types/hitConditionalTypes'
+import type { CharacterConditionalsController, ContentItem } from '../../../vendor/hsr-optimizer/src/types/conditionals'
+import type { ElationHit, HealTallyHit, Hit } from '../../../vendor/hsr-optimizer/src/types/hitConditionalTypes'
 import type { Form, Teammate } from '../../../vendor/hsr-optimizer/src/types/form'
 import type { LightConeId } from '../../../vendor/hsr-optimizer/src/types/lightCone'
 import type {
@@ -35,6 +37,7 @@ import type {
   ConditionalValues,
   DamageRequest,
   DamageResult,
+  CopiedExtraHit,
   ExtraHit,
   HitResult,
   InjectedBuff,
@@ -46,7 +49,7 @@ import type {
   KernelUnit,
   ScenarioKernel,
 } from '../types'
-import { EXTRA_ABILITY, isScannedBuild } from '../types'
+import { EXTRA_ABILITY, SUPER_BREAK_ABILITY, isScannedBuild } from '../types'
 import { scannedRelicsByPart, scanSourceInfo } from './scannedRelics'
 
 let metadataReady = false
@@ -58,6 +61,8 @@ export class FribbelsKernel implements ScenarioKernel {
     // Loads Fribbels' game data and character/light cone registries. Process-wide, so do it once.
     if (!metadataReady) {
       Metadata.initialize()
+      liftUncappedSliders()
+    correctElements()
       metadataReady = true
     }
   }
@@ -144,7 +149,7 @@ export class FribbelsKernel implements ScenarioKernel {
     if (enemy.weaknessBroken !== undefined) form.enemyWeaknessBroken = enemy.weaknessBroken
 
     const { x, actionDamage, context, extra } = simulate(
-      form, request.build, request.injectedBuffs, request.extraHits, request.attacker.characterId, [request.attacker, ...request.teammates],
+      form, request.build, request.injectedBuffs, request.extraHits, request.attacker.characterId, [request.attacker, ...request.teammates], request.superBreak,
     )
 
     // x is a buffer Fribbels reuses on the next run, so copy the numbers out now.
@@ -162,12 +167,14 @@ export class FribbelsKernel implements ScenarioKernel {
       OHB: x.a[StatKey.OHB]!,
       // Weakness Break Efficiency as a fraction, which the runner multiplies an attack's toughness damage by (K7).
       breakEfficiency: x.a[StatKey.BREAK_EFFICIENCY_BOOST]!,
+      ELATION: x.a[StatKey.ELATION]!,
+      SHARED_ELATION: x.a[StatKey.UNCONVERTIBLE_ELATION_BUFF]!,
     }
     const damage: Record<string, number> = {}
     for (const [ability, value] of Object.entries(actionDamage ?? {})) {
       damage[ability] = value ?? 0
     }
-    const extraHitObjects = new Set<Hit>(extra.hits)
+    const extraHitObjects = new Set<Hit>(extra.superBreak ? [...extra.hits, extra.superBreak] : extra.hits)
 
     // Every hit of every default action. Fribbels evaluates each hit on its own and stores the number
     // in a register (simulateBuild.ts: x.setHitRegisterValue); read them here. Two default actions of
@@ -178,17 +185,28 @@ export class FribbelsKernel implements ScenarioKernel {
       for (const hit of action.hits ?? []) {
         // An extra hit rides on a host action of Fribbels' (see `extraHitModifier`) and is reported as ability EXTRA below.
         if (extraHitObjects.has(hit)) continue
-        const scaling = hitScaling(hit)
+        const scaling = hitScaling(hit, stats)
         const output = hitOutput(hit)
         list.push({ damage: x.getHitRegisterValue(hit.registerIndex), ...(output !== undefined && { output }), ...(scaling !== undefined && { scaling }) })
       }
     }
     if (extra.hits.length > 0) {
-      hits[EXTRA_ABILITY] = extra.hits.map((hit) => {
-        const scaling = hitScaling(hit)
-        return { damage: x.getHitRegisterValue(hit.registerIndex), ...(scaling !== undefined && { scaling }) }
+      hits[EXTRA_ABILITY] = extra.hits.map((hit, i) => {
+        const scaling = hitScaling(hit, stats)
+        // A flat hit is priced as a multiple of its owner's Max HP (Fribbels has no flat damage), and that HP divided out again.
+        const wanted = request.extraHits![i]!
+        const owner = hit.scalingEntity ?? hit.sourceEntity
+        const base = 'scalingStat' in wanted && wanted.scalingStat === 'FLAT' ? (owner ? x.getActionValue(StatKey.HP, owner) : stats.HP) : 1
+        return { damage: x.getHitRegisterValue(hit.registerIndex) / base, ...(scaling !== undefined && { scaling }) }
       })
       damage[EXTRA_ABILITY] = hits[EXTRA_ABILITY].reduce((sum, hit) => sum + hit.damage, 0)
+    }
+    if (extra.superBreak) {
+      if (x.a[StatKey.SUPER_BREAK_MODIFIER] !== 0) {
+        throw new Error("Fribbels' own Super Break switch is on for this request: a kit must keep it off and use `battle.superBreak`, or the damage counts twice")
+      }
+      damage[SUPER_BREAK_ABILITY] = x.getHitRegisterValue(extra.superBreak.registerIndex)
+      hits[SUPER_BREAK_ABILITY] = [{ damage: damage[SUPER_BREAK_ABILITY] }]
     }
     return { damage, hits, stats }
   }
@@ -214,26 +232,33 @@ function hitOutput(hit: Hit): HitResult['output'] {
 
 /**
  * The multiple of ATK, HP and DEF Fribbels multiplies this hit by (damageCalculator.ts,
- * calculateInitialDamage), with the tick coefficient Additional DMG hits carry. Only the Crit and
- * Additional damage functions are priced this way. A hit that adds a Break Effect or Elation term to
- * its ATK multiple, or that is not damage, has no plain multiple: undefined.
+ * calculateInitialDamage), with the tick coefficient Additional DMG and DoT hits carry. Only the Crit,
+ * Additional and DoT damage functions are priced this way. A hit that adds a share of Break Effect or Elation to its ATK
+ * multiple (Sparxie's Ultimate: 60% of her Elation + 50%) has the multiple it comes to now; a kit works out the same one from
+ * `Battle.combatStats`. A hit that is not damage has none: undefined.
  */
-function hitScaling(hit: Hit): number | undefined {
+function hitScaling(hit: Hit, stats: CombatStats): number | undefined {
   if (hit.outputTag !== OutputTag.DAMAGE) return undefined
   let tick = 1
+  let fromStats = 0
   if (hit.damageFunctionType === DamageFunctionType.Crit) {
-    if (hit.beScaling != null || hit.elationAtkScaling != null) return undefined
-  } else if (hit.damageFunctionType === DamageFunctionType.Additional) {
+    if (hit.beScaling != null) fromStats += hit.beScaling * Math.min(hit.beCap ?? Infinity, stats.BE)
+    if (hit.elationAtkScaling != null) fromStats += hit.elationAtkScaling * stats.ELATION!
+  } else if (hit.damageFunctionType === DamageFunctionType.Additional || hit.damageFunctionType === DamageFunctionType.Dot) {
+    // A DoT hit (Jiaoqiu's Ashen Roast) is a plain multiple too (DotDamageFunction); its effect chance factor stays in `damage`.
     tick = hit.tickCoefficient ?? 1
   } else if (hit.damageFunctionType === DamageFunctionType.HealTally) {
     // Damage = a referenced heal hit's value x healTallyScaling x the damage multipliers (Fribbels'
     // HealTallyDamageFunction, damageCalculator.ts ~725-745). Its multiple is healTallyScaling, so damage per
     // unit is the referenced heal value with this hit's multipliers (Hyacine's Little Ica, Rainclouds).
     return (hit as HealTallyHit).healTallyScaling
+  } else if (hit.damageFunctionType === DamageFunctionType.Elation) {
+    // Elation DMG scales with no stat: its multiple is of a constant of the character's level (ElationDamageFunction).
+    return (hit as ElationHit).elationScaling
   } else {
     return undefined
   }
-  return ((hit.atkScaling ?? 0) + (hit.hpScaling ?? 0) + (hit.defScaling ?? 0)) * tick
+  return ((hit.atkScaling ?? 0) + fromStats + (hit.hpScaling ?? 0) + (hit.defScaling ?? 0)) * tick
 }
 
 /**
@@ -249,10 +274,11 @@ function simulate(
   extraHits?: readonly ExtraHit[],
   characterId?: string,
   units: readonly KernelUnit[] = [],
+  superBreak = false,
 ) {
   const extra: ExtraHitSlot = { hits: [] }
-  const context = withTraceOverrides(units, () => extraHits !== undefined && extraHits.length > 0
-    ? withExtraHits(characterId!, extraHits, extra, () => generateContext(form))
+  const context = withTraceOverrides(units, () => superBreak || (extraHits !== undefined && extraHits.length > 0)
+    ? withExtraHits(characterId!, extraHits ?? [], extra, () => generateContext(form), superBreak)
     : generateContext(form))
   injectBuffs(context, injectedBuffs ?? [])
   if (isScannedBuild(build)) {
@@ -289,6 +315,38 @@ function withTraceOverrides<T>(units: readonly KernelUnit[], run: () => T): T {
 /** The extra hits as Fribbels hit objects, in the request's order, once `generateContext` has built them. */
 interface ExtraHitSlot {
   hits: Hit[]
+  /** The Super Break hit, when the request asks for it. */
+  superBreak?: Hit
+}
+
+/** A Super Break hit of 10 toughness (Fribbels' unit) at 100%. The toughness is `fixed`: the battle's has Break Efficiency in it already. */
+function superBreakHit(element: ElementTag): Hit {
+  const hit = HitDefinitionBuilder.standardSuperBreak(element).recorded(false).build() as Hit
+  return Object.assign(hit, { extraSuperBreakModifier: 1, referenceHit: { toughnessDmg: 0, fixedToughnessDmg: 10 } })
+}
+
+/** The hit a `CopiedExtraHit` asks for, from the hit it copies (`template`), before Fribbels numbers the hits. */
+function copiedHit(wanted: CopiedExtraHit, template: Hit | undefined): Hit {
+  const name = `Extra hit "${wanted.id}"`
+  const from = `${wanted.copyOf.ability} hit ${wanted.copyOf.hit}`
+  if (template === undefined) throw new Error(`${name}: ${from} does not exist`)
+  if (template.outputTag !== OutputTag.DAMAGE) throw new Error(`${name}: ${from} is not a damage hit`)
+  const scaling = {
+    atkScaling: wanted.scalingStat === 'ATK' ? wanted.multiple : 0,
+    hpScaling: wanted.scalingStat === 'HP' || wanted.scalingStat === 'FLAT' ? wanted.multiple : 0,
+    defScaling: wanted.scalingStat === 'DEF' ? wanted.multiple : 0,
+  }
+  if (wanted.damageType === 'SAME') {
+    if (template.damageFunctionType !== DamageFunctionType.Crit) throw new Error(`${name}: ${from} is not a direct damage hit, so its damage cannot be added to`)
+    const { beScaling: _be, beCap: _cap, elationAtkScaling: _elation, ...rest } = template as Hit & Record<string, unknown>
+    return { ...rest, ...scaling, toughnessDmg: 0, recorded: false } as unknown as Hit
+  }
+  const hit = HitDefinitionBuilder.standardAdditional().damageElement(template.damageElement).recorded(false).build() as Hit
+  return Object.assign(hit, scaling, {
+    damageType: DamageTag.ADDITIONAL | (template.damageType & DamageTag.MEMO),
+    ...(template.sourceEntity !== undefined && { sourceEntity: template.sourceEntity }),
+    ...(template.scalingEntity !== undefined && { scalingEntity: template.scalingEntity }),
+  })
 }
 
 const EXTRA_HIT_ELEMENTS: Record<string, ElementTag> = {
@@ -299,6 +357,32 @@ const EXTRA_HIT_ELEMENTS: Record<string, ElementTag> = {
   Wind: ElementTag.Wind,
   Quantum: ElementTag.Quantum,
   Imaginary: ElementTag.Imaginary,
+}
+
+/**
+ * Characters whose hits Fribbels gives another element than the game does. Trailblazer (Preservation) deals Fire DMG in the text and
+ * the ability script; Fribbels' file has `ElementTag.Physical`, so a Fire DMG Boost sphere did nothing for him and a Physical one
+ * counted. Of all its character files this is the only such one (searched at 31644d9). Take the
+ * entry out once Fribbels has it right.
+ */
+const ELEMENT_CORRECTIONS: Record<string, ElementTag> = { 8003: ElementTag.Fire, 8004: ElementTag.Fire }
+
+/** Process-wide, once, like `liftUncappedSliders`. */
+function correctElements(): void {
+  for (const [id, element] of Object.entries(ELEMENT_CORRECTIONS)) {
+    const original = characterOptionMapping[id as CharacterId]
+    characterOptionMapping[id as CharacterId] = (eidolon, withContent, ex) => {
+      const controller = original(eidolon, withContent, ex)
+      return {
+        ...controller,
+        actionDefinition: (action, context) => {
+          const abilities = controller.actionDefinition(action, context)
+          for (const { hits } of Object.values(abilities)) for (const hit of hits ?? []) (hit as { damageElement: ElementTag }).damageElement = element
+          return abilities
+        },
+      }
+    }
+  }
 }
 
 /**
@@ -313,21 +397,31 @@ const EXTRA_HIT_ELEMENTS: Record<string, ElementTag> = {
  * kind BREAK (the last default action when there is none): of Fribbels' actions that is the one least likely to carry buffs
  * the damage should not get (its action-level buffs are Break's). The hit is `recorded(false)`, so the host action's own
  * total in `damage` does not change, and the adapter takes it out of the host's hit list and reports it as ability EXTRA.
+ * A `CopiedExtraHit` sits on the ability it copies from instead (`copiedHit`).
  */
-function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], slot: ExtraHitSlot, run: () => T): T {
+function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], slot: ExtraHitSlot, run: () => T, superBreak: boolean): T {
   const ids = new Set<string>()
   for (const hit of extraHits) {
     const name = `Extra hit "${hit.id}"`
     if (ids.has(hit.id)) throw new Error(`${name}: the id is used twice in one request`)
     ids.add(hit.id)
-    if (hit.damageType !== 'ADDITIONAL') throw new Error(`${name}: damage type must be 'ADDITIONAL', got ${String(hit.damageType)}`)
-    if (hit.scalingStat !== 'ATK' && hit.scalingStat !== 'HP' && hit.scalingStat !== 'DEF') {
-      throw new Error(`${name}: scaling stat must be 'ATK', 'HP' or 'DEF', got ${String(hit.scalingStat)}`)
+    if (hit.damageType === 'ELATION') {
+      for (const [field, value] of [['multiple', hit.multiple], ['punchline', hit.punchline], ['minElation', hit.minElation ?? 0]] as const) {
+        if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) throw new Error(`${name}: ${field} must be 0 or more, got ${String(value)}`)
+      }
+      continue
+    }
+    const copied = hit.damageType === 'SAME' || hit.damageType === 'ADDITIONAL_OF'
+    if (!copied && hit.damageType !== 'ADDITIONAL') {
+      throw new Error(`${name}: damage type must be 'ADDITIONAL', 'ELATION', 'SAME' or 'ADDITIONAL_OF', got ${String((hit as ExtraHit).damageType)}`)
+    }
+    if (hit.scalingStat !== 'ATK' && hit.scalingStat !== 'HP' && hit.scalingStat !== 'DEF' && !(copied && hit.scalingStat === 'FLAT')) {
+      throw new Error(`${name}: scaling stat must be 'ATK', 'HP' or 'DEF'${copied ? " or 'FLAT'" : ''}, got ${String(hit.scalingStat)}`)
     }
     if (typeof hit.multiple !== 'number' || !Number.isFinite(hit.multiple) || hit.multiple <= 0) {
       throw new Error(`${name}: multiple must be a positive number, got ${String(hit.multiple)}`)
     }
-    if (hit.element !== undefined && !Object.hasOwn(EXTRA_HIT_ELEMENTS, hit.element)) {
+    if (hit.damageType === 'ADDITIONAL' && hit.element !== undefined && !Object.hasOwn(EXTRA_HIT_ELEMENTS, hit.element)) {
       throw new Error(`${name}: unknown element "${String(hit.element)}". Known: ${Object.keys(EXTRA_HIT_ELEMENTS).join(', ')}`)
     }
   }
@@ -338,12 +432,33 @@ function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], s
     modify: (action, context, self) => {
       // The attacker's own actions only (a teammate of the same character gets none), and only the default ones.
       if (self.isTeammate || !action.actionIdentifier.startsWith('Default')) return
+      extraHits.forEach((extraHit, i) => {
+        if (extraHit.damageType !== 'SAME' && extraHit.damageType !== 'ADDITIONAL_OF') return
+        if (action.actionType !== extraHit.copyOf.ability || slot.hits[i] !== undefined) return
+        const hit = copiedHit(extraHit, action.hits![extraHit.copyOf.hit])
+        action.hits!.push(hit)
+        slot.hits[i] = hit
+      })
       const declared = context.actionDeclarations as string[]
       const breakIndex = declared.indexOf(AbilityKind.BREAK)
       const hostIndex = breakIndex >= 0 ? breakIndex : declared.length - 1
       if (action.actionIndex !== hostIndex) return
       const element = ElementTag[context.element as keyof typeof ElementTag]
-      for (const extraHit of extraHits) {
+      extraHits.forEach((extraHit, i) => {
+        if (extraHit.damageType === 'ELATION') {
+          const hit = HitDefinitionBuilder.elation()
+            .damageType(DamageTag.ELATION)
+            .damageElement(element)
+            .elationScaling(extraHit.multiple)
+            .punchlineStacks(extraHit.punchline)
+            .recorded(false)
+            .build() as Hit
+          if (extraHit.minElation !== undefined) (hit as ElationHit).minElationOverride = extraHit.minElation
+          action.hits!.push(hit)
+          slot.hits[i] = hit
+          return
+        }
+        if (extraHit.damageType !== 'ADDITIONAL') return
         const builder = HitDefinitionBuilder.standardAdditional()
           .damageElement(extraHit.element !== undefined ? EXTRA_HIT_ELEMENTS[extraHit.element]! : element)
           .recorded(false)
@@ -352,7 +467,11 @@ function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], s
         else builder.defScaling(extraHit.multiple)
         const hit = builder.build() as Hit
         action.hits!.push(hit)
-        slot.hits.push(hit)
+        slot.hits[i] = hit
+      })
+      if (superBreak) {
+        slot.superBreak = superBreakHit(element)
+        action.hits!.push(slot.superBreak)
       }
     },
   })
@@ -363,8 +482,9 @@ function withExtraHits<T>(characterId: string, extraHits: readonly ExtraHit[], s
   }
   try {
     const result = run()
-    if (slot.hits.length !== extraHits.length) {
-      throw new Error(`Extra hits were not added to the attacker's default actions (added ${slot.hits.length} of ${extraHits.length})`)
+    const added = extraHits.filter((_hit, i) => slot.hits[i] !== undefined).length
+    if (added !== extraHits.length || superBreak !== (slot.superBreak !== undefined)) {
+      throw new Error(`Extra hits were not added to the attacker's default actions (added ${added} of ${extraHits.length}; missing: ${extraHits.filter((_hit, i) => slot.hits[i] === undefined).map((h) => h.id).join(', ') || 'none'})`)
     }
     return result
   } finally {
@@ -386,6 +506,8 @@ const INJECTED_STAT_KEYS: Record<InjectedStat, number> = {
   TRUE_DMG: StatKey.TRUE_DMG_MODIFIER,
   FINAL_DMG: StatKey.FINAL_DMG_BOOST,
   BREAK_EFFECT: StatKey.BE,
+  ELATION: StatKey.ELATION,
+  MERRYMAKE: StatKey.MERRYMAKING,
   EFFECT_HIT_RATE: StatKey.EHR,
   ATK_PERCENT: StatKey.ATK_P,
   HP_PERCENT: StatKey.HP_P,
@@ -521,8 +643,9 @@ function unitForm(unit: KernelUnit, asTeammate: boolean): Form {
     unit.ex ?? 0,
   )
   const role = asTeammate ? 'teammate' : 'attacker'
-  overlay(form.characterConditionals, unit.characterConditionals, `character ${unit.characterId} as ${role}`)
-  overlay(form.lightConeConditionals, unit.lightConeConditionals, `light cone ${unit.lightConeId} as ${role}`)
+  const ranges = sliderRanges(unit, asTeammate)
+  overlay(form.characterConditionals, unit.characterConditionals, `character ${unit.characterId} as ${role}`, ranges.character)
+  overlay(form.lightConeConditionals, unit.lightConeConditionals, `light cone ${unit.lightConeId} as ${role}`, ranges.lightCone)
   return form
 }
 
@@ -534,12 +657,82 @@ function teammateForm(teammate: KernelTeammate): Teammate {
   return form
 }
 
-/** Fribbels ignores a conditional it does not know, which would hide a typo as wrong damage. */
-function overlay(defaults: ConditionalValues, overrides: ConditionalValues | undefined, owner: string): void {
+/**
+ * Fribbels ignores a conditional it does not know, which would hide a typo as wrong damage. It also clamps a slider's value to the
+ * slider's range without a word (`generateComboConditionals`, comboInitializers.ts), which would hide a stack count past its cap
+ * the same way. Both are errors here.
+ */
+function overlay(defaults: ConditionalValues, overrides: ConditionalValues | undefined, owner: string, ranges: SliderRanges): void {
   for (const [key, value] of Object.entries(overrides ?? {})) {
     if (!(key in defaults)) {
       throw new Error(`Unknown conditional "${key}" for ${owner}. Known: ${Object.keys(defaults).join(', ') || '(none)'}`)
     }
+    const range = ranges.get(key)
+    // The allowance is for float noise in stacks added up from fractions (expected values).
+    if (range && typeof value === 'number' && !(value >= range.min - 1e-9 && value <= range.max + 1e-9)) {
+      throw new Error(`Conditional "${key}" for ${owner} is ${value}, outside Fribbels' range ${range.min} to ${range.max} (it would clamp it silently)`)
+    }
     defaults[key] = value
   }
+}
+
+type SliderRanges = ReadonlyMap<string, { min: number; max: number }>
+
+/**
+ * Amounts the game does not cap, whose slider maximum in Fribbels is only the length of the slider in its UI: Punchline (100 or 200,
+ * depending on the character; a fixed Aha Instant at Aeon ★ Aha's E6 alone counts 100), Yao Guang's Elation (200%), the party's Max HP
+ * for Tribbie (50,000), and a teammate's live stat that a buff is a share of (Fu Xuan's Max HP, 10,000: Hyacine at E6 takes her past
+ * it). Fribbels multiplies each of these and the text names no maximum. A slider whose top IS the game's cap stays (Black Swan's Effect
+ * Hit Rate, 120%).
+ */
+const UNCAPPED_SLIDERS = new Set([
+  'sourceAtk', 'cyreneHp', 'memCDValue', 'teammateATKValue', 'teammateBeValue', 'teammateCDValue', 'teammateHPValue', 'teammateSPDValue',
+  'alliesMaxHp', 'punchlineStacks', 'certifiedBangerStacks', 'teammateCertifiedBangerStacks', 'teammateElationValue', 'highestAllyPartyTrick',
+])
+
+/** Takes the maximum off those sliders in every character's controller. Process-wide, once, like the registries it changes. */
+function liftUncappedSliders(): void {
+  const lift = (items: ContentItem[]): ContentItem[] =>
+    items.map((item) => (item.formItem === 'slider' && UNCAPPED_SLIDERS.has(item.id) ? { ...item, max: Infinity } : item))
+  for (const id of Object.keys(characterOptionMapping) as CharacterId[]) {
+    const original = characterOptionMapping[id]
+    characterOptionMapping[id] = (eidolon, withContent, ex) => {
+      const controller = original(eidolon, withContent, ex)
+      const teammateContent = controller.teammateContent
+      return {
+        ...controller,
+        content: () => lift(controller.content()),
+        ...(teammateContent && { teammateContent: () => lift(teammateContent()) }),
+      }
+    }
+  }
+}
+
+const rangeCache = new Map<string, { character: SliderRanges; lightCone: SliderRanges }>()
+
+/** The ranges of a unit's sliders, from the same content lists Fribbels clamps by. */
+function sliderRanges(unit: KernelUnit, asTeammate: boolean): { character: SliderRanges; lightCone: SliderRanges } {
+  const key = [unit.characterId, unit.eidolon, unit.ex ?? 0, unit.lightConeId, unit.superimposition, asTeammate].join('|')
+  const cached = rangeCache.get(key)
+  if (cached) return cached
+  const { characters, lightCones } = getGameMetadata()
+  const { path, element } = characters[unit.characterId as CharacterId]
+  const lightConePath = lightCones[unit.lightConeId as LightConeId].path
+  const ranges = (controller: Pick<CharacterConditionalsController, 'content' | 'teammateContent'>): SliderRanges => {
+    const items = asTeammate ? (controller.teammateContent?.() ?? []) : controller.content()
+    return new Map(items.flatMap((i) => (i.formItem === 'slider' ? [[i.id, { min: i.min ?? -Infinity, max: i.max ?? Infinity }] as const] : [])))
+  }
+  const found = {
+    character: ranges(characterOptionMapping[unit.characterId as CharacterId](unit.eidolon, false, unit.ex ?? 0)),
+    lightCone: ranges(LightConeConditionalsResolver.get({
+      lightCone: unit.lightConeId,
+      lightConeSuperimposition: unit.superimposition,
+      lightConePath,
+      path,
+      element,
+      characterId: unit.characterId as CharacterId,
+    })),
+  }
+  rangeCache.set(key, found)
+  return found
 }

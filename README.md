@@ -106,6 +106,7 @@ propose them.
 - Found a wrong number? Use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md) (attach the scenario, the
   result file and the output of `nousr version`). Want a character supported? Use the
   [kit request template](.github/ISSUE_TEMPLATE/kit_request.md).
+- Found a security problem? Please report it privately: see [SECURITY.md](SECURITY.md).
 - How the project was built with AI agents: [docs/agent-ledger.md](docs/agent-ledger.md) and
   [docs/agent-briefs/](docs/agent-briefs/README.md).
 

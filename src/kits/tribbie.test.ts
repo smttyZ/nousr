@@ -724,3 +724,43 @@ describe('toughness (K7)', () => {
     expect(bars(b)).toEqual([405, 390, 405])
   })
 })
+
+describe('Glass Ball with Wings! on her party HP', () => {
+  // Two helpers of 1,000,000 Max HP each: 9% of 2,000,000 = 180,000 on top of her own 1,000,000.
+  const start = () => {
+    const { battle } = setup({ members: [helper('h1', noAllowance), tribbie(), helper('h2', noAllowance)], policy: [] })
+    const { modifiers } = battle.timeline
+    const openZone = () => {
+      battle.party.setEnergy('tribbie', 120)
+      battle.member('tribbie').instance.actions.ultimate!.use()
+    }
+    return { battle, modifiers, openZone, max: () => battle.party.get('tribbie').maxHp }
+  }
+
+  it('is there only while the Zone lasts, and is applied once', () => {
+    const { modifiers, openZone, max } = start()
+    expect(max()).toBe(1_000_000)
+    openZone()
+    expect(max()).toBeCloseTo(1_180_000, 6)
+    openZone()
+    expect(max()).toBeCloseTo(1_180_000, 6)
+    modifiers.remove('tribbie', 'tribbie.zone')
+    expect(max()).toBeCloseTo(1_000_000, 6)
+  })
+
+  it('follows a change in an ally\'s Max HP at the next action', () => {
+    const { battle, openZone, max } = start()
+    openZone()
+    battle.party.setStats('h1', { maxHp: 2_000_000 })
+    battle.member('h2').instance.actions.basic!.use()
+    expect(max()).toBeCloseTo(1_270_000, 6)
+  })
+
+  it('leaves another source\'s Max HP bonus in place', () => {
+    const { battle, modifiers, openZone, max } = start()
+    openZone()
+    battle.party.setStats('tribbie', { maxHp: max() + 50_000 })
+    modifiers.remove('tribbie', 'tribbie.zone')
+    expect(max()).toBeCloseTo(1_050_000, 6)
+  })
+})

@@ -12,7 +12,9 @@ import type { Kit, KitInstance } from './kit'
  * - Numinosity (Skill, and the technique at battle start): 3 turns, counted down at the start of her turns.
  *   While it lasts, every ally's All-Type RES PEN goes up (24%, 26.4% at E5). E4 adds 18% DEF ignored.
  * - Zone (Ultimate): 2 turns, counted down at the start of her turns. While it lasts, enemies take 30%
- *   more DMG (33% at E3), and Tribbie's Max HP is raised by 9% of the other allies' Max HP (trace).
+ *   more DMG (33% at E3), and Tribbie's Max HP is raised by 9% of the other allies' Max HP (trace),
+ *   both in her damage (Fribbels' alliesMaxHp conditional) and on the party (`syncGlassBall`), where HP costs, heals and
+ *   enemy hits read it.
  *   After any ally attacks, the Zone deals one Quantum Additional DMG instance per enemy that attack hit,
  *   all to the hit enemy with the highest current HP (K10). E1 adds True DMG on top, E2 enlarges it.
  * - Talent (Busy as Tribbie): when another ally uses its Ultimate, she follows up against all enemies,
@@ -39,8 +41,6 @@ import type { Kit, KitInstance } from './kit'
  * - The talent follow-up's retarget when its target is defeated before it lands. Enemies are never defeated
  *   in this model.
  * - The technique's own Attack hit: Fribbels does not price it and the engine has no toughness-only hit.
- * - The Zone's Max HP trace as a change to her party HP: it is only reflected in the damage multiple, through
- *   Fribbels' own HP buff (the alliesMaxHp conditional).
  *
  * Toughness (K7), internal units from `node tools/gamedata/kit-text.mjs 1403` ("toughness a/b/c": the designated
  * target / every enemy / adjacent): Basic 30/0/15, Ultimate 0/60/0, talent follow-up 0/15/0 (Fribbels:
@@ -80,6 +80,9 @@ const TOUGHNESS_TALENT = 15
 const NUMINOSITY_TURNS = 3
 const ZONE_TURNS = 2
 const LAMB_TURNS = 3
+
+/** Glass Ball with Wings!: share of the other allies' Max HP added to hers while the Zone lasts. Fribbels: `alliesMaxHp * 0.09`. */
+const GLASS_BALL_SHARE = 0.09
 
 const NUMINOSITY = 'tribbie.numinosity'
 const ZONE = 'tribbie.zone'
@@ -164,6 +167,21 @@ export const Tribbie: Kit = {
     // as an input (alliesMaxHp); the kit passes the other allies' sum.
     const alliesMaxHp = () =>
       battle.members.filter((m) => m.key !== me).reduce((sum, m) => sum + battle.party.get(m.key).maxHp, 0)
+
+    /** How much of the Glass Ball bonus is in her party Max HP right now. */
+    let glassBallApplied = 0
+    /** Keeps her party Max HP in step with the Zone and with the allies' own Max HP. Only the difference is written, so other kits' bonuses stay. */
+    const syncGlassBall = () => {
+      const her = battle.party.get(me)
+      if (her.downed) return
+      const target = zoneUp() ? GLASS_BALL_SHARE * alliesMaxHp() : 0
+      if (Math.abs(target - glassBallApplied) < 1e-9) return
+      battle.party.setStats(me, { maxHp: her.maxHp - glassBallApplied + target })
+      glassBallApplied = target
+    }
+    timeline.bus.on('modifierApplied', syncGlassBall)
+    timeline.bus.on('modifierRemoved', syncGlassBall)
+    timeline.bus.on('actionUsed', syncGlassBall)
 
     /**
      * The Zone's Additional DMG after an attack of hers, if the Zone is up: one instance per enemy the

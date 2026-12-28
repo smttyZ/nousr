@@ -262,6 +262,45 @@ describe('Skill', () => {
     expect(t.q('gem_energy')).toBeCloseTo(0.5, 9)
   })
 
+  it.each([3, 4, 5, 6])('a free copy that turns out enhanced converts no points and ends (%d points before her Skill)', (points) => {
+    // Cerydra's Coup de Main: the Skill spends a point, which lifts 14 Gems to 15, and the free copy after it is the Enhanced Skill.
+    const t = setup({ archer: false, policy: [rule('rin', 'skill')] })
+    t.use('skill') // the 20 Gems she starts with
+    const { battle } = t
+    // 1 Gem for each point an ally spends, up to 14.
+    while (Number(t.q('gem_energy')) < 14) {
+      battle.gainSkillPoints(1, undefined)
+      battle.spendSkillPoints(1, 'rin')
+    }
+    battle.gainSkillPoints(points - battle.skillPoints, undefined)
+    expect(t.q('gem_energy')).toBeCloseTo(14, 9)
+    expect(battle.skillPoints).toBe(points)
+
+    let spends = 0
+    const spend = battle.spendSkillPoints.bind(battle)
+    battle.spendSkillPoints = (n, by) => {
+      // Fails instead of hanging if the loop is ever endless again.
+      if (++spends > 100) throw new Error('the free copy keeps spending')
+      spend(n, by)
+    }
+    let copied = false
+    battle.timeline.bus.on('actionUsed', (a) => {
+      if (copied || a.actor !== 'rin') return
+      copied = true
+      expect(battle.repeatAction('rin')).toBe(true)
+    })
+    // One turn of hers, so that there is an action to repeat.
+    const inTurn = battle as unknown as { using: { unit: string, action: string } | undefined }
+    inTurn.using = { unit: 'rin', action: 'skill' }
+    t.use('skill')
+
+    expect(t.actions.slice(-2).map((x) => x.action)).toEqual(['skill', 'enhanced_skill'])
+    // The Skill's own point, and nothing for the copy. 15 Gems are 5 bounces.
+    expect(battle.skillPoints).toBe(points - 1)
+    expect(bounces(t.attacks.at(-1)!.parts)!.hits).toBe(5)
+    expect(t.q('gem_energy')).toBeCloseTo(0, 9)
+  })
+
   it('at most 33 bounces; the rest of the Gems stays', () => {
     const t = setup({ archer: false, points: 2 })
     t.battle.gainSkillPoints(110, 'rin')

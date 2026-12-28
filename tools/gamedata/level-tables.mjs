@@ -154,7 +154,9 @@ export function stringify(value, indent = '') {
   return JSON.stringify(value)
 }
 
+/** The ids come from the data folder, so anything but a number ("../x") must not become part of a path. */
 export function fileName(avatarId, version) {
+  for (const n of [avatarId, version]) if (!Number.isSafeInteger(n) || n < 0) throw new Error(`not a character id or version: ${JSON.stringify(n)}`)
   return version === 0 ? `${avatarId}.json` : `${avatarId}_v${version}.json`
 }
 

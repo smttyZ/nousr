@@ -50,7 +50,8 @@ import type { Kit, KitInstance } from './kit'
  *
  * IN-GAME CHECK: (a) the countdown of the Talent's CRIT DMG buff and B2's SPD (script names no moment; built: end of the
  * holder's turns, the turn it is applied in not counted); (b) the Ultimate's Vulnerability counts at the end of the enemy's
- * turn; (c) Archer's casts count: whether a cast that gets no Skill Point spent (Cerydra's copy) counts (built: it does).
+ * turn; (c) Archer's casts count: whether a cast that gets no Skill Point spent (Cerydra's copy) counts (built: it does);
+ * (d) an Enhanced Skill that is Cerydra's free copy converts no Skill Points into Gems, because it consumes none.
  *
  * NOT MODELLED
  * - The Technique's attack (no Fribbels hit for it).
@@ -198,7 +199,10 @@ export const RinTohsaka: Kit = {
       } else {
         while (battle.skillPoints > POINTS_KEPT + EPS) {
           const n = Math.min(1, battle.skillPoints - POINTS_KEPT)
+          const before = battle.skillPoints
           battle.spendSkillPoints(n, me)
+          // A free copy of the Skill (Cerydra's Coup de Main) spends nothing, so it converts nothing, and the loop would never end.
+          if (battle.skillPoints >= before) break
           addGems(GEMS_PER_POINT * n)
           spent += n
         }

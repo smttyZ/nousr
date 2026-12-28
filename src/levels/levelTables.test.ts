@@ -186,3 +186,15 @@ describe.skipIf(!existsSync(resolve(GAMEDATA, 'SOURCE.txt')))('level tables: reg
     }
   }, 60_000)
 })
+
+describe('the generator', () => {
+  it('names files by numbers only, so an id in the data folder cannot lead out of the output folder', async () => {
+    const { fileName } = (await import(pathToFileURL(resolve(ROOT, 'tools/gamedata/level-tables.mjs')).href)) as { fileName: (id: unknown, version: unknown) => string }
+    expect(fileName(1308, 0)).toBe('1308.json')
+    expect(fileName(1006, 1)).toBe('1006_v1.json')
+    for (const id of ['../x', '1308', '/x', 1.5, -1, null, undefined, NaN]) {
+      expect(() => fileName(id, 0)).toThrow('not a character id')
+      expect(() => fileName(1308, id)).toThrow('not a character id')
+    }
+  })
+})

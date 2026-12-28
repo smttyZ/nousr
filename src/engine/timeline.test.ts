@@ -319,7 +319,7 @@ describe('determinism', () => {
     const t = new Timeline()
     t.addUnit({ id: 'a', baseSpd: 100 })
     expect(() => t.run({ cycles: 1, maxTurns: 50, takeTurn: (turn, tl) => tl.advance(turn.unit, 1) })).toThrow(
-      /without end/,
+      /More than 50 turns in one battle/,
     )
   })
 })

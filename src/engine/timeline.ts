@@ -87,6 +87,14 @@ export interface RunOptions {
   maxTurns?: number
 }
 
+/** A battle that does not end by itself within the turn limit. */
+export class TurnLimitError extends Error {
+  constructor(maxTurns: number) {
+    super(`More than ${maxTurns} turns in one battle, so it was stopped. Check the SPD of every member; if it is one the game can reach, this is a NouSR bug: please report it`)
+    this.name = 'TurnLimitError'
+  }
+}
+
 export class Timeline {
   readonly bus: EventBus<EngineEvents>
   readonly modifiers: ModifierStore
@@ -362,7 +370,7 @@ export class Timeline {
       steps.push(step)
       if (step.kind === 'cycleEnd' && step.cycle >= options.cycles) return steps
       if (step.kind === 'turn' && ++turns > maxTurns) {
-        throw new Error(`More than ${maxTurns} turns: something is advancing itself without end`)
+        throw new TurnLimitError(maxTurns)
       }
     }
   }

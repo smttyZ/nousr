@@ -1456,7 +1456,7 @@ export class Battle {
     this.ultimateWindow()
     const rule = this.setup.policy.find((r) => r.unit === member.key && r.use !== 'ultimate' && this.applies(r))
     if (!rule) {
-      throw new Error(
+      throw new PolicyError(
         `No policy rule applies on ${member.key}'s turn ${turn.index} (AV ${turn.at.toFixed(1)}, cycle ${turn.cycle}, ` +
           `${this.skillPointCount} skill points). Add an unconditional fallback such as a basic attack.`,
       )

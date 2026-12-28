@@ -65,8 +65,30 @@
         "source": { "type": "string" },
         "build": { "type": "string" },
         "version": { "const": 4 },
-        "characters": { "type": "array", "items": { "type": "object", "required": ["id"] } },
-        "light_cones": { "type": "array", "items": { "type": "object", "required": ["id"] } },
+        "characters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string" },
+              "eidolon": { "type": "integer", "minimum": 0, "maximum": 6 },
+              "ability_version": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "light_cones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string" },
+              "superimposition": { "type": "integer", "minimum": 1, "maximum": 5 },
+              "location": { "type": "string" }
+            }
+          }
+        },
         "relics": { "type": "array", "items": { "$ref": "#/$defs/relic_v4" } }
       }
     },
@@ -75,7 +97,7 @@
       "description": "One relic exactly as HSR-Scanner v4 writes it.",
       "required": ["set_id", "slot", "rarity", "level", "mainstat", "substats"],
       "properties": {
-        "set_id": { "type": "string" },
+        "set_id": { "type": "string", "pattern": "^[0-9]+$" },
         "name": { "type": "string" },
         "slot": { "enum": ["Head", "Hands", "Body", "Feet", "Planar Sphere", "Link Rope"] },
         "rarity": { "type": "integer", "minimum": 2, "maximum": 5 },
@@ -89,7 +111,7 @@
             "required": ["key", "value"],
             "properties": {
               "key": { "type": "string" },
-              "value": { "type": "number" }
+              "value": { "type": "number", "minimum": 0, "maximum": 1000 }
             }
           }
         },
@@ -161,7 +183,7 @@
           "description": "Which elements the enemies are weak to. \"all\" makes every team hit a weakness, which keeps teams of different elements comparable; a list models a specific stage.",
           "oneOf": [
             { "const": "all" },
-            { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/element" } }
+            { "type": "array", "maxItems": 7, "uniqueItems": true, "items": { "type": "string", "$ref": "#/$defs/element" } }
           ],
           "default": "all"
         },

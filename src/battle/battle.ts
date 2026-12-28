@@ -375,6 +375,16 @@ interface ActionInProgress {
   brokenToughness: Map<string, Map<UnitId, number>>
 }
 
+/** A policy (a scenario's rules) that names something this team does not have, or compares it the wrong way. The scenario is wrong, not NouSR. */
+export class PolicyError extends Error {
+  override name = 'PolicyError'
+}
+
+/** What `record` itself holds under a name that came from a file, never what every object inherits ("constructor", "__proto__"). */
+function ownEntry<T>(record: Readonly<Record<string, T>> | undefined, name: string): T | undefined {
+  return record !== undefined && Object.hasOwn(record, name) ? record[name] : undefined
+}
+
 export class Battle {
   readonly timeline = new Timeline()
   readonly party: Party
@@ -1500,11 +1510,12 @@ export class Battle {
    * which it can use while that teammate is on the field.
    */
   private actionFor(member: Member, use: string): { canUse(): boolean, use(target?: string): void } | undefined {
-    const own = member.instance.actions[use]
+    // `use` is text from the scenario, so only the kit's own names count, not what every object inherits ("constructor").
+    const own = ownEntry(member.instance.actions, use)
     if (own !== undefined) return own
     const dot = use.indexOf('.')
     const lender = dot > 0 ? this.members.find((m) => m !== member && m.key === use.slice(0, dot)) : undefined
-    const lent = lender?.instance.lends?.[use.slice(dot + 1)]
+    const lent = ownEntry(lender?.instance.lends, use.slice(dot + 1))
     if (lender === undefined || lent === undefined) return undefined
     return {
       canUse: () => this.onField(lender.key) && lent.canUse(member.key),
@@ -1521,10 +1532,10 @@ export class Battle {
   private holds(condition: Condition): boolean {
     const value = this.quantity(condition.what)()
     if (typeof value === 'boolean') {
-      if (condition.is === undefined) throw new Error(`Condition on "${condition.what}" needs "is": it is a yes/no value`)
+      if (condition.is === undefined) throw new PolicyError(`Condition on "${condition.what}" needs "is": it is a yes/no value`)
       return value === condition.is
     }
-    if (condition.is !== undefined) throw new Error(`Condition on "${condition.what}" cannot use "is": it is a number`)
+    if (condition.is !== undefined) throw new PolicyError(`Condition on "${condition.what}" cannot use "is": it is a number`)
     return (condition.min === undefined || value >= condition.min) && (condition.max === undefined || value <= condition.max)
   }
 
@@ -1536,24 +1547,24 @@ export class Battle {
     if (owner === 'battle' && name === 'cycle') return () => this.timeline.cycle
     const member = this.members.find((m) => m.key === owner)
     if (member) {
-      const own = member.instance.quantities?.[name]
+      const own = ownEntry(member.instance.quantities, name)
       if (own) return own
       const combatant = () => this.party.get(member.key)
       if (name === 'energy') return () => combatant().energy
       if (name === 'hp_share') return () => combatant().hp / combatant().maxHp
       if (name === 'ultimate_ready') return () => member.instance.actions.ultimate?.canUse() ?? false
     }
-    throw new Error(`Unknown quantity "${path}" in a policy condition`)
+    throw new PolicyError(`Unknown quantity "${path}" in a policy condition`)
   }
 
   /** Fails fast on a policy that names an action or a quantity that does not exist. */
   private checkPolicy(): void {
     for (const [i, rule] of this.setup.policy.entries()) {
       const member = this.members.find((m) => m.key === rule.unit)
-      if (!member) throw new Error(`policy[${i}]: no member "${rule.unit}"`)
+      if (!member) throw new PolicyError(`policy[${i}]: no member "${rule.unit}"`)
       if (!this.actionFor(member, rule.use)) {
         const lent = this.members.flatMap((m) => (m === member ? [] : Object.keys(m.instance.lends ?? {}).map((name) => `${m.key}.${name}`)))
-        throw new Error(
+        throw new PolicyError(
           `policy[${i}]: ${rule.unit} has no action "${rule.use}" (it has: ${[...Object.keys(member.instance.actions), ...lent].join(', ')})`,
         )
       }
@@ -1561,7 +1572,7 @@ export class Battle {
         try {
           this.quantity(condition.what)
         } catch (cause) {
-          throw new Error(`policy[${i}]: ${(cause as Error).message}`)
+          throw new PolicyError(`policy[${i}]: ${(cause as Error).message}`)
         }
       }
     }

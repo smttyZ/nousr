@@ -1,3 +1,4 @@
+import { oneLine } from './plain'
 import { DEFAULT_START } from '../scenario/load'
 import type { NousrResult, ResultAction, ResultRun } from '../result/types'
 
@@ -52,7 +53,7 @@ function header(result: NousrResult): string {
   const weaknesses = content.enemies?.weaknesses ?? 'all'
   const lines = [
     `NouSR ${g.nousr} · kernel ${g.kernel} · game ${result.game_version}`,
-    `Scenario: ${content.name ?? '(unnamed)'}${result.scenario.path !== undefined ? ` (${result.scenario.path})` : ''}`,
+    `Scenario: ${oneLine(content.name ?? '(unnamed)')}${result.scenario.path !== undefined ? ` (${result.scenario.path})` : ''}`,
     [
       `MoC, ${first.window.cycles} cycles (${first.window.action_value} AV)`,
       `period: ${content.battle?.period ?? 'none'}`,

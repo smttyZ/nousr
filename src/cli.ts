@@ -5,19 +5,22 @@
  * in process. This file never imports the Fribbels adapter, which only the bundle's entry point does
  * (src/kernel/fribbels/cliEntry.ts): the adapter is type-checked separately, with Fribbels' own compiler options.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { EXIT, parseCommandLine, USAGE } from './cli/args'
 import type { RunArgs, ValidateArgs } from './cli/args'
 import { formatReport } from './cli/format'
+import { oneLine, plain } from './cli/plain'
+import { EnemyProfileError } from './enemy/profile'
 import { KERNEL_ID, nousrCommit, nousrVersion, sha256 } from './result/identity'
 import { buildResult } from './result/build'
 import type { NousrResult } from './result/types'
 import { assertValidResult } from './result/validate'
-import { planTeam, RunError, runScenario } from './run/run'
+import { checkPlan, planTeam, RunError, runScenario } from './run/run'
 import type { RunOptions } from './run/run'
 import { formatWarning } from './run/warnings'
 import type { RunWarning } from './run/warnings'
+import { accountFile, parseJsonFile, readFileBytes } from './scenario/accountFile'
 import { parseScenario, ScenarioError, SUPPORTED_GAME_VERSIONS } from './scenario/load'
 import type { Scenario } from './scenario/types'
 import type { ScenarioKernel } from './kernel/types'
@@ -51,7 +54,7 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
         deps.stdout.write(USAGE)
         return EXIT.ok
       case 'error':
-        deps.stderr.write(`nousr: ${parsed.message}\n\n${USAGE}`)
+        deps.stderr.write(`nousr: ${plain(parsed.message)}\n\n${USAGE}`)
         return EXIT.badArguments
       case 'version':
         deps.stdout.write(`NouSR ${identity(deps).nousr}\nkernel ${KERNEL_ID}\ngame ${SUPPORTED_GAME_VERSIONS.join(', ')}\n`)
@@ -62,11 +65,11 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
         return runCommand(parsed, deps)
     }
   } catch (cause) {
-    if (cause instanceof ScenarioError || cause instanceof RunError) {
-      deps.stderr.write(`nousr: ${cause.message}\n`)
+    if (cause instanceof ScenarioError || cause instanceof RunError || cause instanceof EnemyProfileError) {
+      deps.stderr.write(`nousr: ${plain(cause.message)}\n`)
       return EXIT.cannotRun
     }
-    deps.stderr.write(`nousr: internal error: ${cause instanceof Error ? (cause.stack ?? cause.message) : String(cause)}\n`)
+    deps.stderr.write(`nousr: internal error: ${plain(cause instanceof Error ? (cause.stack ?? cause.message) : String(cause))}\n`)
     return EXIT.internal
   }
 }
@@ -84,35 +87,18 @@ interface LoadedScenario {
 /** Reads and resolves the scenario file. Throws `ScenarioError` for anything the user can fix. */
 function loadScenario(path: string, deps: CliDeps): LoadedScenario {
   const file = resolve(deps.cwd, path)
-  const bytes = readBytes(file)
-  const content = parseJson(bytes, file)
+  const bytes = readFileBytes(file)
+  const content = parseJsonFile(bytes, file)
   let accountSha256: string | undefined
   const scenario = parseScenario(content, {
     readAccount: (accountPath) => {
-      const accountFile = resolve(dirname(file), accountPath)
-      const accountBytes = readBytes(accountFile)
+      const path = accountFile(file, accountPath)
+      const accountBytes = readFileBytes(path)
       accountSha256 = sha256(accountBytes)
-      return parseJson(accountBytes, accountFile)
+      return parseJsonFile(accountBytes, path)
     },
   })
   return { scenario, content: content as Record<string, unknown>, sha256: sha256(bytes), ...(accountSha256 !== undefined && { accountSha256 }) }
-}
-
-function readBytes(file: string): Buffer {
-  try {
-    return readFileSync(file)
-  } catch (cause) {
-    throw new ScenarioError([`cannot read ${file}: ${(cause as Error).message}`])
-  }
-}
-
-function parseJson(bytes: Buffer, file: string): unknown {
-  try {
-    // Scanner exports written on Windows often start with a byte-order mark.
-    return JSON.parse(bytes.toString('utf8').replace(/^﻿/, ''))
-  } catch (cause) {
-    throw new ScenarioError([`${file} is not valid JSON: ${(cause as Error).message}`])
-  }
 }
 
 /** Colour only on a terminal, unless told otherwise (warnings are the only coloured text). */
@@ -131,11 +117,11 @@ const toRunWarning = (w: NousrResult['warnings'][number]): RunWarning => ({
 })
 
 function printWarnings(warnings: RunWarning[], color: boolean, deps: CliDeps): void {
-  for (const w of warnings) deps.stderr.write(formatWarning(w, { color }) + '\n')
+  for (const w of warnings) deps.stderr.write(formatWarning({ ...w, message: plain(oneLine(w.message)) }, { color }) + '\n')
 }
 
 const badArguments = (deps: CliDeps, message: string): number => {
-  deps.stderr.write(`nousr: ${message}\n`)
+  deps.stderr.write(`nousr: ${plain(message)}\n`)
   return EXIT.badArguments
 }
 
@@ -189,7 +175,7 @@ function runCommand(args: RunArgs, deps: CliDeps): number {
     deps.stderr.write(`Wrote ${args.out}\n`)
   }
   if (toStdout) deps.stdout.write(json(output))
-  else deps.stdout.write(formatReport(full, { cycles: args.cycles, logs: args.logRuns }))
+  else deps.stdout.write(plain(formatReport(full, { cycles: args.cycles, logs: args.logRuns })))
 
   const warnings = full.warnings.map(toRunWarning)
   printWarnings(warnings, useColor(args, deps), deps)
@@ -213,7 +199,9 @@ function validateCommand(args: ValidateArgs, deps: CliDeps): number {
   for (const team of scenario.teams) {
     for (const count of scenario.enemies.counts) {
       try {
-        for (const w of planTeam(scenario, team, count, options).warnings) warnings.set(JSON.stringify(w), w)
+        const plan = planTeam(scenario, team, count, options)
+        checkPlan(plan, team.id)
+        for (const w of plan.warnings) warnings.set(JSON.stringify(w), w)
       } catch (cause) {
         if (!(cause instanceof RunError)) throw cause
         problems.push(...cause.problems)

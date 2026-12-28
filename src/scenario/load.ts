@@ -1,10 +1,11 @@
-import { readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import type { ErrorObject } from 'ajv'
 import schema from '../../schema/scenario.schema.json' with { type: 'json' }
 import { loadLevelTable } from '../levels/levels'
 import { resolveLevels } from '../levels/resolve'
+import { accountFile, parseJsonFile, readFileBytes } from './accountFile'
+import { ScenarioError } from './error'
 import { defaultKitOptions, resolveKitOptions } from './kitOptions'
 import type {
   AccountScan,
@@ -20,6 +21,8 @@ import type {
   TeamFile,
 } from './types'
 
+export { ScenarioError }
+
 /** Game versions this build of the simulator models. */
 export const SUPPORTED_GAME_VERSIONS: readonly string[] = ['4.7']
 
@@ -28,14 +31,6 @@ export const DEFAULT_START = { energy: 0.5, skillPoints: 3, techniques: true } a
 
 /** First segments of a condition path that are not member keys. */
 const RESERVED_KEYS: readonly string[] = ['team', 'battle']
-
-/** Everything wrong with a scenario, reported together so one run finds every problem. */
-export class ScenarioError extends Error {
-  constructor(readonly problems: string[]) {
-    super(`Invalid scenario:\n${problems.map((p) => `  - ${p}`).join('\n')}`)
-    this.name = 'ScenarioError'
-  }
-}
 
 export interface ParseOptions {
   /**
@@ -52,9 +47,8 @@ const validateScan = ajv.getSchema(`${schema.$id}#/$defs/scan_v4`)!
 /** Reads a scenario file from disk. An `account` path in it is read relative to that file. */
 export function loadScenarioFile(path: string): Scenario {
   const file = resolve(path)
-  return parseScenario(readJson(file), {
-    readAccount: (accountPath) => readJson(resolve(dirname(file), accountPath)),
-  })
+  const readJson = (path: string) => parseJsonFile(readFileBytes(path), path)
+  return parseScenario(readJson(file), { readAccount: (accountPath) => readJson(accountFile(file, accountPath)) })
 }
 
 /** Checks already-parsed JSON against the schema and the cross-reference rules, and resolves it. */
@@ -103,21 +97,6 @@ export function parseScenario(input: unknown, options: ParseOptions = {}): Scena
     },
     teams,
     ...(account !== undefined && { scanSource: account.source }),
-  }
-}
-
-function readJson(path: string): unknown {
-  let text: string
-  try {
-    text = readFileSync(path, 'utf8')
-  } catch (cause) {
-    throw new ScenarioError([`cannot read ${path}: ${(cause as Error).message}`])
-  }
-  try {
-    // Scanner exports written on Windows often start with a byte-order mark.
-    return JSON.parse(text.replace(/^﻿/, ''))
-  } catch (cause) {
-    throw new ScenarioError([`${path} is not valid JSON: ${(cause as Error).message}`])
   }
 }
 

@@ -27,7 +27,7 @@
     "name": { "type": "string" },
     "notes": { "$ref": "#/$defs/notes" },
     "account": {
-      "description": "Where builds come from. Either a path to an HSR-Scanner v4 JSON file, relative to this scenario file, or that JSON inline (which makes the scenario self-contained and shareable). Leave out to run every member on standard relics.",
+      "description": "Where builds come from. Either a path to an HSR-Scanner v4 JSON file, relative to this scenario file (never a full path or a network address), or that JSON inline (which makes the scenario self-contained and shareable). Leave out to run every member on standard relics.",
       "oneOf": [
         { "type": "string", "minLength": 1 },
         { "$ref": "#/$defs/scan_v4" }
@@ -65,8 +65,8 @@
         "source": { "type": "string" },
         "build": { "type": "string" },
         "version": { "const": 4 },
-        "characters": { "type": "array" },
-        "light_cones": { "type": "array" },
+        "characters": { "type": "array", "items": { "type": "object", "required": ["id"] } },
+        "light_cones": { "type": "array", "items": { "type": "object", "required": ["id"] } },
         "relics": { "type": "array", "items": { "$ref": "#/$defs/relic_v4" } }
       }
     },
@@ -110,7 +110,8 @@
         "cycles": {
           "type": "integer",
           "minimum": 1,
-          "description": "How many cycles to simulate."
+          "maximum": 100,
+          "description": "How many cycles to simulate, 100 at most."
         },
         "period": {
           "type": ["string", "null"],

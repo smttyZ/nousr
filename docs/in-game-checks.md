@@ -120,6 +120,24 @@ plus anyone else. Any battle.
 
 **Result:**
 
+### 81. Hyacine: one team heal, or one for every ally that lost HP?
+
+During After Rain, Little Ica heals the whole team when allies have lost HP. When several allies lose HP **at the same time**,
+the sim heals the whole team once **for each of them**. The text could also mean once in total. (Code: `Take Sky in Hand` in
+hyacine.ts.)
+
+Why it matters: with Castorice at E2 or higher, the sim's reading fills Newbud again on every Skill, so she never stops taking
+turns and `nousr run` ends with "More than 10000 turns" (`examples/castorice-premium.scenario.json` with her eidolon set to 2).
+
+1. Bring Hyacine and Castorice, any eidolon, and two characters **without** a memosprite. Use Hyacine's Ultimate, so After Rain is up.
+2. While Netherwing is **not** on the field, use Castorice's **Skill**. It takes HP from all four at once.
+3. Count the green numbers on **one** of the other two characters right after the Skill: about **2** means one team heal, about
+   **5** means one for every ally. A recording you can slow down helps.
+4. If the numbers are too fast: write down that character's HP right after losing it and again after the heals, and Hyacine's Max HP.
+5. Extra: write down Newbud (%) before and after the Skill.
+
+**Result:**
+
 ## Tier 2: smaller effect
 
 Short procedures. Same idea: write down what you see.
@@ -134,7 +152,7 @@ Short procedures. Same idea: write down what you see.
 11. **Hyacine's After Rain duration after an out-of-turn Ultimate.** Use her Ultimate between two of her turns, then count
    how many of her own actions After Rain is still up for: 2 or 3? **Result:**
 12. **Take Sky in Hand during After Rain.** When it triggers, does the ally who lost HP also get the "all allies" heal (two
-   heal numbers)? Does Little Ica heal herself? **Result:**
+   heal numbers)? Does Little Ica heal herself? (Check 81 is about several allies at once.) **Result:**
 13. **Cyrene's first Ultimate: 1 or 2 Story?** Settled by Smitty in game, 2026-11-15: 2.
 14. **Cyrene's Ultimate order.** Settled by Smitty in game, 2026-11-15: the teammates' Ultimates come before Demiurge's extra turn.
 15. **Cyrene E6** (only if you have E6). Does the first Ode to Ego Minuet already have the enemies' DEF -20%? **Result:**

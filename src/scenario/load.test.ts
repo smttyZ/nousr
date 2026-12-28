@@ -285,7 +285,7 @@ describe('what the cross-reference checks reject', () => {
     expect(problems).toContain('teams[1]: team id "solo" is used more than once')
     expect(problems).toContain('team "solo": member key "acheron" is used more than once')
     expect(problems).toContain('team "solo": character 1308 is in the team more than once')
-    expect(problems).toContain('team "solo": member key "team" is reserved (team, battle)')
+    expect(problems).toContain('team "solo": member key "team" is reserved (team, battle, enemy1, enemy2, enemy3, enemy4, enemy5, aha)')
   })
 
   it('policy rules that point at nobody', () => {

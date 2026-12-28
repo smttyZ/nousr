@@ -10,7 +10,7 @@ import { dirname, resolve } from 'node:path'
 import { EXIT, parseCommandLine, USAGE } from './cli/args'
 import type { RunArgs, ValidateArgs } from './cli/args'
 import { formatReport } from './cli/format'
-import { oneLine, plain } from './cli/plain'
+import { oneLine, plain, plainJson, plainStack } from './cli/plain'
 import { EnemyProfileError } from './enemy/profile'
 import { KERNEL_ID, nousrCommit, nousrVersion, sha256 } from './result/identity'
 import { buildResult } from './result/build'
@@ -69,7 +69,7 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
       deps.stderr.write(`nousr: ${plain(cause.message)}\n`)
       return EXIT.cannotRun
     }
-    deps.stderr.write(`nousr: internal error: ${plain(cause instanceof Error ? (cause.stack ?? cause.message) : String(cause))}\n`)
+    deps.stderr.write(`nousr: internal error: ${cause instanceof Error ? plainStack(cause) : plain(oneLine(String(cause)))}\n`)
     return EXIT.internal
   }
 }
@@ -182,7 +182,7 @@ function runCommand(args: RunArgs, deps: CliDeps): number {
   return args.strict && warnings.some((w) => w.severity === 'warning') ? EXIT.warnings : EXIT.ok
 }
 
-const json = (result: NousrResult): string => JSON.stringify(result, null, 2) + '\n'
+const json = (result: NousrResult): string => plainJson(JSON.stringify(result, null, 2)) + '\n'
 
 function withoutLog(result: NousrResult): NousrResult {
   return { ...result, runs: result.runs.map(({ actions: _actions, ...run }) => run) }

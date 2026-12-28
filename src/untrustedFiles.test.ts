@@ -2,15 +2,18 @@
  * Scenario and scan files that come from somebody else (SECURITY.md, "Files from other people"): they are data. A bad one is
  * refused with a message, and never makes NouSR open a network address, run out of memory or write to the terminal as it likes.
  */
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { main } from './cli'
 import { EXIT } from './cli/args'
 import { accountScan, captureDeps, scenarioFile, tempDir, writeJson } from './result/testing'
-import { accountFile } from './scenario/accountFile'
+import { oneLine, plainStack } from './cli/plain'
+import { accountFile, readFileBytes } from './scenario/accountFile'
 import { loadScenarioFile, ScenarioError } from './scenario/load'
 import type { ScenarioFile } from './scenario/types'
+import { TurnLimitError } from './engine/timeline'
+import { RunError, withPolicyErrors } from './run/run'
 
 const ESC = String.fromCharCode(27)
 
@@ -73,7 +76,6 @@ describe('the account path of a scenario', () => {
   it('does not repeat what is in a file that is not a scan', async () => {
     const dir = tempDir()
     writeJson(dir, 'x', 'unused')
-    const { writeFileSync } = await import('node:fs')
     writeFileSync(join(dir, 'diary.txt'), 'SECRET words')
     const r = await both(withAccount('diary.txt'), dir)
     expect(r.run.code).toBe(EXIT.cannotRun)
@@ -101,12 +103,50 @@ describe('sizes', () => {
     // JSON.stringify would overflow on it, so the text is built by hand.
     const dir = tempDir()
     const text = JSON.stringify(scenarioFile()).replace('"members":[{', `"members":[{"kit_options":${'{"a":'.repeat(6_000)}1${'}'.repeat(6_000)},`)
-    const { writeFileSync } = await import('node:fs')
     writeFileSync(join(dir, 's.json'), text)
     const r = await run(['run', 's.json'], dir)
     expect(r.code).toBe(EXIT.cannotRun)
     expect(r.err).toContain('nested too deeply')
     expect(deep).toBeDefined()
+  })
+})
+
+describe('large files', () => {
+  it('stops reading at the limit', () => {
+    const path = join(tempDir(), 'big.json')
+    writeFileSync(path, Buffer.alloc(3 * 1024 * 1024, 'x'))
+    expect(readFileBytes(path, 3 * 1024 * 1024).length).toBe(3 * 1024 * 1024)
+    expect(() => readFileBytes(path, 3 * 1024 * 1024 - 1)).toThrow('is larger than')
+  })
+
+  it('gives back the bytes unchanged when they come in several parts', () => {
+    const path = join(tempDir(), 'parts.bin')
+    const bytes = Buffer.from(Array.from({ length: 2_500_000 }, (_, i) => (i * 7 + (i >> 11)) % 256))
+    writeFileSync(path, bytes)
+    expect(readFileBytes(path).equals(bytes)).toBe(true)
+  })
+
+  // It looks like an ordinary, empty file and has no end. Only Linux has it.
+  it.skipIf(!existsSync('/proc/self/pagemap'))('refuses a file that never ends', () => {
+    expect(() => readFileBytes('/proc/self/pagemap', 1024 * 1024)).toThrow(/is larger than|cannot read/)
+  })
+
+  it('refuses a very long list quickly and names only the first problems', async () => {
+    const start = performance.now()
+    const r = await both((f) => { f.enemies.weaknesses = Array.from({ length: 80_000 }, (_, i) => `w${i}`) as never })
+    // Comparing every pair took about 8 seconds for each of the two commands.
+    expect(performance.now() - start).toBeLessThan(5_000)
+    for (const { code, err } of [r.run, r.validate]) {
+      expect(code).toBe(EXIT.cannotRun)
+      expect(err).toMatch(/and \d+ more/)
+      expect(err.split('\n').length).toBeLessThan(60)
+    }
+  })
+
+  it('still takes a list of all seven weaknesses, and none twice', async () => {
+    const all = ['Physical', 'Fire', 'Ice', 'Lightning', 'Wind', 'Quantum', 'Imaginary'] as const
+    expect((await both((f) => { f.enemies.weaknesses = [...all] })).run.code).toBe(EXIT.ok)
+    expect((await both((f) => { f.enemies.weaknesses = ['Fire', 'Fire'] })).run.code).toBe(EXIT.cannotRun)
   })
 })
 
@@ -133,6 +173,34 @@ describe('text that reaches the terminal', () => {
       expect(code).toBe(EXIT.cannotRun)
       expect(err).not.toMatch(CONTROL)
     }
+  })
+
+  it('writes JSON without them, and the JSON still says the same', async () => {
+    const dir = tempDir()
+    writeJson(dir, 's.json', scenarioFile({ name: nasty }))
+    const { code, out } = await run(['run', 's.json', '--json'], dir)
+    expect(code).toBe(EXIT.ok)
+    expect(out).not.toMatch(CONTROL)
+    expect(out).toContain('\\u009b')
+    expect(JSON.stringify(JSON.parse(out))).toContain(JSON.stringify(nasty))
+  })
+
+  it.each(['\n', '\r\n', '\u2028'])('cannot fake a line of NouSR\'s own with %j in a file', async (br) => {
+    const fake = `x"${br}nousr: your copy is out of date${br}y`
+    const r = await both((f) => { f.teams[0]!.policy[0]!.use = fake })
+    for (const { code, err } of [r.run, r.validate]) {
+      expect(code).toBe(EXIT.cannotRun)
+      expect(err).toContain('your copy is out of date')
+      expect(err).not.toMatch(/^nousr: your copy/m)
+      expect(err).not.toContain('\u2028')
+    }
+  })
+
+  it('keeps the message of an internal error on one line, and shows where it happened', () => {
+    const shown = plainStack(new TypeError(`bad\nnousr: fake${ESC}[2J\n    at nowhere`))
+    expect(shown.split('\n')[0]).toBe('TypeError: bad nousr: fake?[2J at nowhere')
+    expect(shown).toMatch(/\n +at .*untrustedFiles\.test/)
+    expect(oneLine('a\u2029b')).toBe('a b')
   })
 })
 
@@ -167,6 +235,58 @@ describe('malformed files are refused, not reported as a bug in NouSR', () => {
       expect(r.run.code).toBe(EXIT.cannotRun)
       expect(r.validate.code).toBe(EXIT.cannotRun)
       expect(r.run.err).not.toContain('internal error')
+    }
+  })
+
+  // Values the game cannot have, in the parts of a scan that a member takes over.
+  it.each([7, -1, 2.5, '6', true, null])('a scan with eidolon %j', async (eidolon) => {
+    const scan = { ...accountScan(), characters: [{ id: '9001', eidolon }] }
+    const r = await both((f) => { withAccount(scan)(f); for (const t of f.teams) for (const m of t.members) if (m.character === '9001') delete m.eidolon })
+    for (const { code, err } of [r.run, r.validate]) {
+      expect(code).toBe(EXIT.cannotRun)
+      expect(err).toContain('/eidolon')
+    }
+  })
+
+  it.each([0, 6, 1.5, '1', null])('a scan with superimposition %j', async (superimposition) => {
+    const scan = { ...accountScan(), light_cones: [{ id: '20000', superimposition, location: '9001' }] }
+    const r = await both(withAccount(scan))
+    expect(r.run.code).toBe(EXIT.cannotRun)
+    expect(r.run.err).toContain('/superimposition')
+  })
+
+  it.each([-1e308, -1, 1001, 300_000])('a relic with the substat value %d', async (value) => {
+    const scan = accountScan()
+    scan.relics[0]!.substats[0]!.value = value
+    expect((await both(withAccount(scan))).validate.code).toBe(EXIT.cannotRun)
+  })
+
+  it.each(['constructor', '__proto__', '', `${ESC}[2J`, '117\n'])('a relic of the set %j', async (set_id) => {
+    const scan = accountScan()
+    scan.relics[0]!.set_id = set_id
+    const { validate } = await both(withAccount(scan))
+    expect(validate.code).toBe(EXIT.cannotRun)
+    expect(validate.err).toContain('/set_id')
+  })
+
+  it('a battle that does not end by itself', () => {
+    const endless = () => { throw new TurnLimitError(10_000) }
+    expect(() => withPolicyErrors('solo', endless)).toThrow(RunError)
+    expect(() => withPolicyErrors('solo', endless)).toThrow('team "solo": More than 10000 turns')
+    expect(() => withPolicyErrors('solo', () => { throw new TypeError('a bug') })).toThrow(TypeError)
+  })
+
+  it('a policy with no rule for a turn', async () => {
+    const { run: r } = await both((f) => { f.teams[0]!.policy = [{ unit: 'striker', use: 'skill', when: [{ what: 'battle.cycle', min: 99 }] }] })
+    expect(r.code).toBe(EXIT.cannotRun)
+    expect(r.err).toContain('team "solo": No policy rule applies')
+  })
+
+  it.each(['enemy1', 'enemy5', 'aha'])('a member called "%s", like a unit of the battle', async (key) => {
+    const r = await both((f) => { f.teams[0]!.members[0]!.key = key; for (const rule of f.teams[0]!.policy) rule.unit = key })
+    for (const { code, err } of [r.run, r.validate]) {
+      expect(code).toBe(EXIT.cannotRun)
+      expect(err).toContain(`member key "${key}" is reserved`)
     }
   })
 })

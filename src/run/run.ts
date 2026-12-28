@@ -1,4 +1,5 @@
 import type { BattleResult, BattleSetup, MemberSetup } from '../battle/battle'
+import { TurnLimitError } from '../engine/timeline'
 import { Battle, PolicyError } from '../battle/battle'
 import { lightConeWithoutBehaviour } from '../equipment/equipment'
 import { EQUIPMENT, type EquipmentRegistry, resolveEquipment } from '../equipment/index'
@@ -10,6 +11,7 @@ import { PERIODS, type PeriodModule, type PeriodRegistry, resolvePeriod } from '
 import type { Kit } from '../kits/kit'
 import { type AbilityKey, describeBelowMax, LevelView, loadLevelTable, lockedMinorPoints, maxLevels } from '../levels/levels'
 import type { Member, Scenario, Team } from '../scenario/types'
+import { listProblems } from '../scenario/error'
 import { KIT_OPTION_SCHEMAS } from '../scenario/kitOptions'
 import { loadStandardBuild, resolveStandardBuild, type StandardBuildReport, StandardBuildError } from '../standard/index'
 import type { RunWarning } from './warnings'
@@ -175,7 +177,7 @@ export interface TeamRun {
 /** Everything that stops a team from being run, reported together. */
 export class RunError extends Error {
   constructor(readonly problems: string[]) {
-    super(`Cannot run the scenario:\n${problems.map((p) => `  - ${p}`).join('\n')}`)
+    super(`Cannot run the scenario:\n${listProblems(problems)}`)
     this.name = 'RunError'
   }
 }
@@ -252,12 +254,14 @@ export function checkPlan(plan: TeamPlan, team: string): void {
   withPolicyErrors(team, () => new Battle(plan.setup))
 }
 
-/** A policy mistake is the scenario's, not a bug in NouSR. */
-function withPolicyErrors<T>(team: string, battle: () => T): T {
+/** Problems with the scenario that only show in a battle, reported as such and not as a bug in NouSR. Exported for the tests. */
+export function withPolicyErrors<T>(team: string, battle: () => T): T {
   try {
     return battle()
   } catch (cause) {
     if (cause instanceof PolicyError) throw new RunError([`team "${team}": ${cause.message}`])
+    // Either a SPD far beyond the game's, or a bug in a kit. The message says both, because the battle cannot tell them apart.
+    if (cause instanceof TurnLimitError) throw new RunError([`team "${team}": ${cause.message}`])
     throw cause
   }
 }

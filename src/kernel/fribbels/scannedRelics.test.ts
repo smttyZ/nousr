@@ -165,6 +165,10 @@ describe('a relic Fribbels cannot read stops the run, naming the relic', () => {
   it('a scan source the importer does not read', () => {
     expect(() => kernel.basicStats(unit, { source: 'mystery', relics: [head()] })).toThrow(/no reader for scan source "mystery"/)
   })
+
+  it.each(['constructor', 'toString', '__proto__'])('a scan source named like something every object has: "%s"', (source) => {
+    expect(() => kernel.basicStats(unit, { source, relics: [head()] })).toThrow(`no reader for scan source "${source}"`)
+  })
 })
 
 describe('real Fribbels: a member on equipped relics', () => {

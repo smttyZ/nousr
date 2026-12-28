@@ -2,12 +2,15 @@
  * Reading the files a run is given. A scenario may come from somebody else (SECURITY.md, "Files from other people"), so the
  * `account` path inside it is not trusted: it may only lead to an ordinary file on the same drive or share as the scenario.
  */
-import { readFileSync, statSync } from 'node:fs'
+import { closeSync, fstatSync, openSync, readSync, statSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { ScenarioError } from './error'
 
 /** Far more than any scenario or scan needs (a real one is under 20), and little enough for every check that walks the file. */
 const MAX_DEPTH = 100
+
+/** Far more than a scan of a full account needs (a few MB). */
+const MAX_BYTES = 50 * 1024 * 1024
 
 /**
  * The file a scenario's `account` path means. Full paths, drive letters and network names are refused before anything is opened:
@@ -21,16 +24,40 @@ export function accountFile(scenarioFile: string, path: string): string {
   return resolve(dirname(scenarioFile), path)
 }
 
-/** The bytes of an ordinary file. A folder, a device or a pipe is refused, because reading one may never end. */
-export function readFileBytes(path: string): Buffer {
-  let isFile: boolean
+/**
+ * The bytes of an ordinary file, up to a limit. A folder, a device or a pipe is refused, because reading one may never end. Some of
+ * Linux's /proc files never end either, but look ordinary and say they are empty, so the limit counts what was read.
+ */
+export function readFileBytes(path: string, maxBytes = MAX_BYTES): Buffer {
+  let bytes: Buffer | 'not a file' | 'too big'
   try {
-    isFile = statSync(path).isFile()
-    if (isFile) return readFileSync(path)
+    bytes = statSync(path).isFile() ? readUpTo(path, maxBytes) : 'not a file'
   } catch (cause) {
     throw new ScenarioError([`cannot read ${path}: ${(cause as Error).message}`])
   }
-  throw new ScenarioError([`cannot read ${path}: it is not a file`])
+  if (bytes === 'not a file') throw new ScenarioError([`cannot read ${path}: it is not a file`])
+  if (bytes === 'too big') throw new ScenarioError([`cannot read ${path}: it is larger than ${maxBytes / 1024 / 1024} MB`])
+  return bytes
+}
+
+function readUpTo(path: string, maxBytes: number): Buffer | 'not a file' | 'too big' {
+  const file = openSync(path, 'r')
+  try {
+    // Asked again of the open file: the path may have been swapped since.
+    if (!fstatSync(file).isFile()) return 'not a file'
+    const parts: Buffer[] = []
+    let total = 0
+    for (;;) {
+      const part = Buffer.allocUnsafe(1024 * 1024)
+      const read = readSync(file, part, 0, part.length, null)
+      if (read === 0) return Buffer.concat(parts, total)
+      total += read
+      if (total > maxBytes) return 'too big'
+      parts.push(part.subarray(0, read))
+    }
+  } finally {
+    closeSync(file)
+  }
 }
 
 /** Parses JSON, or says where it is wrong without repeating what the file holds: it may not be the file the user had in mind. */

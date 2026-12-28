@@ -21,7 +21,8 @@ import type { Relic } from '../../../vendor/hsr-optimizer/src/types/relic'
 import type { ScannedBuild, ScannedRelic } from '../types'
 
 function parserFor(source: string) {
-  const parser = (ScannerSourceToParser as Record<string, (typeof ScannerSourceToParser)[string] | undefined>)[source]
+  // `source` is text from a file, so only the importer's own names count, not what every object inherits ("constructor").
+  const parser = Object.hasOwn(ScannerSourceToParser, source) ? (ScannerSourceToParser as Record<string, (typeof ScannerSourceToParser)[string]>)[source] : undefined
   if (!parser) {
     throw new Error(
       `Fribbels' importer has no reader for scan source "${source}". Sources it reads: ${Object.keys(ScannerSourceToParser).join(', ')}`,

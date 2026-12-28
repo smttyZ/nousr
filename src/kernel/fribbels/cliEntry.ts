@@ -4,7 +4,13 @@
  * Everything else is in src/cli.ts.
  */
 import { main } from '../../cli'
+import { oneLine, plain } from '../../cli/plain'
 import { FribbelsKernel } from './fribbelsKernel'
+
+// Fribbels' code writes to the console by itself, sometimes with text from the file it reads.
+for (const name of ['log', 'info', 'debug', 'warn', 'error'] as const) {
+  console[name] = (...parts: unknown[]) => void process.stderr.write(`fribbels: ${plain(oneLine(parts.map(String).join(' ')))}\n`)
+}
 
 process.exitCode = await main(process.argv.slice(2), {
   stdout: process.stdout,

@@ -32,6 +32,9 @@ export const DEFAULT_START = { energy: 0.5, skillPoints: 3, techniques: true } a
 /** First segments of a condition path that are not member keys. */
 const RESERVED_KEYS: readonly string[] = ['team', 'battle']
 
+/** What a member cannot be called: those, and the names the battle gives its own units (src/battle/enemies.ts, elation.ts). */
+const RESERVED_MEMBER_KEYS: readonly string[] = [...RESERVED_KEYS, 'enemy1', 'enemy2', 'enemy3', 'enemy4', 'enemy5', 'aha']
+
 export interface ParseOptions {
   /**
    * Turns the scenario's `account` path into the parsed JSON of that file. Needed only when
@@ -130,8 +133,8 @@ function resolveTeam(team: TeamFile, account: AccountScan | undefined, defaultTe
   const teamKeys: ReadonlySet<string> = new Set(team.members.map((m) => m.key))
 
   for (const member of team.members) {
-    if (RESERVED_KEYS.includes(member.key)) {
-      problems.push(`${at}: member key "${member.key}" is reserved (${RESERVED_KEYS.join(', ')})`)
+    if (RESERVED_MEMBER_KEYS.includes(member.key)) {
+      problems.push(`${at}: member key "${member.key}" is reserved (${RESERVED_MEMBER_KEYS.join(', ')})`)
     }
     if (keys.has(member.key)) problems.push(`${at}: member key "${member.key}" is used more than once`)
     keys.add(member.key)

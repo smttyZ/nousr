@@ -28,6 +28,8 @@ const Wearer: Kit = {
         canUse: () => true,
         use: () => battle.performAction(self.key, 'basic', 'basic', () => battle.attack({ attacker: self.key, ability: 'BASIC', parts })),
       },
+      // Attacks nobody, like a buff.
+      skill: { kind: 'skill', canUse: () => true, use: () => battle.performAction(self.key, 'skill', 'skill', () => {}) },
     },
     attackerState: () => ({}),
     teammateState: () => ({}),
@@ -35,7 +37,7 @@ const Wearer: Kit = {
 }
 
 /** Uses its Basic ATK twice by hand (`parts` for each) and reports what the kernel was asked on the second. */
-function afterOneAttack(enemies: number, first: HitPart[], superimposition = 1) {
+function afterOneAttack(enemies: number, first: HitPart[], superimposition = 1, between?: 'skill') {
   const requests: DamageRequest[] = []
   const kernel: DamageKernel = {
     actionDamage(request) {
@@ -65,6 +67,7 @@ function afterOneAttack(enemies: number, first: HitPart[], superimposition = 1) 
   parts = first
   const instance = battle.member('w').instance
   instance.actions.basic!.use()
+  if (between !== undefined) instance.actions[between]!.use()
   requests.length = 0
   parts = [{ shape: 'single', scaling: 1, hit: 0 }]
   instance.actions.basic!.use()
@@ -76,6 +79,11 @@ const aoe: HitPart[] = [{ shape: 'aoe', scaling: 1, hit: 0 }]
 const bounce = (hits: number): HitPart[] => [{ shape: 'bounce', scaling: 1, hits, hit: 0 }]
 
 describe('Eternal Calculus counts the expected distinct enemies hit (K17)', () => {
+  it('keeps its stacks through an action that attacks nobody, until the next attack', () => {
+    expect(afterOneAttack(5, aoe, 1, 'skill')).toEqual(afterOneAttack(5, aoe))
+    expect(afterOneAttack(5, aoe, 1, 'skill').stacks).toBe(5)
+  })
+
   it('an AoE, single or blast is as before: one stack per enemy hit, SPD from 3 enemies', () => {
     expect(afterOneAttack(5, aoe)).toMatchObject({ stacks: 5, spdBuff: true })
     expect(afterOneAttack(5, aoe).spdPct).toBeCloseTo(0.08, 12)

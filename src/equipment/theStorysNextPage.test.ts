@@ -12,6 +12,7 @@ const noBuild = { relicSet1: '', relicSet2: '', ornamentSet: '', body: '', feet:
 const MODIFIER = 'lightcone.21054.ohb'
 
 /** A wearer whose Basic ATK is a plain hit and whose Skill puts a memosprite (no SPD) on the field, which acts through `battle.grantExtraTurn`. */
+let memoAttacks = true
 const wearerKit: Kit = {
   characterId: 'wearer',
   path: 'Remembrance',
@@ -35,7 +36,7 @@ const wearerKit: Kit = {
               if (!battle.isMemosprite(memo)) {
                 battle.addMemosprite({
                   id: memo, owner: self.key, name: 'x', maxHp: 1000, baseAggro: 4,
-                  takeTurn: () => battle.performAction(memo, 'memo', 'skill', hit),
+                  takeTurn: () => battle.performAction(memo, 'memo', 'skill', memoAttacks ? hit : () => {}),
                 })
               }
               battle.grantExtraTurn(memo)
@@ -75,6 +76,22 @@ function setup(withAlly = false) {
 }
 
 describe("The Story's Next Page", () => {
+  it.each([true, false])('is on after an action of the memosprite only if it attacked (%s)', (attacks) => {
+    memoAttacks = attacks
+    try {
+      const { battle } = setup()
+      let acted = false
+      battle.timeline.bus.on('actionUsed', (a) => { if (a.owner === 'wearer' && a.actor !== 'wearer') acted = true })
+      battle.member('wearer').instance.actions.skill!.use()
+      const run = battle as unknown as { takeTurn: Parameters<typeof battle.timeline.step>[0] }
+      battle.timeline.step((turn, timeline) => run.takeTurn!.call(battle, turn, timeline))
+      expect(acted).toBe(true)
+      expect(battle.timeline.modifiers.has('wearer', MODIFIER)).toBe(attacks)
+    } finally {
+      memoAttacks = true
+    }
+  })
+
   it("has its Outgoing Healing off until the wearer's memosprite attacks", () => {
     const { battle, requests } = setup()
     battle.member('wearer').instance.actions.basic!.use()

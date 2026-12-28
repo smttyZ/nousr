@@ -67,7 +67,8 @@ checks a scenario without running it. Warnings go to stderr; `--strict` makes th
 every option. Needs Node 24 or newer, and the repository folder: the data files are read from it.
 
 A scenario with no `account` runs every member on NouSR's standard relics (`data/standard-builds/`). To use your own
-builds, point `account` at an HSR-Scanner v4 or Reliquary Archiver JSON file (a path relative to the scenario file).
+builds, point `account` at an HSR-Scanner v4 or Reliquary Archiver JSON file (a path relative to the scenario file; full paths and network addresses
+are refused, because a scenario may come from somebody else).
 
 ## Development
 

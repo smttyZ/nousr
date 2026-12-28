@@ -1,5 +1,5 @@
 import type { BattleResult, BattleSetup, MemberSetup } from '../battle/battle'
-import { Battle } from '../battle/battle'
+import { Battle, PolicyError } from '../battle/battle'
 import { lightConeWithoutBehaviour } from '../equipment/equipment'
 import { EQUIPMENT, type EquipmentRegistry, resolveEquipment } from '../equipment/index'
 import { lightConePath } from '../equipment/lightConePaths'
@@ -200,7 +200,7 @@ export function runScenario(scenario: Scenario, options: RunOptions): TeamRun[] 
   }
   if (problems.length > 0) throw new RunError([...new Set(problems)])
   return planned.map(({ team, enemyCount, plan }) => {
-    const result = runBattle(plan.setup)
+    const result = runBattle(plan.setup, team)
     return {
       team,
       enemyCount,
@@ -225,7 +225,7 @@ export function runScenario(scenario: Scenario, options: RunOptions): TeamRun[] 
 
 /** Runs one team of the scenario against `enemyCount` enemies. `runScenario` also returns the warnings. */
 export function runTeam(scenario: Scenario, team: Team | string, enemyCount: number, options: RunOptions): BattleResult {
-  return runBattle(buildBattleSetup(scenario, team, enemyCount, options))
+  return runBattle(buildBattleSetup(scenario, team, enemyCount, options), typeof team === 'string' ? team : team.id)
 }
 
 /** The battle one team of the scenario fights against `enemyCount` enemies, without running it. */
@@ -243,8 +243,23 @@ export function planTeam(scenario: Scenario, team: Team | string, enemyCount: nu
   return buildSetup(scenario, findTeam(scenario, team), enemyCount, loadProfile(scenario, options), options)
 }
 
-function runBattle(setup: BattleSetup): BattleResult {
-  return new Battle(setup).run()
+function runBattle(setup: BattleSetup, team: string): BattleResult {
+  return withPolicyErrors(team, () => new Battle(setup).run())
+}
+
+/** Sets the battle up without running it, so a policy that names something that does not exist is found (`nousr validate`). */
+export function checkPlan(plan: TeamPlan, team: string): void {
+  withPolicyErrors(team, () => new Battle(plan.setup))
+}
+
+/** A policy mistake is the scenario's, not a bug in NouSR. */
+function withPolicyErrors<T>(team: string, battle: () => T): T {
+  try {
+    return battle()
+  } catch (cause) {
+    if (cause instanceof PolicyError) throw new RunError([`team "${team}": ${cause.message}`])
+    throw cause
+  }
 }
 
 function findTeam(scenario: Scenario, team: Team | string): Team {

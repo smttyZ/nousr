@@ -14,7 +14,7 @@ import type { LightConeModule } from './equipment'
  * modifier on the wearer, 1 of the wearer's turns counted at the end of the turn, which with the engine's
  * default does not count the turn it was applied in.
  *
- * An attack here is one `actionUsed` of the wearer, so a follow-up that a summon performs for the wearer (Jing
+ * An attack here is one `actionUsed` of the wearer that attacked, so a follow-up that a summon performs for the wearer (Jing
  * Yuan's Lightning-Lord) counts, and replaces the stacks like any other.
  * IN-GAME CHECK: whether an attack by a summon counts as "the wearer's attack" for the stacks and the SPD.
  * Enemies hit are counted per distinct enemy, as an expected number (K17): a random-target attack counts each
@@ -56,7 +56,8 @@ export const EternalCalculus: LightConeModule = {
     })
 
     timeline.bus.on('actionUsed', (action) => {
-      if (action.actor !== me) return
+      // "Last until the next attack": a Skill or an Ultimate that attacks nobody leaves the stacks alone.
+      if (action.actor !== me || attacks.length === 0) return
       // K17: the expected number of distinct enemies hit, not every enemy a random hit could reach.
       stacks = Math.min(MAX_STACKS, action.expectedEnemiesHit)
       // K21: the SPD rise is scaled by the chance that 3 or more distinct enemies were hit, not cut off at an

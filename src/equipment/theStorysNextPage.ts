@@ -7,7 +7,7 @@ import type { LightConeModule } from './equipment'
  *
  * Fribbels has one switch, `ohbBuff` (Outgoing Healing on the wearer and its memosprite, value by superimposition, default on). This
  * module supplies it live: on while the wearer holds the modifier. The modifier is applied on the wearer when an action by a memosprite
- * it owns resolves (`actionUsed.owner`), counted down at the end of the wearer's turns.
+ * it owns that attacked resolves (`actionUsed.owner`), counted down at the end of the wearer's turns.
  *
  * IN-GAME CHECK: "1 turn" is the wearer's next turn (the application turn is not counted: a memosprite's extra turn comes right after
  * the wearer's action, so the buff covers the wearer's next turn and ends with it). Outgoing Healing is read on the wearer's own heals
@@ -27,7 +27,8 @@ export const TheStorysNextPage: LightConeModule = {
     const { timeline } = battle
 
     timeline.bus.on('actionUsed', (action) => {
-      if (action.owner !== me || action.actor === me) return
+      // "After the wearer's memosprite attacks": an action that hits nobody, such as a heal, does not count.
+      if (action.owner !== me || action.actor === me || action.enemiesHit.length === 0) return
       timeline.modifiers.apply({ id: KEY, target: me, source: me, duration: { turns: BUFF_TURNS, tick: 'turnEnd' } })
     })
 

@@ -96,7 +96,6 @@ import type { Kit, KitInstance, TeammateState } from './kit'
  *
  * NOT MODELLED:
  * - Trailblazer (Remembrance)'s Ode to Genesis and its Story-like extra turn (no kit for them).
- * - Ode to Sky's stacks on Hyacine's side (hyacine.ts has no handling); the energy is given here.
  * - Ode to Earth beyond the Bondmate's DMG boost (the Souldragon's advance, its three Additional DMG hits and its Ultimate enhancement:
  *   those are Dan Heng PT's kit).
  * - Anaxa's three more Skill instances and True Knowledge (his kit, not written yet); the effect flag is set and his SP and advance are

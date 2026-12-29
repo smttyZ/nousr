@@ -330,6 +330,72 @@ describe('Little Ica: Take Sky in Hand', () => {
   })
 })
 
+describe("Cyrene's Ode to Sky on Hyacine", () => {
+  function withCyrene(cyreneEidolon = 0) {
+    const battle = new Battle({
+      members: [member('hy', Hyacine, '1409', 0, 100), member('cy', dummy, '1415', cyreneEidolon, 90), member('b', dummy, 'dummy', 0, 80)],
+      policy: [{ unit: 'hy', use: 'basic', when: [] }, { unit: 'cy', use: 'basic', when: [] }, { unit: 'b', use: 'basic', when: [] }],
+      profile,
+      enemyCount: 1,
+      weaknesses: 'all',
+      cycles: 3,
+      start: { energy: 0, skillPoints: 5, techniques: false },
+      kernel: kernelFor(0, [], { spd: 150, rain: false }),
+    })
+    for (const owner of ['cy', 'b']) battle.addMemosprite({ id: `${owner}.sprite`, owner, name: 'sprite', maxHp: HP, baseAggro: 100, takeTurn: () => {} })
+    const healed: EngineEvents['healed'][] = []
+    battle.timeline.bus.on('healed', (e) => healed.push(e))
+    const act = battle.member('hy').instance.actions
+    const q = (name: string) => battle.member('hy').instance.quantities![name]!()
+    const sprite = (owner: string, name = 'ode:b') => battle.performAction(`${owner}.sprite`, name, 'skill', () => {})
+    return { battle, healed, act, q, sprite }
+  }
+
+  it('2 stacks each time Demiurge uses a skill, on anyone; they add up; her Skill and Ultimate spend 1 (settled in game, 2026-12-29)', () => {
+    // Smitty's screenshots: 2 stacks, 1 after her Ultimate, 3 after Demiurge's Ode on Castorice.
+    const { battle, act, q, sprite } = withCyrene()
+    expect(q('ode_to_sky')).toBe(0)
+    sprite('cy', 'ode:hy')
+    expect(q('ode_to_sky')).toBe(2)
+    battle.party.setEnergy('hy', 140)
+    act.ultimate!.use()
+    expect(q('ode_to_sky')).toBe(1)
+    sprite('cy', 'ode:b')
+    expect(q('ode_to_sky')).toBe(3)
+    act.skill!.use()
+    expect(q('ode_to_sky')).toBe(2)
+    act.basic!.use()
+    expect(q('ode_to_sky')).toBe(2)
+    sprite('b')
+    expect(q('ode_to_sky')).toBe(2)
+  })
+
+  it("while she has a stack, her own heals count 72% more in the tally (79.2% from Cyrene's E3), Little Ica's do not", () => {
+    for (const [eidolon, share] of [[0, 0.72], [3, 0.792]] as const) {
+      const { battle, healed, act, q, sprite } = withCyrene(eidolon)
+      sprite('cy')
+      act.skill!.use()
+      const hers = healed.filter((h) => h.source === 'hy').reduce((t, h) => t + h.amount + h.overheal, 0)
+      expect(hers).toBeGreaterThan(0)
+      expect(q('tally')).toBeCloseTo(hers * (1 + share), 6)
+      healed.length = 0
+      const before = q('tally') as number
+      damage(battle, 'b', 1000)
+      battle.member('b').instance.actions.basic!.use()
+      const icas = healed.filter((h) => h.source === icaId('hy')).reduce((t, h) => t + h.amount + h.overheal, 0)
+      expect(icas).toBeGreaterThan(0)
+      expect((q('tally') as number) - before).toBeCloseTo(icas, 6)
+      // The last stack is gone after her second Skill: the third counts plainly.
+      act.skill!.use()
+      expect(q('ode_to_sky')).toBe(0)
+      healed.length = 0
+      const plain = q('tally') as number
+      act.skill!.use()
+      expect((q('tally') as number) - plain).toBeCloseTo(healed.reduce((t, h) => t + h.amount + h.overheal, 0), 6)
+    }
+  })
+})
+
 describe('Hyacine: E1, disappearance and the rest', () => {
   it('E1: in After Rain an ally that attacked is healed for 8% of her Max HP', () => {
     const { battle, healed, act } = setup(1)

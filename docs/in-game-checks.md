@@ -43,6 +43,7 @@ Results recorded here. Claude applies each to the code and moves it to DESIGN.md
 | 11 | Cyrene: order | **Teammates' Ultimates come before Demiurge's extra turn** |
 | 81 | Hyacine: one team heal in After Rain, or one per ally that lost HP? | **One in total** (2026-12-29, a recording). One attack hit all four characters and each was healed twice: 6,504 to 7,012, 5,411 to 5,919, 4,832 to 5,339, 5,200 to 5,707 HP. Seen again later in the fight |
 | 83 | Castorice: does Wings Sweep's heal give Newbud? | **No** (2026-12-29, the same recording). Newbud reads 0% right after the explosion, with every ally just healed |
+| 84 | Hyacine: do the stacks of Cyrene's Ode to Sky add up? | **Yes** (2026-12-29, screenshots): 2, then 1 after her Ultimate, then 3 after Demiurge's next skill, although that one was the Ode on Castorice |
 
 Also from screenshots: Demiurge is Out-of-Bounds, Netherwing is Backup, Little Ica is a normal unit (DESIGN.md, Memosprites row).
 

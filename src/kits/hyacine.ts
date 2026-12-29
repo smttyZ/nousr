@@ -72,7 +72,9 @@ import type { Kit, KitInstance, TeammateState } from './kit'
  * - The tally counts the whole healing value of each target (restored and overheal), per target, all the heals of both.
  * - One Talent stack per source per action (a stack per ability use or per Take Sky in Hand trigger batch), not per target.
  * - Take Sky in Hand: one consume-and-heal per ally that lost HP since the last check; checks are the start and end of every turn and after
- *   every ally action. The "all allies" heal in After Rain includes Ica itself. Ica never drops below 1 HP from its own cost.
+ *   every ally action. In After Rain one "all allies" heal follows, once in total and not once per hurt ally: an ally that was hurt is
+ *   healed twice. Settled by Smitty in game, 2026-12-29 (one attack on all four characters: 6,504 to 7,012, 5,411 to 5,919, 4,832 to
+ *   5,339, 5,200 to 5,707 HP). Read, not checked: Ica pays 4% per hurt ally, and the "all allies" heal includes Ica itself. Ica never drops below 1 HP from its own cost.
  * - "Summons memosprite Little Ica" with Ica already on the field summons nothing (no energy, no re-summon).
  * - Energy from the summon is scaled by Energy Regeneration Rate, like Robin Summeretto's.
  * - After Rain's 3 turns are counted down at the start of her turns, the application turn not counted (Fu Xuan's Matrix convention).
@@ -406,24 +408,30 @@ export const Hyacine: Kit = {
       timeline.advance(me, DISAPPEAR_ADVANCE)
     })
 
-    /** Take Sky in Hand: for each ally that lost HP since the last check, Ica pays 4% of its Max HP and heals it (and, in After Rain, everyone). */
+    /**
+     * Take Sky in Hand: for each ally that lost HP since the last check, Ica pays 4% of its Max HP and heals it. In After Rain one heal for
+     * everyone follows, however many allies were hurt (settled by Smitty in game, 2026-12-29).
+     */
     const flush = () => {
       if (flushing || !icaOn() || reduced.size === 0) return
       flushing = true
       try {
         const targets = [...reduced]
         reduced.clear()
+        let triggered = false
         for (const unit of targets) {
           if (!icaOn()) break
           if (!party.has(unit) || party.get(unit).downed) continue
           checkSpd()
           party.consumeHp(ica, TALENT_COST_SHARE * party.get(ica).maxHp, ica)
           party.heal(unit, sharedHeal(s.talentHeal.pct, s.talentHeal.flat, unit), ica)
-          if (rainUp()) {
-            for (const other of allies()) {
-              if (!party.has(other) || party.get(other).downed) continue
-              party.heal(other, sharedHeal(s.talentHeal.pct, s.talentHeal.flat, other), ica)
-            }
+          triggered = true
+        }
+        if (triggered && rainUp() && icaOn()) {
+          checkSpd()
+          for (const other of allies()) {
+            if (!party.has(other) || party.get(other).downed) continue
+            party.heal(other, sharedHeal(s.talentHeal.pct, s.talentHeal.flat, other), ica)
           }
         }
       } finally {

@@ -98,7 +98,8 @@ import type { Kit, KitInstance, TeammateState } from './kit'
  * NOT MODELLED:
  * - E4 +20% healing received for heals other kits give (`Party.heal` has no incoming-healing hook).
  * - Inverted Torch's second part (Netherwing SPD +100% after a Breath that leaves all enemies at 0 HP: enemies never die here, S6).
- * - Wings Sweep's "restores HP" counts as a heal from her for Newbud (the tally is the same as any heal).
+ * - Wings Sweep's "restores HP" gives no Newbud. Settled by Smitty in game, 2026-12-29 (a recording: Newbud 0% right after the explosion,
+ *   with every ally just healed).
  * - The Technique's Newbud branch when Netherwing is not summoned, and the Netherveil state.
  * - The Quantum Weakness Break effect at E6 beyond what `Battle.attack` does for any Quantum break.
  */
@@ -214,6 +215,8 @@ export function makeCastorice(options: CastoriceOptions = {}): Kit {
       /** Per ally, the HP converted to Newbud so far (Contained Dark Tide's 12% cap). */
       const converted = new Map<UnitId, number>()
 
+      /** Set while Wings Sweep's heal goes out: that heal gives no Newbud. */
+      let sweepHealing = false
       const newbudCap = () => (battle.cyreneEffect(me).active ? 2 : 1) * NEWBUD_MAX
       const gainNewbud = (amount: number) => {
         if (amount > 0) newbud = Math.min(newbudCap(), newbud + amount)
@@ -271,6 +274,8 @@ export function makeCastorice(options: CastoriceOptions = {}): Kit {
         // The whole heal counts, overheal included (settled by Smitty in game, 2026-11-15), up to the per-ally cap.
         const healed = amount + overheal
         if (unit === nw || !battle.isAlly(unit) || !(healed > 0)) return
+        // Newbud reads 0 right after Wings Sweep's heal (settled by Smitty in game, 2026-12-29).
+        if (sweepHealing) return
         const take = Math.min(healed, CONVERSION_CAP * NEWBUD_MAX - (converted.get(unit) ?? 0))
         if (!(take > 0)) return
         converted.set(unit, (converted.get(unit) ?? 0) + take)
@@ -327,7 +332,12 @@ export function makeCastorice(options: CastoriceOptions = {}): Kit {
         if (party.get(me).downed) return
         const stats = battle.combatStats(me)
         const heal = (s.healShare * stats.HP + s.healFlat) * (1 + stats.OHB + (e >= 4 ? 0.2 : 0))
-        for (const id of allies()) party.heal(id, heal, me)
+        sweepHealing = true
+        try {
+          for (const id of allies()) party.heal(id, heal, me)
+        } finally {
+          sweepHealing = false
+        }
       }
 
       /** Netherwing leaves the field: its rules, the Territory and what it gave. Safe to call twice. */

@@ -293,6 +293,19 @@ describe('Little Ica: Take Sky in Hand', () => {
     expect(new Set(fromIca.map((h) => h.unit))).toEqual(new Set(['hy', 'a', 'b', ica]))
   })
 
+  it('in After Rain several allies hurt at once get one heal each and one team heal in all (settled in game, 2026-12-29)', () => {
+    // Smitty's recording: one attack hit all four characters, and each was healed twice (6,504 to 7,012 HP, 254 a heal), not five times.
+    const { battle, healed, act, ica } = setup()
+    battle.party.setEnergy('hy', 140)
+    act.ultimate!.use()
+    for (const unit of ['hy', 'a', 'b']) damage(battle, unit, 1000)
+    healed.length = 0
+    battle.member('b').instance.actions.basic!.use()
+    const count = (unit: string) => healed.filter((h) => h.source === ica && h.unit === unit).length
+    expect(['hy', 'a', 'b'].map(count)).toEqual([2, 2, 2])
+    expect(count(ica)).toBe(1)
+  })
+
   it('one consume and one heal per ally that lost HP, none without Ica on the field', () => {
     const { battle, healed, act, ica } = setup()
     damage(battle, 'a', 1000)

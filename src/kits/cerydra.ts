@@ -1,4 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { EngineEvents, UnitId } from '../engine/events'
 import { EXTRA_ABILITY, type ExtraHit } from '../kernel/types'
 import type { InjectedBuff } from '../kernel/types'
@@ -179,9 +180,9 @@ export const Cerydra: Kit = {
       })
 
     const checkTarget = (target: string | undefined): string => {
-      if (target === undefined) throw new Error(`${me}'s Skill needs a target: an ally (the policy rule's "target")`)
-      if (!battle.isCharacter(target)) throw new Error(`${me}'s Skill target "${target}" is not an ally character`)
-      if (!standing(target)) throw new Error(`${me}'s Skill target "${target}" is downed`)
+      if (target === undefined) throw new PolicyError(`${me}'s Skill needs a target: an ally (the policy rule's "target")`)
+      if (!battle.isCharacter(target)) throw new PolicyError(`${me}'s Skill target "${target}" is not an ally character`)
+      if (!standing(target)) throw new PolicyError(`${me}'s Skill target "${target}" is downed`)
       return target
     }
 
@@ -348,14 +349,15 @@ export const Cerydra: Kit = {
               ...levelBuff('RES_PEN', resPenDelta, 'team', 'Cerydra Peerage RES PEN', { damageType: 'SKILL' }),
             ]
           : []
-        // The SPD buff outlives the Merit when it moves; Fribbels only gives it to a holder.
-        if (spd && !holds) injected.push({ stat: 'SPD', value: SPD_BONUS, target: 'team', label: 'Cerydra Vici SPD' })
+        // Fribbels' own switch only knows a holder, and gives the SPD to the memosprite of an owner whose single-ally buffs go there
+        // first (Hyacine), while the timeline has it on the character. So it is supplied here. It outlives the Merit when that moves.
+        if (spd) injected.push({ stat: 'SPD', value: SPD_BONUS, target: 'attacker', label: 'Cerydra Vici SPD' })
         return {
           characterConditionals: {
             militaryMerit: holds,
             peerage: noble,
             teammateATKValue: holds ? atk * (talentShare / scalings.talentAtkShare) : 0,
-            spdBuff: spd && holds,
+            spdBuff: false,
             cyreneSpecialEffect: holds && battle.cyreneEffect(me).active,
             e1DefPen: e >= 1,
             e2DmgBoost: e >= 2,

@@ -1,4 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { EngineEvents, UnitId } from '../engine/events'
 import { attackedChance } from '../equipment/attackedChance'
 import type { InjectedBuff } from '../kernel/types'
@@ -328,7 +329,7 @@ export const Bailu: Kit = {
           kind: 'skill',
           canUse: () => battle.skillPoints >= 1,
           use: (target) => {
-            if (target === undefined || !standing(target)) throw new Error(`Bailu ${me}: her Skill heals one ally first, so the rule needs a standing "target"`)
+            if (target === undefined || !standing(target)) throw new PolicyError(`Bailu ${me}: her Skill heals one ally first, so the rule needs a standing "target"`)
             battle.performAction(me, 'skill', 'skill', () => {
               battle.spendSkillPoints(1)
               party.gainEnergy(me, SKILL_ENERGY)

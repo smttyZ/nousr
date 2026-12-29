@@ -418,6 +418,19 @@ describe('Khaslana\'s turns', () => {
     }
   })
 
+  it('a Stardeath with no Scourge left (a copy of one that used the last) does nothing', () => {
+    const t = setup()
+    t.transform()
+    t.use('ph', 'skill')
+    expect(t.q('scourge')).toBe(0)
+    t.dealt.length = 0
+    const actions = t.actions.length
+    t.use('ph', 'skill')
+    expect(t.q('scourge')).toBe(0)
+    expect(t.dealt).toEqual([])
+    expect(t.actions).toHaveLength(actions)
+  })
+
   it('Scourge stops at 7', () => {
     const t = setup()
     t.transform()

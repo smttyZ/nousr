@@ -138,9 +138,43 @@ describe('large files', () => {
     expect(performance.now() - start).toBeLessThan(5_000)
     for (const { code, err } of [r.run, r.validate]) {
       expect(code).toBe(EXIT.cannotRun)
-      expect(err).toMatch(/and \d+ more/)
+      expect(err).toMatch(/only the first problem/)
       expect(err.split('\n').length).toBeLessThan(60)
     }
+  })
+
+  // Every entry is wrong. Collecting all the errors took minutes, or all of the memory, or overflowed the stack.
+  it.each([
+    ['teams', (f: ScenarioFile, bad: unknown[]) => { f.teams = bad as never }],
+    ['a policy', (f: ScenarioFile, bad: unknown[]) => { f.teams[0]!.policy = bad as never }],
+    ['kit options', (f: ScenarioFile, bad: unknown[]) => { f.teams[1]!.members[1]!.kit_options = { netherwing_finish_turn: bad, ...Object.fromEntries(bad.map((_, i) => [`k${i}`, 1])) } as never }],
+    ['the characters of a scan', (f: ScenarioFile, bad: unknown[]) => { f.account = { ...accountScan(), characters: bad } as never }],
+    ['the relics of a scan file', (f: ScenarioFile, bad: unknown[], dir: string) => {
+      writeJson(dir, 'acct.json', { ...accountScan(), relics: bad.map(() => ({ set_id: 'x' })) })
+      f.account = 'acct.json'
+    }],
+  ] as const)('refuses 200,000 wrong entries in %s quickly', async (_name, change) => {
+    const dir = tempDir()
+    const file = scenarioFile()
+    change(file, Array.from({ length: 200_000 }, () => []), dir)
+    writeJson(dir, 's.json', file)
+    const start = performance.now()
+    const r = await run(['validate', 's.json'], dir)
+    expect(performance.now() - start).toBeLessThan(5_000)
+    expect(r.code).toBe(EXIT.cannotRun)
+    expect(r.err).not.toContain('internal error')
+    expect(r.err.split('\n').length).toBeLessThan(60)
+  })
+
+  it('names every problem of a file of ordinary size, and says so when it stops at the first', async () => {
+    const small = await both((f) => { f.teams[0]!.policy = [{ unit: 1 }, { unit: 2 }] as never; f.battle.cycles = 'x' as never })
+    expect(small.validate.err).toContain('/teams/0/policy/0')
+    expect(small.validate.err).toContain('/teams/0/policy/1')
+    expect(small.validate.err).toContain('/battle/cycles')
+    expect(small.validate.err).not.toContain('only the first problem')
+    const large = await both((f) => { f.teams = Array.from({ length: 10_000 }, () => []) as never })
+    expect(large.validate.err).toContain('/teams/0: must be object')
+    expect(large.validate.err).toContain('only the first problem')
   })
 
   it('still takes a list of all seven weaknesses, and none twice', async () => {

@@ -1,4 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import { levelBuff, levelsOf } from '../levels/levels'
 import type { Kit, KitInstance, TeammateState } from './kit'
@@ -148,10 +149,10 @@ export const Sunday: Kit = {
     }
 
     const checkTarget = (action: string, target: string | undefined, allowSelf: boolean): string => {
-      if (target === undefined) throw new Error(`${me}'s ${action} needs a target: an ally (the policy rule's "target")`)
-      if (!battle.isCharacter(target)) throw new Error(`${me}'s ${action} target "${target}" is not an ally character`)
-      if (!allowSelf && target === me) throw new Error(`${me}'s ${action} cannot target himself`)
-      if (party.get(target).downed) throw new Error(`${me}'s ${action} target "${target}" is downed`)
+      if (target === undefined) throw new PolicyError(`${me}'s ${action} needs a target: an ally (the policy rule's "target")`)
+      if (!battle.isCharacter(target)) throw new PolicyError(`${me}'s ${action} target "${target}" is not an ally character`)
+      if (!allowSelf && target === me) throw new PolicyError(`${me}'s ${action} cannot target himself`)
+      if (party.get(target).downed) throw new PolicyError(`${me}'s ${action} target "${target}" is downed`)
       return target
     }
 

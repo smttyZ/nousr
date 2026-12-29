@@ -138,6 +138,20 @@ turns and `nousr run` ends with "More than 10000 turns" (`examples/castorice-pre
 
 **Result:**
 
+### 82. Phainon and Cerydra: what does the copied Skill do with no Scourge left?
+
+While Phainon is Khaslana, his Skill (Stardeath Verdict) uses up to 4 Scourge. With Cerydra's Peerage on him, she makes him use the
+Skill a second time for free. The sim lets the copy use whatever Scourge is left, and with none left the copy does nothing.
+(Code: `stardeath` in phainon.ts.)
+
+Why it matters: if the copy hits as hard as the first one, every Peerage Skill of his is worth up to twice as much as the sim says.
+
+1. Bring Phainon and Cerydra. Use her Skill on him until his Military Merit becomes Peerage (6 Charge), then use his Ultimate.
+2. With **exactly 4 Scourge**, use his Skill. Does he attack once or twice? If twice, write down both damage totals.
+3. Do it again with **7 Scourge**. The sim's copy would use the 3 that are left. Write down the Scourge after the Skill.
+
+**Result:**
+
 ## Tier 2: smaller effect
 
 Short procedures. Same idea: write down what you see.

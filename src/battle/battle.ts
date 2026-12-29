@@ -14,6 +14,7 @@ import type { RunWarning } from '../run/warnings'
 import type { Condition, Element, Rule } from '../scenario/types'
 import { Dots } from './dots'
 import { AHA, Elation } from './elation'
+import { PolicyError } from './policyError'
 import { SuperBreak } from './superBreak'
 import { BREAK_BASE_DELAY, ENTANGLEMENT_DELAY, Enemies, IMPRISONMENT_DELAY, IMPRISONMENT_SLOW } from './enemies'
 import { BASE_AGGRO, Party, removeDownedFromTimeline } from './party'
@@ -373,11 +374,6 @@ interface ActionInProgress {
   debuffMiss: Map<UnitId, number>
   /** Per attacker and enemy, the toughness taken off while the enemy was already broken (Super Break). */
   brokenToughness: Map<string, Map<UnitId, number>>
-}
-
-/** A policy (a scenario's rules) that names something this team does not have, or compares it the wrong way. The scenario is wrong, not NouSR. */
-export class PolicyError extends Error {
-  override name = 'PolicyError'
 }
 
 /** What `record` itself holds under a name that came from a file, never what every object inherits ("constructor", "__proto__"). */
@@ -1669,7 +1665,10 @@ export class Battle {
         .filter((m) => m !== attacker)
         .map((m) => {
           const own = m.instance.teammateState(attacker, enemy)
-          injectedBuffs.push(...(own.injectedBuffs ?? []).filter((b) => b.target === 'team'))
+          for (const b of own.injectedBuffs ?? []) {
+            if (b.target === 'team') injectedBuffs.push(b)
+            else if (b.target === 'attacker') injectedBuffs.push({ ...b, target: 'self' })
+          }
           extraHits.push(...(own.extraHits ?? []))
           const worn = teammateEquipmentState(m.equipmentInstances, attacker, enemy, m.key)
           injectedBuffs.push(...(worn.injectedBuffs ?? []))

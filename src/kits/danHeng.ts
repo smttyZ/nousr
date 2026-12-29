@@ -1,5 +1,6 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
 import { certain } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import { onTargetedByAlly } from '../equipment/targetedByAlly'
 import type { InjectedBuff } from '../kernel/types'
@@ -92,7 +93,7 @@ export const DanHeng: Kit = {
 
     const enemyTarget = (target: string | undefined): UnitId => {
       if (target === undefined) return battle.primary
-      if (!battle.enemies.has(target)) throw new Error(`${me}: "${target}" is not an enemy`)
+      if (!battle.enemies.has(target)) throw new PolicyError(`${me}: "${target}" is not an enemy`)
       return target
     }
 

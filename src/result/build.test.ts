@@ -147,6 +147,16 @@ describe('buildResult', () => {
     expect(resultProblems(r)).toEqual([])
   })
 
+  it('a member who did all the damage has a share of exactly 1, even when the two sums round differently', () => {
+    const { scenario, runs, content } = runFake()
+    const total = 3724606.6576729934
+    const solo: TeamRun[] = runs.map((r) => (r.team === 'solo' ? { ...r, result: { ...r.result, totalDamage: total, damageByMember: { striker: 3724606.657672994 } } } : r))
+    const r = buildResult({ runs: solo, scenario, content, scenarioSha256: HASH, generator: { nousr: '1', nousr_commit: null, kernel: 'k' } })
+    expect(3724606.657672994 / total).toBeGreaterThan(1)
+    expect(r.runs[0]!.by_member[0]!.share).toBe(1)
+    expect(resultProblems(r)).toEqual([])
+  })
+
   it('a team with no damage has shares of 0', () => {
     const { scenario, runs, content } = runFake()
     const zeroed: TeamRun[] = runs.map((r) => ({ ...r, result: { ...r.result, totalDamage: 0 } }))

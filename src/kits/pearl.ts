@@ -1,5 +1,6 @@
 import type { Battle, Member } from '../battle/battle'
 import { PARTICIPANT_IDS } from '../battle/elation'
+import { PolicyError } from '../battle/policyError'
 import type { TurnInfo, UnitId } from '../engine/events'
 import { EXTRA_ABILITY } from '../kernel/types'
 import type { ExtraHit } from '../kernel/types'
@@ -390,9 +391,9 @@ export const Pearl: Kit = {
           // The script disables it with no other character standing.
           canUse: () => party.get(me).energy >= MAX_ENERGY && battle.members.some((m) => m.key !== me && standing(m.key)),
           use: (target) => {
-            if (target === undefined) throw new Error(`${me}'s Ultimate needs a target: the ally that gets Deep Learning (the policy rule's "target")`)
-            if (!battle.isCharacter(target) || target === me) throw new Error(`${me}'s Ultimate target "${target}" must be another character of the team`)
-            if (!standing(target)) throw new Error(`${me}'s Ultimate target "${target}" is downed`)
+            if (target === undefined) throw new PolicyError(`${me}'s Ultimate needs a target: the ally that gets Deep Learning (the policy rule's "target")`)
+            if (!battle.isCharacter(target) || target === me) throw new PolicyError(`${me}'s Ultimate target "${target}" must be another character of the team`)
+            if (!standing(target)) throw new PolicyError(`${me}'s Ultimate target "${target}" is downed`)
             battle.performAction(me, 'ultimate', 'ultimate', () => {
               party.setEnergy(me, 0)
               gainBanger(ULT_BANGER)

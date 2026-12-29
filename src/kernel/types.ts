@@ -178,8 +178,11 @@ export type InjectedDamageType =
 export interface InjectedBuff {
   stat: InjectedStat
   value: number
-  /** `'self'` is the attacker; `'team'` is everyone, so the attacker too. */
-  target: 'self' | 'team' | 'selfAndMemosprite'
+  /**
+   * `'self'` is the attacker; `'team'` is everyone, so the attacker too. `'attacker'` is for a teammate's buff on the attacking
+   * character alone, not on its memosprite: the battle hands it to the kernel as `'self'`.
+   */
+  target: 'self' | 'team' | 'selfAndMemosprite' | 'attacker'
   /**
    * Only for the kernel's ability of this kind ('BASIC', 'SKILL', 'ULT', 'FUA', 'BREAK', ...); the
    * same strings as `DamageResult.damage`. Valid on every stat.

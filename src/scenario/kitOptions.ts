@@ -75,7 +75,8 @@ export function resolveKitOptions(
   }
   const options = structuredClone(given)
   if (!validate(options)) {
-    problems.push(...describe(validate.errors ?? []).map((p) => `${at}: kit_options${p}`))
+    // One at a time: a file from somebody else can have more problems than fit in one call.
+    for (const p of describe(validate.errors ?? [])) problems.push(`${at}: kit_options${p}`)
     return undefined
   }
   const before = problems.length

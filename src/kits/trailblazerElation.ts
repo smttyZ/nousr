@@ -1,5 +1,6 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
 import { PARTICIPANT_IDS } from '../battle/elation'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import { levelBuff, levelsOf } from '../levels/levels'
 import type { InjectedBuff } from '../kernel/types'
@@ -238,9 +239,9 @@ function trailblazerElation(characterId: '8009' | '8010'): Kit {
             kind: 'ultimate',
             canUse: () => party.get(me).energy >= MAX_ENERGY - EPS,
             use: (target) => {
-              if (target === undefined) throw new Error(`${me}'s Ultimate needs a target: an ally (the policy rule's "target")`)
-              if (!battle.isCharacter(target)) throw new Error(`${me}'s Ultimate target "${target}" is not an ally character`)
-              if (party.get(target).downed) throw new Error(`${me}'s Ultimate target "${target}" is downed`)
+              if (target === undefined) throw new PolicyError(`${me}'s Ultimate needs a target: an ally (the policy rule's "target")`)
+              if (!battle.isCharacter(target)) throw new PolicyError(`${me}'s Ultimate target "${target}" is not an ally character`)
+              if (party.get(target).downed) throw new PolicyError(`${me}'s Ultimate target "${target}" is downed`)
               ultimate(target)
             },
           },

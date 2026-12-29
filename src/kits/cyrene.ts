@@ -1,4 +1,5 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import { levelBuff, levelsOf } from '../levels/levels'
 import type { Kit, KitInstance, TeammateState } from './kit'
@@ -226,7 +227,7 @@ export function makeCyrene(options: CyreneOptions = {}): Kit {
       const teamKeys = battle.members.map((m) => m.key)
       for (const entry of options.demiurgeOrder ?? []) {
         if (entry === me) {
-          throw new Error(`Cyrene ${me}: demiurge_order names "${entry}", her own key, but "This Ode, to All Lives" cannot target Cyrene herself`)
+          throw new PolicyError(`Cyrene ${me}: demiurge_order names "${entry}", her own key, but "This Ode, to All Lives" cannot target Cyrene herself`)
         }
         if (entry !== 'attack' && !teamKeys.includes(entry)) {
           throw new Error(`Cyrene ${me}: demiurge_order names "${entry}", which is neither a member of the team (${teamKeys.join(', ')}) nor "attack"`)

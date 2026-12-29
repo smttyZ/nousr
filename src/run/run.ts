@@ -1,6 +1,7 @@
 import type { BattleResult, BattleSetup, MemberSetup } from '../battle/battle'
 import { TurnLimitError } from '../engine/timeline'
-import { Battle, PolicyError } from '../battle/battle'
+import { Battle } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import { lightConeWithoutBehaviour } from '../equipment/equipment'
 import { EQUIPMENT, type EquipmentRegistry, resolveEquipment } from '../equipment/index'
 import { lightConePath } from '../equipment/lightConePaths'

@@ -85,3 +85,18 @@ function isDeeperThan(json: unknown, limit: number): boolean {
   }
   return false
 }
+
+/** Whether parsed JSON holds more than `limit` values, lists and objects included. Stops counting there. */
+export function hasMoreValuesThan(json: unknown, limit: number): boolean {
+  const open: unknown[] = [json]
+  let seen = 0
+  while (open.length > 0) {
+    if (++seen > limit) return true
+    const value = open.pop()
+    if (typeof value !== 'object' || value === null) continue
+    const inner = Object.values(value)
+    if (seen + open.length + inner.length > limit) return true
+    for (const v of inner) open.push(v)
+  }
+  return false
+}

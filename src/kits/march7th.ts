@@ -1,5 +1,6 @@
 import { FROZEN } from '../battle/battle'
 import type { Battle, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import { attackedChance } from '../equipment/attackedChance'
 import { EXTRA_ABILITY, type ExtraHit } from '../kernel/types'
@@ -226,9 +227,9 @@ export const March7th: Kit = {
           kind: 'skill',
           canUse: () => battle.skillPoints >= 1 - EPS,
           use: (target) => {
-            if (target === undefined) throw new Error(`${me}'s Skill needs a target: the ally to shield (the policy rule's "target")`)
-            if (!party.has(target)) throw new Error(`${me}'s Skill target "${target}" is not an ally`)
-            if (party.get(target).downed) throw new Error(`${me}'s Skill target "${target}" is downed`)
+            if (target === undefined) throw new PolicyError(`${me}'s Skill needs a target: the ally to shield (the policy rule's "target")`)
+            if (!party.has(target)) throw new PolicyError(`${me}'s Skill target "${target}" is not an ally`)
+            if (party.get(target).downed) throw new PolicyError(`${me}'s Skill target "${target}" is downed`)
             battle.performAction(me, 'skill', 'skill', () => {
               battle.spendSkillPoints(1)
               party.gainEnergy(me, ENERGY.skill)

@@ -1,4 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { EngineEvents, TurnInfo, UnitId } from '../engine/events'
 import { levelsOf } from '../levels/levels'
 import type { Kit, KitInstance } from './kit'
@@ -261,7 +262,7 @@ export const Luocha: Kit = {
           kind: 'skill',
           canUse: () => battle.skillPoints >= 1,
           use: (target) => {
-            if (target === undefined || !standing(target)) throw new Error(`Luocha ${me}: his Skill heals one ally, so the rule needs a standing "target"`)
+            if (target === undefined || !standing(target)) throw new PolicyError(`Luocha ${me}: his Skill heals one ally, so the rule needs a standing "target"`)
             battle.performAction(me, 'skill', 'skill', () => {
               battle.spendSkillPoints(1)
               skillEffect(target)

@@ -1,4 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import { ACTION_GAUGE } from '../engine/timeline'
 import { levelBuff, levelsOf } from '../levels/levels'
@@ -464,10 +465,10 @@ export const RobinSummeretto: Kit = {
     // ---------------------------------------------------------------- the kit
 
     const checkAlly = (action: string, target: string | undefined): string => {
-      if (target === undefined) throw new Error(`${me}'s ${action} needs a target: an ally character (the policy rule's "target")`)
-      if (!battle.isCharacter(target)) throw new Error(`${me}'s ${action} target "${target}" is not an ally character`)
-      if (target === me) throw new Error(`${me}'s ${action} cannot target herself`)
-      if (party.get(target).downed) throw new Error(`${me}'s ${action} target "${target}" is downed`)
+      if (target === undefined) throw new PolicyError(`${me}'s ${action} needs a target: an ally character (the policy rule's "target")`)
+      if (!battle.isCharacter(target)) throw new PolicyError(`${me}'s ${action} target "${target}" is not an ally character`)
+      if (target === me) throw new PolicyError(`${me}'s ${action} cannot target herself`)
+      if (party.get(target).downed) throw new PolicyError(`${me}'s ${action} target "${target}" is downed`)
       return target
     }
 

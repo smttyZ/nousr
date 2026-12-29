@@ -1,4 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import type { InjectedBuff } from '../kernel/types'
 import { levelBuff, levelsOf } from '../levels/levels'
@@ -246,7 +247,7 @@ export const Huohuo: Kit = {
           kind: 'skill',
           canUse: () => battle.skillPoints >= 1,
           use: (target) => {
-            if (target === undefined || !present(target)) throw new Error(`Huohuo ${me}: her Skill heals one ally and its neighbours, so the rule needs a standing "target"`)
+            if (target === undefined || !present(target)) throw new PolicyError(`Huohuo ${me}: her Skill heals one ally and its neighbours, so the rule needs a standing "target"`)
             battle.performAction(me, 'skill', 'skill', () => {
               battle.spendSkillPoints(1)
               party.gainEnergy(me, SKILL_ENERGY)

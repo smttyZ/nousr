@@ -1,5 +1,6 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
 import { certain } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import { ACTION_GAUGE } from '../engine'
 import type { EngineEvents, UnitId } from '../engine/events'
 import type { ConditionalValues, InjectedBuff } from '../kernel/types'
@@ -121,7 +122,7 @@ export const Moze: Kit = {
 
     const enemyTarget = (target: string | undefined): UnitId => {
       if (target === undefined) return battle.primary
-      if (!battle.enemies.has(target)) throw new Error(`${me}: "${target}" is not an enemy, and Moze's abilities target enemies`)
+      if (!battle.enemies.has(target)) throw new PolicyError(`${me}: "${target}" is not an enemy, and Moze's abilities target enemies`)
       return target
     }
 

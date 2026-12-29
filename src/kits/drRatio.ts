@@ -1,4 +1,5 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { EngineEvents, UnitId } from '../engine/events'
 import type { AttackerState } from './kit'
 import { levelsOf } from '../levels/levels'
@@ -117,7 +118,7 @@ export const DrRatio: Kit = {
 
     const enemyTarget = (target: string | undefined): UnitId => {
       if (target === undefined) return battle.primary
-      if (!battle.enemies.has(target)) throw new Error(`${me}: "${target}" is not an enemy, and Dr. Ratio's abilities target enemies`)
+      if (!battle.enemies.has(target)) throw new PolicyError(`${me}: "${target}" is not an enemy, and Dr. Ratio's abilities target enemies`)
       return target
     }
 

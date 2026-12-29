@@ -1,5 +1,6 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
 import { certain } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { EngineEvents, UnitId } from '../engine/events'
 import type { ConditionalValues, InjectedBuff } from '../kernel/types'
 import { levelsOf } from '../levels/levels'
@@ -147,7 +148,7 @@ export const Cipher: Kit = {
 
     const enemyTarget = (target: string | undefined): UnitId => {
       if (target === undefined) return battle.primary
-      if (!battle.enemies.has(target)) throw new Error(`${me}: "${target}" is not an enemy, and Cipher's Skill and Ultimate target enemies`)
+      if (!battle.enemies.has(target)) throw new PolicyError(`${me}: "${target}" is not an enemy, and Cipher's Skill and Ultimate target enemies`)
       return target
     }
 

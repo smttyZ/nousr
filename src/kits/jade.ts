@@ -1,5 +1,6 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
 import { enemyHitChances, distinctEnemiesHitDistribution } from '../battle/hitProbability'
+import { PolicyError } from '../battle/policyError'
 import type { EngineEvents, UnitId } from '../engine/events'
 import { EXTRA_ABILITY, type ExtraHit, type InjectedBuff } from '../kernel/types'
 import { levelsOf } from '../levels/levels'
@@ -243,9 +244,9 @@ export const Jade: Kit = {
     })
 
     const checkTarget = (target: string | undefined): string => {
-      if (target === undefined) throw new Error(`${me}'s Skill needs a target: an ally (the policy rule's "target")`)
-      if (!battle.isCharacter(target)) throw new Error(`${me}'s Skill target "${target}" is not an ally character`)
-      if (party.get(target).downed) throw new Error(`${me}'s Skill target "${target}" is downed`)
+      if (target === undefined) throw new PolicyError(`${me}'s Skill needs a target: an ally (the policy rule's "target")`)
+      if (!battle.isCharacter(target)) throw new PolicyError(`${me}'s Skill target "${target}" is not an ally character`)
+      if (party.get(target).downed) throw new PolicyError(`${me}'s Skill target "${target}" is downed`)
       return target
     }
 

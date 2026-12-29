@@ -48,6 +48,8 @@ import type { Kit, KitInstance } from './kit'
  *   script never sets, read as 0. A published guide says "8 turns, each 1/8", which would be i / 8 with the final hit at 7/8.
  * IN-GAME CHECK: whether Khaslana's turns count down his buffs and debuff durations. Read as yes (engine rule).
  * IN-GAME CHECK: whether Scourge left over is kept after the transformation. Read as kept, capped at 7.
+ * IN-GAME CHECK: a Stardeath Verdict that Cerydra's Coup de Main repeats. The copy consumes what is left (up to 4 more), and with no
+ *   Scourge left it does nothing.
  * IN-GAME CHECK: Counter toughness. Read as 15 on every enemy and 30 per bounce (the "30/15/0" of the in-game list).
  * IN-GAME CHECK: whether teammates' auras, Zones and Additional DMG keep working while they are departed. Read as yes: the text
  *   says only that they depart and cannot take action. They take no redirected damage (they are not on the field).
@@ -380,6 +382,8 @@ export const Phainon: Kit = {
 
     const stardeath = () => {
       const consumed = Math.min(SCOURGE_PER_STARDEATH, scourge)
+      // Only a copy (Cerydra's Coup de Main) gets here with none left: the Skill itself needs at least 1.
+      if (consumed === 0) return
       scourge -= consumed
       battle.performAction(me, 'skill', 'skill', () => {
         let dealt = 0

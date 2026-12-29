@@ -1,4 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import type { InjectedBuff } from '../kernel/types'
 import { levelsOf } from '../levels/levels'
@@ -176,7 +177,7 @@ export const Boothill: Kit = {
 
     const enemyTarget = (target: string | undefined, fallback: UnitId = battle.primary): UnitId => {
       if (target === undefined) return fallback
-      if (!enemies.ids.includes(target)) throw new Error(`${me}: "${target}" is not an enemy`)
+      if (!enemies.ids.includes(target)) throw new PolicyError(`${me}: "${target}" is not an enemy`)
       return target
     }
 
@@ -248,7 +249,7 @@ export const Boothill: Kit = {
     const basic = (target: string | undefined) => {
       if (!duel) return normalBasic(enemyTarget(target))
       const chosen = enemyTarget(target, duel.enemy)
-      if (chosen !== duel.enemy) throw new Error(`${me}: the Enhanced Basic ATK can only target the Standoff enemy (${duel.enemy}), not ${chosen}`)
+      if (chosen !== duel.enemy) throw new PolicyError(`${me}: the Enhanced Basic ATK can only target the Standoff enemy (${duel.enemy}), not ${chosen}`)
       enhancedBasic(chosen)
     }
 

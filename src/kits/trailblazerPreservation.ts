@@ -1,4 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import { levelsOf } from '../levels/levels'
 import type { Kit, KitInstance, TeammateState } from './kit'
@@ -194,7 +195,7 @@ function trailblazerPreservation(characterId: '8003' | '8004'): Kit {
 
       const enemyTarget = (target: string | undefined): UnitId => {
         if (target === undefined) return battle.primary
-        if (!enemies.has(target)) throw new Error(`${me}: "${target}" is not an enemy, and the Basic ATK targets an enemy`)
+        if (!enemies.has(target)) throw new PolicyError(`${me}: "${target}" is not an enemy, and the Basic ATK targets an enemy`)
         return target
       }
 

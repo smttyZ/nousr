@@ -1,4 +1,5 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import { JOINT_ATTACK } from '../equipment/heroOfTriumphantSong'
 import type { InjectedBuff } from '../kernel/types'
@@ -254,7 +255,7 @@ export function makeTrailblazerRemembrance(characterId: '8007' | '8008', options
       const supportTarget = (): string => {
         const chosen = options.supportTarget
         if (chosen !== undefined) {
-          if (!battle.isCharacter(chosen)) throw new Error(`${me}'s Mem's Support target "${chosen}" is not a member of the team`)
+          if (!battle.isCharacter(chosen)) throw new PolicyError(`${me}'s Mem's Support target "${chosen}" is not a member of the team`)
           if (!party.get(chosen).downed) return chosen
         }
         const fallback = battle.members.find((m) => m.key !== me && !party.get(m.key).downed)?.key ?? me

@@ -189,7 +189,17 @@ describe('Cerydra in a battle with the real kernel', () => {
     // The request Pela's Skill was priced with: the latest one of hers with Peerage on.
     const priced = t.requests.filter((r) => r.attacker.characterId === '1106' && r.teammates[0]!.characterConditionals!.peerage === true).at(-1)!
     const cerydra = priced.teammates[0]!
-    expect(cerydra.characterConditionals).toMatchObject({ militaryMerit: true, peerage: true, spdBuff: true })
+    expect(cerydra.characterConditionals).toMatchObject({ militaryMerit: true, peerage: true, spdBuff: false })
+    // Her SPD +20 is supplied by the kit: for a character without a memosprite it is the same as Fribbels' own switch.
+    const spd = priced.injectedBuffs!.filter((b) => b.stat === 'SPD')
+    expect(spd).toMatchObject([{ value: 20, target: 'self' }])
+    const switched = {
+      ...priced,
+      injectedBuffs: priced.injectedBuffs!.filter((b) => b.stat !== 'SPD'),
+      teammates: [{ ...cerydra, characterConditionals: { ...cerydra.characterConditionals, spdBuff: true } }],
+    }
+    expect(kernel.actionDamage(priced).stats.SPD).toBeCloseTo(kernel.actionDamage(switched).stats.SPD, 9)
+    expect(damage(priced, 'SKILL')).toBeCloseTo(damage(switched, 'SKILL'), 6)
     expect(cerydra.characterConditionals!.teammateATKValue as number).toBeCloseTo(atk, 6)
     expect(cerydra.lightConeConditionals).toMatchObject({ skillDmgBoost: true })
     expect(t.last('pela')).toBeCloseTo(damage(priced, 'SKILL'), 6)

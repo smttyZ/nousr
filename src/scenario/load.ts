@@ -1,10 +1,10 @@
 import { resolve } from 'node:path'
 import { Ajv2020 } from 'ajv/dist/2020.js'
-import type { ErrorObject } from 'ajv'
+import type { ErrorObject, ValidateFunction } from 'ajv'
 import schema from '../../schema/scenario.schema.json' with { type: 'json' }
 import { loadLevelTable } from '../levels/levels'
 import { resolveLevels } from '../levels/resolve'
-import { accountFile, parseJsonFile, readFileBytes } from './accountFile'
+import { accountFile, hasMoreValuesThan, parseJsonFile, readFileBytes } from './accountFile'
 import { ScenarioError } from './error'
 import { defaultKitOptions, resolveKitOptions } from './kitOptions'
 import type {
@@ -43,9 +43,28 @@ export interface ParseOptions {
   readAccount?: (path: string) => unknown
 }
 
-const ajv = new Ajv2020({ allErrors: true, allowUnionTypes: true })
-const validateScenario = ajv.compile(schema)
-const validateScan = ajv.getSchema(`${schema.$id}#/$defs/scan_v4`)!
+/**
+ * Listing every error takes time and memory that grow with the square of how many there are, so a file from somebody else with a
+ * hundred thousand wrong entries could freeze NouSR. Up to this many values in a file, every problem is listed.
+ */
+const MAX_VALUES_FOR_ALL = 5_000
+
+const [quick, full] = [false, true].map((allErrors) => {
+  const ajv = new Ajv2020({ allErrors, allowUnionTypes: true })
+  return { scenario: ajv.compile(schema) as ValidateFunction, scan: ajv.getSchema(`${schema.$id}#/$defs/scan_v4`)! }
+}) as [Validators, Validators]
+
+interface Validators { scenario: ValidateFunction, scan: ValidateFunction }
+
+/** What is wrong with `input`; nothing when it fits the schema. The first check stops at the first error, whatever the file holds. */
+function schemaProblems(input: unknown, kind: keyof Validators): string[] {
+  if (quick[kind](input)) return []
+  if (hasMoreValuesThan(input, MAX_VALUES_FOR_ALL)) {
+    return [...describeSchemaErrors(quick[kind].errors ?? []), 'the file is large, so only the first problem is listed here']
+  }
+  full[kind](input)
+  return describeSchemaErrors(full[kind].errors ?? [])
+}
 
 /** Reads a scenario file from disk. An `account` path in it is read relative to that file. */
 export function loadScenarioFile(path: string): Scenario {
@@ -56,9 +75,8 @@ export function loadScenarioFile(path: string): Scenario {
 
 /** Checks already-parsed JSON against the schema and the cross-reference rules, and resolves it. */
 export function parseScenario(input: unknown, options: ParseOptions = {}): Scenario {
-  if (!validateScenario(input)) {
-    throw new ScenarioError(describeSchemaErrors(validateScenario.errors ?? []))
-  }
+  const wrong = schemaProblems(input, 'scenario')
+  if (wrong.length > 0) throw new ScenarioError(wrong)
   const file = input as unknown as ScenarioFile
   const problems: string[] = []
 
@@ -117,8 +135,9 @@ function resolveAccount(
       return undefined
     }
     scan = options.readAccount(account)
-    if (!validateScan(scan)) {
-      problems.push(...describeSchemaErrors(validateScan.errors ?? []).map((p) => `account file "${account}": ${p}`))
+    const wrong = schemaProblems(scan, 'scan')
+    if (wrong.length > 0) {
+      problems.push(...wrong.map((p) => `account file "${account}": ${p}`))
       return undefined
     }
   }

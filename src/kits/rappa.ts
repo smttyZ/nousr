@@ -1,4 +1,5 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import type { InjectedBuff } from '../kernel/types'
 import { levelsOf } from '../levels/levels'
@@ -279,7 +280,7 @@ export const Rappa: Kit = {
 
     const enemyTarget = (target: string | undefined): UnitId => {
       if (target === undefined) return battle.primary
-      if (!battle.enemies.has(target)) throw new Error(`${me}: "${target}" is not an enemy, and her Basic ATK targets an enemy`)
+      if (!battle.enemies.has(target)) throw new PolicyError(`${me}: "${target}" is not an enemy, and her Basic ATK targets an enemy`)
       return target
     }
 

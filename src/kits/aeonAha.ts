@@ -1,5 +1,6 @@
 import type { Battle, Member } from '../battle/battle'
 import { AHA, AHA_BASE_SPD } from '../battle/elation'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import type { ElationExtraHit, InjectedBuff } from '../kernel/types'
 import { levelBuff, levelsOf } from '../levels/levels'
@@ -227,9 +228,9 @@ export const AeonAha: Kit = {
       })
 
     const emanatorTarget = (target: string | undefined): UnitId => {
-      if (target === undefined) throw new Error(`${me}'s skill needs a target: an ally (the policy rule's "target")`)
-      if (!battle.isCharacter(target) || target === me) throw new Error(`${me}'s skill target "${target}" is not another ally character`)
-      if (party.get(target).downed) throw new Error(`${me}'s skill target "${target}" is downed`)
+      if (target === undefined) throw new PolicyError(`${me}'s skill needs a target: an ally (the policy rule's "target")`)
+      if (!battle.isCharacter(target) || target === me) throw new PolicyError(`${me}'s skill target "${target}" is not another ally character`)
+      if (party.get(target).downed) throw new PolicyError(`${me}'s skill target "${target}" is downed`)
       return target
     }
 

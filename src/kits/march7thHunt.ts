@@ -1,5 +1,6 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
 import type { Path } from '../battle/party'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import { EXTRA_ABILITY } from '../kernel/types'
 import type { ExtraHit, ExtraHitElement, InjectedBuff } from '../kernel/types'
@@ -307,7 +308,7 @@ export const March7thHunt: Kit = {
 
     const enemyTarget = (target: string | undefined): UnitId => {
       if (target === undefined) return battle.primary
-      if (!battle.enemies.has(target)) throw new Error(`${me}: "${target}" is not an enemy, and her attacks target an enemy`)
+      if (!battle.enemies.has(target)) throw new PolicyError(`${me}: "${target}" is not an enemy, and her attacks target an enemy`)
       return target
     }
 
@@ -325,9 +326,9 @@ export const March7thHunt: Kit = {
           canUse: () => !enhanced() && battle.skillPoints >= 1,
           use: (target) => {
             if (enhanced()) throw new Error(`${me}: no Skill while her Basic ATK is Enhanced`)
-            if (target === undefined) throw new Error(`${me}'s Skill needs a target: the ally who becomes Shifu (the policy rule's "target")`)
-            if (!battle.isCharacter(target) || target === me) throw new Error(`${me}'s Skill target "${target}" is not another ally character`)
-            if (party.get(target).downed) throw new Error(`${me}'s Skill target "${target}" is downed`)
+            if (target === undefined) throw new PolicyError(`${me}'s Skill needs a target: the ally who becomes Shifu (the policy rule's "target")`)
+            if (!battle.isCharacter(target) || target === me) throw new PolicyError(`${me}'s Skill target "${target}" is not another ally character`)
+            if (party.get(target).downed) throw new PolicyError(`${me}'s Skill target "${target}" is downed`)
             battle.performAction(me, 'skill', 'skill', () => {
               battle.spendSkillPoints(1)
               party.gainEnergy(me, SKILL_ENERGY)

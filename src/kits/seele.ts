@@ -1,4 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { EngineEvents, UnitId } from '../engine/events'
 import type { InjectedBuff } from '../kernel/types'
 import { levelBuff, levelsOf } from '../levels/levels'
@@ -124,7 +125,7 @@ export const Seele: Kit = {
 
     const enemyTarget = (target: string | undefined): UnitId => {
       if (target === undefined) return battle.primary
-      if (!enemies.has(target)) throw new Error(`${me}: "${target}" is not an enemy, and Seele's abilities target enemies`)
+      if (!enemies.has(target)) throw new PolicyError(`${me}: "${target}" is not an enemy, and Seele's abilities target enemies`)
       return target
     }
 

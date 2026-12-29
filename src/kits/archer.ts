@@ -1,6 +1,7 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
 import type { EngineEvents, UnitId } from '../engine/events'
 import { certain } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { InjectedBuff } from '../kernel/types'
 import { levelsOf } from '../levels/levels'
 import type { Kit, KitInstance } from './kit'
@@ -131,7 +132,7 @@ export const Archer: Kit = {
 
     const enemyTarget = (target: string | undefined): UnitId => {
       if (target === undefined) return battle.primary
-      if (!battle.enemies.has(target)) throw new Error(`${me}: "${target}" is not an enemy, and Archer's Skill and Ultimate target enemies`)
+      if (!battle.enemies.has(target)) throw new PolicyError(`${me}: "${target}" is not an enemy, and Archer's Skill and Ultimate target enemies`)
       return target
     }
 

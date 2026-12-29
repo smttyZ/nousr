@@ -1,4 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { EngineEvents, UnitId } from '../engine/events'
 import { EXTRA_ABILITY } from '../kernel/types'
 import type { ExtraHit, InjectedBuff } from '../kernel/types'
@@ -186,9 +187,9 @@ export const Tingyun: Kit = {
     })
 
     const checkTarget = (action: string, target: string | undefined): string => {
-      if (target === undefined) throw new Error(`${me}'s ${action} needs a target: an ally (the policy rule's "target")`)
-      if (!battle.isCharacter(target)) throw new Error(`${me}'s ${action} target "${target}" is not an ally character`)
-      if (party.get(target).downed) throw new Error(`${me}'s ${action} target "${target}" is downed`)
+      if (target === undefined) throw new PolicyError(`${me}'s ${action} needs a target: an ally (the policy rule's "target")`)
+      if (!battle.isCharacter(target)) throw new PolicyError(`${me}'s ${action} target "${target}" is not an ally character`)
+      if (party.get(target).downed) throw new PolicyError(`${me}'s ${action} target "${target}" is downed`)
       return target
     }
 

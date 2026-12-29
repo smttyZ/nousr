@@ -1,4 +1,5 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import type { InjectedBuff } from '../kernel/types'
 import { levelBuff, levelsOf } from '../levels/levels'
@@ -178,7 +179,7 @@ export const Feixiao: Kit = {
 
     const enemyTarget = (target: string | undefined): UnitId => {
       if (target === undefined) return battle.primary
-      if (!battle.enemies.has(target)) throw new Error(`${me}: "${target}" is not an enemy, and Feixiao's Skill and Ultimate target enemies`)
+      if (!battle.enemies.has(target)) throw new PolicyError(`${me}: "${target}" is not an enemy, and Feixiao's Skill and Ultimate target enemies`)
       return target
     }
 

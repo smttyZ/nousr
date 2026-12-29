@@ -195,7 +195,8 @@ function memberRun(key: string, r: BattleResult): ResultMemberRun {
   return {
     member: key,
     damage,
-    share: r.totalDamage > 0 ? damage / r.totalDamage : 0,
+    // The member's damage and the total are added up in different orders, so the last digit can put one member just above 1.
+    share: r.totalDamage > 0 ? Math.min(1, damage / r.totalDamage) : 0,
     actions,
     by_ability: { ...r.damageByAbility[key] },
   }

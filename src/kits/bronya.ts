@@ -1,4 +1,5 @@
 import type { Battle, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { EngineEvents, UnitId } from '../engine/events'
 import type { InjectedBuff } from '../kernel/types'
 import { levelBuff, levelsOf } from '../levels/levels'
@@ -172,9 +173,9 @@ export const Bronya: Kit = {
     }
 
     const checkTarget = (target: string | undefined): string => {
-      if (target === undefined) throw new Error(`${me}'s Skill needs a target: an ally (the policy rule's "target")`)
-      if (!battle.isCharacter(target)) throw new Error(`${me}'s Skill target "${target}" is not an ally character`)
-      if (party.get(target).downed) throw new Error(`${me}'s Skill target "${target}" is downed`)
+      if (target === undefined) throw new PolicyError(`${me}'s Skill needs a target: an ally (the policy rule's "target")`)
+      if (!battle.isCharacter(target)) throw new PolicyError(`${me}'s Skill target "${target}" is not an ally character`)
+      if (party.get(target).downed) throw new PolicyError(`${me}'s Skill target "${target}" is downed`)
       return target
     }
 

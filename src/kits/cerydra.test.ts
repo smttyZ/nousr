@@ -404,19 +404,21 @@ describe('traces', () => {
     expect(t.energy()).toBe(40)
   })
 
-  it('her Skill gives SPD +20 to her and the holder; an old holder keeps it, injected', () => {
+  it('her Skill gives SPD +20 to her and the holder, injected; an old holder keeps it', () => {
     const t = setup()
     const spd = (who: string) => t.battle.timeline.modifiers.get(who, SPD_MODIFIER)
     t.skill('a')
     expect(spd('cer')!.spdFlat).toBe(20)
     expect(spd('a')!.spdFlat).toBe(20)
     expect(spd('b')).toBeUndefined()
-    expect(t.cond('a').spdBuff).toBe(true)
+    // Fribbels' own switch would give it to the memosprite of an owner whose buffs go there first.
+    expect(t.cond('a').spdBuff).toBe(false)
+    expect(t.teammate('a').injectedBuffs!.filter((b) => b.stat === 'SPD')).toMatchObject([{ value: 20, target: 'attacker' }])
     expect(t.attackerState().characterConditionals!.spdBuff).toBe(true)
     t.skill('b')
     expect(t.cond('a').spdBuff).toBe(false)
     expect(injected(t.teammate('a').injectedBuffs, 'SPD')).toEqual([20])
-    expect(injected(t.teammate('b').injectedBuffs, 'SPD')).toEqual([])
+    expect(injected(t.teammate('b').injectedBuffs, 'SPD')).toEqual([20])
   })
 
   it('the SPD lasts 3 turns of the holder, counted at the end of each', () => {
@@ -514,7 +516,7 @@ describe('eidolons and levels', () => {
     expect(t.cond('a').teammateATKValue).toBeCloseTo(2250)
     for (let i = 0; i < 5; i++) t.act('a', 'basic')
     const buffs = t.teammate('a').injectedBuffs!
-    expect(buffs.map((x) => [x.stat, x.damageType])).toEqual([['CRIT_DMG', 'SKILL'], ['RES_PEN', 'SKILL']])
+    expect(buffs.map((x) => [x.stat, x.damageType])).toEqual([['CRIT_DMG', 'SKILL'], ['RES_PEN', 'SKILL'], ['SPD', undefined]])
     expect(buffs[0]!.value).toBeCloseTo(0.36 - 0.72)
     expect(buffs[1]!.value).toBeCloseTo(0.08 - 0.1)
     t.dealt.length = 0

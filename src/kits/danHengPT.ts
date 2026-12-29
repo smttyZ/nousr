@@ -1,4 +1,5 @@
 import type { Battle, HitPart, Member } from '../battle/battle'
+import { PolicyError } from '../battle/policyError'
 import type { UnitId } from '../engine/events'
 import { EXTRA_ABILITY } from '../kernel/types'
 import type { ExtraHit } from '../kernel/types'
@@ -337,12 +338,12 @@ export const DanHengPT: Kit = {
           kind: 'skill',
           canUse: () => battle.skillPoints >= 1,
           use: (target) => {
-            if (target === undefined) throw new Error(`${me}'s Skill needs a target: the ally that becomes the Bondmate (the policy rule's "target")`)
-            if (!battle.isCharacter(target)) throw new Error(`${me}'s Skill target "${target}" is not an ally`)
+            if (target === undefined) throw new PolicyError(`${me}'s Skill needs a target: the ally that becomes the Bondmate (the policy rule's "target")`)
+            if (!battle.isCharacter(target)) throw new PolicyError(`${me}'s Skill target "${target}" is not an ally`)
             if (target === me) {
               throw new Error(`${me}'s Skill on himself (as the Bondmate) is not modelled: his own Bondmate buffs have no path through the kernel`)
             }
-            if (party.get(target).downed) throw new Error(`${me}'s Skill target "${target}" is downed`)
+            if (party.get(target).downed) throw new PolicyError(`${me}'s Skill target "${target}" is downed`)
             battle.performAction(me, 'skill', 'skill', () => {
               const currentAtk = atk()
               battle.spendSkillPoints(1)

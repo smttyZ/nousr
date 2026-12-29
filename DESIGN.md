@@ -228,6 +228,8 @@ list, ordered by effect on results and with step-by-step procedures, is `docs/in
 | Cyrene | Story from the first Ultimate | **Settled by Smitty in game, 2026-11-15: 2** (1 for using the Ultimate, 1 for summoning Demiurge) |
 | Cyrene | Do teammates' Ultimates (activated by the energy fill) come before or after Demiurge's extra turn? | **Settled by Smitty in game, 2026-11-15: before.** The Ultimate window runs to the end before the timeline gives the extra turn, and again before Demiurge's turn starts; no engine change was needed, a test pins it |
 | Castorice | Does Contained Dark Tide count overheal? | **Settled by Smitty in game, 2026-11-15: yes** (Newbud 47% to 63% from Hyacine's Ultimate on 3 full-HP allies); the full heal (`amount + overheal`) counts, still capped at 12% of max Newbud per ally per action |
+| Castorice | Does Wings Sweep's heal give Newbud? | **Settled by Smitty in game, 2026-12-29: no.** Newbud reads 0% right after the explosion (a recording) |
+| Hyacine | After Rain: one "all allies" heal per trigger, or one per ally that lost HP? | **Settled by Smitty in game, 2026-12-29: one in total.** Four characters hurt by one attack were healed twice each (a recording) |
 | Hyacine | Does her Ultimate heal use her Max HP before or after After Rain's buff? | **Settled by Smitty in game, 2026-11-15: before.** 4,946 Max HP, 34.5% Outgoing Healing, Lv10: +1,073 on allies, +1,288 on Little Ica. The Ultimate heals first, then starts After Rain |
 | Past and Future | "The next ally taking action": a character's turn start (not a summon such as Lightning-Lord, not a memosprite, not an Ultimate in the window)? Fribbels sends it to the memosprite for owners like Castorice | A character's turn start; summons and memosprites never get it |
 

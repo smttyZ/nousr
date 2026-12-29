@@ -354,7 +354,7 @@ describe('Ultimate and Netherwing', () => {
     expect(turns.map((a) => a.action)).toEqual(['breath'])
   })
 
-  it('Wings Sweep heals every ally 6% of her Max HP + 800 (times 1 + OHB), converted to Newbud at most 12% each; the Territory is gone', () => {
+  it('Wings Sweep heals every ally 6% of her Max HP + 800 (times 1 + OHB); the Territory is gone', () => {
     const t = summoned(0, { ohb: 0.1 })
     // Room to be healed: raise the Max HP (the HP stays at 5,000).
     t.battle.party.setStats('a', { maxHp: 100_000 })
@@ -365,8 +365,24 @@ describe('Ultimate and Netherwing', () => {
     // The two other allies have no room (full HP) unless hurt by an enemy; the one with room is healed the whole amount.
     expect(heals).toContainEqual(expect.closeTo(heal, 6))
     for (const enemy of t.battle.enemies.ids) expect(t.battle.timeline.modifiers.has(enemy, TERRITORY_MODIFIER)).toBe(false)
-    // Newbud rose by the converted heals (three allies, each below its cap).
-    expect(t.q('newbud')).toBeGreaterThan(0)
+  })
+
+  it("Wings Sweep's own heal gives no Newbud: it reads 0 right after the explosion (settled in game, 2026-12-29)", () => {
+    const t = summoned(0)
+    let after: unknown
+    let heals = 0
+    t.battle.timeline.bus.on('healed', (h) => {
+      if (h.source !== 'cas') return
+      heals += 1
+      after = t.q('newbud')
+    })
+    t.battle.run()
+    expect(heals).toBeGreaterThanOrEqual(3)
+    expect(after).toBe(0)
+    // Only that one heal is left out: the next one fills Newbud again.
+    const before = t.q('newbud') as number
+    t.battle.party.heal('a', 500, 'b')
+    expect((t.q('newbud') as number) - before).toBe(500)
   })
 
   it('E3: Wings Sweep 44%, 6.6% + 880 heal; E5: Breath 26.4 / 30.8 / 37.4%; E6: 9 bounces', () => {

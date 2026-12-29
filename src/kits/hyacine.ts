@@ -91,9 +91,13 @@ import type { Kit, KitInstance, TeammateState } from './kit'
  *   Fribbels has no switch for the +20% Max HP, so it is injected into the kernel (`HP_PERCENT`, K15a) for each ally that holds the modifier,
  *   and the party's Max HP follows the kernel's difference with and without it, as After Rain's does.
  *
+ * Cyrene's Ode to Sky: each time Demiurge uses a Memosprite Skill she gains 2 stacks; while she has any, her own heals count 72% more in the
+ * tally (79.2% from Cyrene's E3); her Skill and Ultimate spend 1 afterwards. Settled by Smitty in game, 2026-12-29: the stacks add up
+ * (2, then 1 after her Ultimate, then 3), also when the Ode was for somebody else (Castorice). IN-GAME CHECK: is there a limit, and does she
+ * gain any before the Ode was used on her once (read as yes, as the text has it)? The 24 energy is Cyrene's kit.
+ *
  * NOT MODELLED:
- * - Cyrene's Ode to Sky (Hyacine-specific: stacks that add 72% of each heal to the tally): Fribbels has no handling and the stacks
- *   (2 per Demiurge memosprite skill, spent per Skill or Ultimate) are Cyrene's kit; `battle.cyreneEffect` is only on or off.
+ * - Cyrene's Ode to Sky below the maximum level of Demiurge's skill (scenario `levels`): the share is the one of Lv6, or Lv7 from Cyrene's E3.
  * - Stormy Caress dispelling (allies never carry debuffs). Memosprites of other kits do not get After Rain's Max HP in the party (their HP
  *   belongs to their owner's kit); their damage is priced as the owner's, which does.
  * - Warrior Goddess of Sun and Thunder does not see Ica's heals (it only recognises summons as the wearer's healers): a change in
@@ -109,6 +113,11 @@ const SUMMON_ENERGY = 15
 const FIRST_SUMMON_ENERGY = 30
 
 const RAIN_TURNS = 3
+const CYRENE_ID = '1415'
+/** Ode to Sky: stacks per skill of Demiurge, and the share at Lv6 and Lv7. */
+const ODE_TO_SKY_STACKS = 2
+const ODE_TO_SKY_SHARE = 0.72
+const ODE_TO_SKY_SHARE_E3 = 0.792
 const TECHNIQUE_HEAL = { pct: 0.3, flat: 600 }
 const TECHNIQUE_HP_PCT = 0.2
 const TECHNIQUE_TURNS = 2
@@ -184,6 +193,9 @@ export const Hyacine: Kit = {
     const modifiers = timeline.modifiers
 
     let tally = 0
+    /** Stacks of Cyrene's Ode to Sky, and the share they add to her heals in the tally. */
+    let odeToSky = 0
+    let odeToSkyShare = 0
     let firstSummonDone = false
     /** Switches the kernel is asked with while a kit read needs them off or per target. */
     let lowTarget = false
@@ -351,7 +363,8 @@ export const Hyacine: Kit = {
 
     timeline.bus.on('healed', ({ amount, overheal, source }) => {
       if (source !== me && source !== ica) return
-      tally += amount + overheal
+      // Ode to Sky is on her own heals only: the script scales them in her passive, Little Ica's are added apart.
+      tally += (amount + overheal) * (source === me && odeToSky > 0 ? 1 + odeToSkyShare : 1)
       if (!icaOn()) return
       // One stack per source per action (or per turn outside one).
       const key = `${source}:${turnSerial()}:${battle.actionSerialInProgress ?? 'none'}`
@@ -451,6 +464,16 @@ export const Hyacine: Kit = {
     timeline.bus.on('turnEnd', () => flush())
 
     timeline.bus.on('actionUsed', (action) => {
+      // Ode to Sky: spent after her Skill or Ultimate; every skill Demiurge uses gives 2, whoever it is for.
+      if (action.actor === me && (action.action === 'skill' || action.action === 'ultimate')) odeToSky = Math.max(0, odeToSky - 1)
+      const ownerKey = battle.isMemosprite(action.actor) ? battle.ownerOf(action.actor) : undefined
+      if (ownerKey !== undefined && !party.get(me).downed) {
+        const owner = battle.member(ownerKey)
+        if (owner.kernel.unit.characterId === CYRENE_ID) {
+          odeToSky += ODE_TO_SKY_STACKS
+          odeToSkyShare = owner.eidolon >= 3 ? ODE_TO_SKY_SHARE_E3 : ODE_TO_SKY_SHARE
+        }
+      }
       // E1: in After Rain an ally that used an attack is healed for 8% of her Max HP.
       if (e >= 1 && rainUp() && battle.isAlly(action.actor) && action.expectedEnemiesHit > 0 && party.has(action.actor) && !party.get(action.actor).downed) {
         checkSpd()
@@ -531,6 +554,7 @@ export const Hyacine: Kit = {
 
       quantities: {
         tally: () => tally,
+        ode_to_sky: () => odeToSky,
         stacks: () => stacks(),
         after_rain: () => rainUp(),
         ica: () => icaOn(),

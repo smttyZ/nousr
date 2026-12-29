@@ -603,7 +603,8 @@ Branch `castorice-team` (not pushed). `main` has everything through PR #3 (Jing 
   - **Non-heir Ode on a memosprite owner (Robin Summeretto):** Fribbels puts the +40% on its single-target entity, which for
     Robin (memo buff priority) is the Songbirds, so her own hits miss it (Computed by the reviewer: Basic ATK the same with
     the Ode on and off). The text says it "also applies on memosprites". Fix: inject the delta for the other entity (K15a).
-  - Not modelled on the teammates' side: Hyacine's Ode to Sky (Ica's tally +72% of healing), Dan Heng PT's Ode to Earth
+  - Hyacine's Ode to Sky is modelled in hyacine.ts since 2026-12-29 (its stacks add up, settled by Smitty in game). Not modelled on the
+    teammates' side: Dan Heng PT's Ode to Earth
     beyond the 24% DMG. (Anaxa's Ode to Reason is in his kit since 2026-11-16.) Engine gaps: `performAction` reads a memosprite's owner after its body (a memosprite
     that leaves in its own action logs no owner); no quiet HP setter (the kit works around it).
   - **In-game checks** (the code has each as `IN-GAME CHECK`): whether the first Ode to Ego Minuet already has E6's DEF -20%;
